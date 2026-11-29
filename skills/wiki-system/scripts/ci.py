@@ -238,6 +238,11 @@ def conclude(agents, root, work):
                and pending.get(p) != file_fingerprint(top / p)]
     if outside:
         return fail("edits outside the map: " + ", ".join(outside[:5]))
+    if plan["decision"] != "update":
+        # The plan needed no model step, so nothing may have edited the map (the baseline advances alone).
+        edited = [p for p in wiki_changes(top) if p.startswith(map_dir) and pending.get(p) != file_fingerprint(top / p)]
+        if edited:
+            return fail("this run needed no map edit, but the map was changed: " + ", ".join(edited[:5]))
     # The source checkouts are proven unchanged above, but the model's edits may cite files that were
     # not evidence at capture time (ignored or generated ones), which changes the source fingerprint.
     # Re-read the source identity with the edited map, keeping the preservation data captured before.

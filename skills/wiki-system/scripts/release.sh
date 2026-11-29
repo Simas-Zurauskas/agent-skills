@@ -10,8 +10,9 @@ workflow="$root/.github/workflows/wiki-system-update.yml"
 cd "$skill"
 [ -z "$(git status --porcelain)" ] || { echo "commit or stash your changes first (CHANGELOG included)"; exit 1; }
 grep -q "^## v$N " CHANGELOG.md || { echo "CHANGELOG.md has no '## v$N' entry"; exit 1; }
-python3 -B -m unittest discover -s tests >/dev/null 2>&1 || { echo "tests fail; not releasing"; exit 1; }
 printf '%s\n' "$N" > VERSION
+python3 -B scripts/manifest.py > MANIFEST  # the file list cloud_fetch.sh downloads
+python3 -B -m unittest discover -s tests >/dev/null 2>&1 || { git checkout -q -- VERSION MANIFEST 2>/dev/null || true; echo "tests fail; not releasing"; exit 1; }
 python3 - "$N" "$workflow" <<'PY'
 import re, sys
 n_ver, p = sys.argv[1], sys.argv[2]
@@ -20,7 +21,7 @@ new, n = re.subn(r"(uses: Simas-Zurauskas/agent-skills/skills/wiki-system)@wiki-
 assert n == 1, "expected exactly one action pin in wiki-system-update.yml"
 open(p, "w").write(new)
 PY
-git add VERSION "$workflow"
+git add VERSION MANIFEST "$workflow"
 git commit -q -m "wiki-system v$N"
 git tag -a "wiki-system/v$N" -m "wiki-system v$N"
 git tag -f -a wiki-system/stable -m "wiki-system stable: v$N" >/dev/null

@@ -17,6 +17,43 @@ canonical source. Ordinary development does not refresh docs automatically. Git-
 linked worktrees and immediate sibling-repo workspaces are supported; always pass the resolved root
 to helpers. Custom nested/external documentation destinations are valid.
 
+## Three ways to run it
+
+| Where | Model access | Started by | Read |
+| --- | --- | --- | --- |
+| Your own Claude Code or Codex session | Your sign-in | You: `/wiki-system update` | [update.md](update.md) |
+| GitHub Actions | An Anthropic API key | A merge, through the two reusable workflows | "CI" below, [ci.md](ci.md) |
+| A Claude Code cloud session (scheduled task on claude.ai) | The Claude subscription the task runs on | A merged pull request (GitHub event) and a schedule | "Cloud" below, [cloud.md](cloud.md) |
+
+All three run the same procedure and the same checks. The two unattended ways also share
+`scripts/ci.py`, which plans the run before the model and validates its edits after it, so a run
+publishes only a map that passed the structure check, changed nothing outside the map, and left the
+source repos untouched. Use one unattended way per project: two would both spend a run on each merge.
+
+## Cloud
+
+A Claude Code scheduled task refreshes the map on the Claude subscription it runs on, with no API key.
+The task clones the docs repo and its source repos, downloads this skill at its stable release with
+`scripts/cloud_fetch.sh` (from `raw.githubusercontent.com`, at the fixed tag of that release), and
+follows [cloud.md](cloud.md). `scripts/cloud.py` does the deterministic parts: it brings every repo to
+its remote default branch with full history, plans with `ci.py prepare`, gives structure errors up to
+two repair passes, concludes with `ci.py conclude`, commits and pushes the map, and finds the tracker
+cards the run covered (from the "Notion task:" line of each merged pull request, read with `gh api`).
+The session sets the cards' property with its own tracker connector.
+
+Two runs at once are safe. Before it pushes, a run checks whether the map on the remote changed since it
+started. If the other run's map already covers this run's commits, it stops quietly; otherwise it drops
+its edits and starts again, covering only what is left (at most three starts). A run that fails while
+another one published does the same, so a card is not marked Failed for commits another run mapped.
+Other commits to the docs repo are kept: only the run's own commit is rebased onto them.
+
+Compared with CI, the session has a shell, network access and push rights, so nothing sandboxes it.
+`conclude` and the script catch mistakes, not a hostile session: an edit elsewhere in the docs repo, a
+commit the session made itself, a change to a source checkout, a failed structure check or a bad
+`result.json` stops the run, and the script, not the session, commits and pushes. `conclude` does not
+see files outside the docs and source repos, including the downloaded skill it runs from, so these
+checks hold only while the session follows cloud.md. Setup for a project is at the end of cloud.md.
+
 ## CI
 
 Projects reuse two workflows from the agent-skills repo and pass settings only, so a fix here reaches every
@@ -94,7 +131,8 @@ key, `--bare`, `dontAsk` permissions, edits limited to the map, no shell, no net
 subagents, and turn and spend caps (the spend cap covers the update and its repair passes). `conclude` then refuses edits outside the map, any change
 to a source checkout, a failed structure check, or a missing or failed `result.json`. A failed run
 publishes nothing and leaves the baseline in place, so the next run covers the same range.
-`scripts/ci_run.sh` is the same path for a local dry run.
+`scripts/ci_run.sh` is the same path for a local dry run. To move a project to the cloud task, keep the docs
+repo's update caller for runs by hand and remove the source repos' signal callers.
 
 Releasing: update CHANGELOG, then `scripts/release.sh <N>`. It sets VERSION, points the update
 workflow at action tag `vN`, commits, tags `vN`, moves `stable` and pushes. Callers on `@stable` get

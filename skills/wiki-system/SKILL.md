@@ -21,10 +21,11 @@ This skill and its task prompt work standalone; `eng-rulebook` is an optional de
 | `check` | Run the read-only checks below. No factual audit or fixes. |
 | `context`, `claude` | [Connect Codex/Claude instructions](context.md). |
 | `ci` | [Unattended refresh](ci.md), run by `action.yml` or `scripts/ci_run.sh`, never by hand. |
+| `cloud` | [Unattended refresh in a Claude Code cloud session](cloud.md), on a Claude subscription: run by a scheduled task, never by hand. |
 
 Use `$wiki-system …` in Codex or `/wiki-system …` in Claude. Both use this source.
 No automatic audit, update, network check, install, commit or publishing; a project that wants
-refreshes after merges wires the [CI action](README.md#ci) itself and owns the commit. Requests for human/product
+refreshes after merges wires the [CI action](README.md#ci) or a [cloud task](cloud.md) itself and owns the commit. Requests for human/product
 wiki tracks are outside this agent-map workflow; existing documents are owner-owned inputs.
 
 ## Resolve the workspace before every command

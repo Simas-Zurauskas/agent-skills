@@ -7,6 +7,19 @@ file is what tells the operator *what* changed between those versions.
 
 Introduced at v10; earlier versions are not chronicled here (see git history).
 
+## v45 — 2026-11-29
+
+**Cloud mode: refresh the map from a Claude Code cloud session, on a Claude subscription.** A third way
+to run an update besides your own session and GitHub Actions: a scheduled task on claude.ai, started by a
+GitHub "Pull request: Merged" event and a schedule, with no API key. New `cloud.md` (the session's
+procedure and how to set up a task), `scripts/cloud.py` (`start` and `finish` around the session's edit:
+repos brought to their remote default branch with full history, the same `prepare`, repair passes and
+`conclude` as CI, then commit, push and the cards to report on), and `scripts/cloud_fetch.sh`, which
+downloads a release from raw.githubusercontent.com using the new `MANIFEST`. Two runs at once are safe:
+a run whose map changed on the remote before its push drops its edits and starts again (at most three
+starts); commits outside the map are kept by a rebase. `release.sh` now writes `MANIFEST`. One change reaches CI too:
+`conclude` now fails a run whose plan needed no model step if the map was edited anyway. Local use is unchanged.
+
 ## v44 — 2026-11-27
 
 **Moved into the agent-skills repo.** wiki-system now lives at `Simas-Zurauskas/agent-skills`, under
