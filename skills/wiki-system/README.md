@@ -33,9 +33,9 @@ source repos untouched. Use one unattended way per project: two would both spend
 ## Cloud
 
 A Claude Code scheduled task refreshes the map on the Claude subscription it runs on, with no API key.
-The task clones the docs repo and its source repos, downloads this skill at its stable release with
-`scripts/cloud_fetch.sh` (from `raw.githubusercontent.com`, at the fixed tag of that release), and
-follows [cloud.md](cloud.md). `scripts/cloud.py` does the deterministic parts: it brings every repo to
+The task clones the docs repo and its source repos; its cloud environment's setup script downloads this
+skill at its stable release with `scripts/cloud_fetch.sh` (from `raw.githubusercontent.com`, at the fixed
+tag of that release), before the session starts; the session follows [cloud.md](cloud.md). `scripts/cloud.py` does the deterministic parts: it brings every repo to
 its remote default branch with full history, plans with `ci.py prepare`, gives structure errors up to
 two repair passes, concludes with `ci.py conclude`, commits and pushes the map, and finds the tracker
 cards the run covered (from the "Notion task:" line of each merged pull request, read with `gh api`).

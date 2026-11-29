@@ -7,6 +7,13 @@ file is what tells the operator *what* changed between those versions.
 
 Introduced at v10; earlier versions are not chronicled here (see git history).
 
+## v46 — 2026-11-29
+
+**Cloud mode: fetch the skill in the environment's setup script.** cloud.md and the README now set up a
+cloud task with a dedicated environment whose setup script runs `cloud_fetch.sh` before the session starts,
+and instructions that only check `$HOME/wiki-system/cloud.md` exists. A session's permission check refused
+to download and run the fetch script on one run in three when the instructions did it. No code changes.
+
 ## v45 — 2026-11-29
 
 **Cloud mode: refresh the map from a Claude Code cloud session, on a Claude subscription.** A third way

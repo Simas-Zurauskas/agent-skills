@@ -2,8 +2,8 @@
 
 A Claude Code cloud session (a scheduled task on claude.ai) refreshes the map unattended, using the
 Claude subscription it runs on instead of an API key. The task clones the docs repo and its source
-repos side by side, fetches this skill with `scripts/cloud_fetch.sh`, and its instructions send you
-here. Nobody can answer questions and nobody reviews your work before it is published.
+repos side by side, its environment's setup script fetches this skill with `scripts/cloud_fetch.sh`,
+and its instructions send you here. Nobody can answer questions and nobody reviews your work before it is published.
 
 `scripts/cloud.py` does every step that must be the same each time: it brings each repo to its remote
 default branch, plans the run (`ci.py prepare`), checks and concludes your edits (`ci.py conclude`),
@@ -73,18 +73,27 @@ On claude.ai, Code, Scheduled, New task:
 
 - **Repositories:** the docs repo and every source repo named in the map's `.state.json` `repos`. They
   are cloned side by side, which is the workspace layout the map expects.
-- **Cloud environment:** network access to `raw.githubusercontent.com`, for `cloud_fetch.sh`.
+- **Cloud environment:** a dedicated one, with network access to `raw.githubusercontent.com` and this
+  setup script, which fetches the skill before each session starts:
+
+  ```bash
+  #!/bin/bash
+  f="$(mktemp)"
+  curl -fsSL --retry 5 --retry-delay 3 -o "$f" https://raw.githubusercontent.com/Simas-Zurauskas/agent-skills/refs/tags/wiki-system/stable/skills/wiki-system/scripts/cloud_fetch.sh && bash "$f" "$HOME/wiki-system" || echo "wiki-system could not be fetched"
+  ```
+
+  Fetch it here, not in the task's instructions: a session's permission check can refuse to download
+  and run a script, and it did so on one run in three when this was tried.
 - **Triggers:** a GitHub event, "Pull request: Merged", on each source repo, with the filter "Base
   branch is" the default branch; and a schedule (every few hours) that catches anything an event
   missed. A run with nothing new stops at `done` within a minute.
 - **Connectors:** the tracker's, when cards are reported on. None otherwise.
-- **Instructions:** first fetch the skill, then send the session here with the project's settings:
+- **Instructions:** send the session here with the project's settings:
 
 ```text
-1. Fetch the map tool:
-   f="$(mktemp)" && curl -fsSL --retry 3 -o "$f" https://raw.githubusercontent.com/Simas-Zurauskas/agent-skills/refs/tags/wiki-system/stable/skills/wiki-system/scripts/cloud_fetch.sh && bash "$f" "$HOME/wiki-system"
-   It worked only if the last line it prints starts with "wiki-system v". Otherwise run it once more
-   after 30 seconds; if it fails again, stop: nothing is changed, and the next run tries again.
+1. The map tool is already in $HOME/wiki-system: the environment's setup script fetched it. Check that
+   $HOME/wiki-system/cloud.md exists; if it does not, stop: nothing is changed, and the next run tries
+   again. Never download the tool yourself.
 2. Read $HOME/wiki-system/cloud.md and follow it exactly. Docs repo: the clone of {docs repo}. Map: AGENTS.
    Tracker reporting: on. Set the select property "{property}" on the cards of the board {board} with
    your {tracker} tools, and start a failure comment with "{name}: ".
