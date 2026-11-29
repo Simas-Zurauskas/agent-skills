@@ -5,7 +5,7 @@
 # Required env: WIKI_MAP (map's AGENTS dir), WIKI_ROOT (workspace root), WIKI_WORK (scratch dir
 # outside every repo), ANTHROPIC_API_KEY (only when the model runs).
 # Optional env: WIKI_FULL=true, WIKI_MODEL, WIKI_MAX_TURNS, WIKI_MAX_BUDGET_USD,
-# WIKI_CLAUDE_VERSION (installs that CLI version when `claude` is missing).
+# WIKI_CLAUDE_VERSION (installs that CLI version into the work directory when `claude` is missing).
 set -uo pipefail
 
 SKILL="$(cd "$(dirname "$0")/.." && pwd)"
@@ -32,7 +32,10 @@ if [ "$decision" = "update" ]; then
     if [ -z "${WIKI_CLAUDE_VERSION:-}" ]; then
       echo "claude is not installed and WIKI_CLAUDE_VERSION is unset" > "$WORK/claude.stderr"
     else
-      npm install -g --silent "@anthropic-ai/claude-code@${WIKI_CLAUDE_VERSION}" >/dev/null 2>&1
+      # Into the work directory, not globally: a self-hosted runner's job user cannot write npm's
+      # global folder, and a failed global install used to go unnoticed.
+      npm install --silent --prefix "$WORK/cli" "@anthropic-ai/claude-code@${WIKI_CLAUDE_VERSION}" >/dev/null 2>> "$WORK/claude.stderr"
+      export PATH="$WORK/cli/node_modules/.bin:$PATH"
     fi
   fi
   prompt="You are running unattended in CI. Read ${SKILL}/ci.md and follow it exactly.

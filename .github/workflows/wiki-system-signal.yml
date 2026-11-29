@@ -26,13 +26,17 @@ on:
         description: Client ID of the GitHub App installed on the docs repo with Actions write.
         type: string
         required: true
+      runs-on:
+        description: Runner label for the job. Set it to run on your own (self-hosted) runner.
+        type: string
+        default: ubuntu-latest
     secrets:
       app-private-key:
         required: true
 
 jobs:
   signal:
-    runs-on: ubuntu-latest
+    runs-on: ${{ inputs.runs-on }}
     timeout-minutes: 5
     permissions: {}
     steps:

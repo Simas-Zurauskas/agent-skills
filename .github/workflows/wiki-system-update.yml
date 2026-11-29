@@ -48,6 +48,10 @@ on:
         description: Line in a pull request description that carries the Notion page URL.
         type: string
         default: 'Notion task:'
+      runs-on:
+        description: Runner label for the job. Set it to run on your own (self-hosted) runner.
+        type: string
+        default: ubuntu-latest
     secrets:
       anthropic-api-key:
         required: true
@@ -61,7 +65,7 @@ on:
 
 jobs:
   update:
-    runs-on: ubuntu-latest
+    runs-on: ${{ inputs.runs-on }}
     timeout-minutes: 30
     # One run at a time per docs repo. Each run covers everything from the map's baseline to the
     # current source heads, so a pending run that GitHub replaces is still covered by the next one.
@@ -75,6 +79,11 @@ jobs:
     env:
       WIKI_DIR: ${{ github.event.repository.name }}
     steps:
+      # A self-hosted runner keeps its workspace between jobs. Without this, a later run would read
+      # the source repos at the commit an earlier run cloned and report "no change".
+      - name: Start from an empty workspace
+        run: find "$GITHUB_WORKSPACE" -mindepth 1 -maxdepth 1 -exec rm -rf {} +
+
       - name: Check out the docs repo
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

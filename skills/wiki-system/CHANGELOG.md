@@ -18,6 +18,12 @@ Introduced at v10; earlier versions are not chronicled here (see git history).
 `signal.yml`. Inputs, secrets and behaviour are unchanged. The old repo keeps working at its last release
 until callers switch.
 
+**Runs on a self-hosted runner.** Both reusable workflows take a `runs-on` input (default
+`ubuntu-latest`); a caller sets it to its own runner's label. The update workflow starts from an empty
+workspace, because a self-hosted runner keeps its workspace and a later run would otherwise read the
+source repos at an old commit and report "no change". The Claude Code CLI is installed into the run's work
+directory instead of globally, so it needs no admin rights on the machine.
+
 ## v43 — 2026-11-26
 
 **Task workflow prompt: lessons from an audit of agent-built work.** Six clauses added to existing
