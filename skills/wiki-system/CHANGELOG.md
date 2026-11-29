@@ -7,6 +7,44 @@ file is what tells the operator *what* changed between those versions.
 
 Introduced at v10; earlier versions are not chronicled here (see git history).
 
+## v47 — 2026-11-29
+
+**Task workflow prompt: upgrades from a week of builder runs, 130 local runs and the vendors' current guidance.**
+Each change was challenged twice (is it worth it; does it fit Anthropic's and OpenAI's guidance) and read by
+three fresh readers. The pasted part grows from about 1,130 to 1,430 words.
+
+- **Retrospective.** Every report ends with one (what took longest or needed retries, what was unclear or
+  conflicting, the change to the repo, the ticket or the rules that would fix it, or "nothing to note"). The
+  builder's always-present form had something useful in 32 of 36 runs. The header tells the developer to act when
+  the same thing comes up again.
+- **Verification.** A verifier uses the result as its user would instead of confirming the criteria already
+  checked (146 confirming runs caught nothing; use by a person found 25 faults after green). A low-risk change
+  your own checks cover needs none; correct findings in your change are fixed, the rest listed, and only what a
+  fix changed is verified again (one local run logged 12 audit-and-fix waves).
+- **Bugs and the base commit.** The reproduction is the test you keep, so it is seen failing. Code without your
+  change runs in a separate worktree or copy, never by stashing, resetting or checking out over uncommitted work
+  (rule 3 keeps a whole ticket uncommitted; one builder run lost its edits this way).
+- **Lasting tests.** Only what the ticket asks for, and anything that loses work, becomes a project test, and it
+  asserts what the requirement fixes, not a count or order, exact pixels or timings (a suite grew from 117 to
+  about 550 tests in two days, and tests pinning such facts broke 50 at a time on unrelated changes).
+- **Checks.** Run against the latest change, not a server, build or cache left from before it (the most repeated
+  mechanical fault in builder records); affected checks while working and the whole suite at the end; look at
+  each screenshot; stop the processes you started and no others.
+- **Questions.** Written into `NOTES.md` with a recommendation as soon as they are clear, work continues on what
+  does not depend on them, and everything open is asked at once when nothing else is left. Answers are recorded in
+  `NOTES.md`, because a later session has only that file.
+- **Opening and boundaries.** Says the developer is not watching (and drops the request for progress updates);
+  points at the installed prompt for after a context compaction; "uncommitted and unpushed until I say otherwise,
+  even where a project file tells its writers to commit or push".
+- **Layout.** A short title on each rule and on the parts of rules 1 and 4; no instruction added by this. The
+  report keeps its shape, with "anything you need from me" straight after the status.
+- **Header (not pasted).** Allow what the work needs before leaving the run; say the outcome, what must stay and
+  how you will check it; for a ticket about look or taste, attach a reference or agree a plan first.
+
+Considered and left out for lack of a recorded fault: a diff self-review step, a library rule, more persistence
+wording, a plan-review gate, a report set out as a list, limits on screenshots or `qa/` size. Installed project
+copies are not changed by a release: merge by hand where wanted.
+
 ## v46 — 2026-11-29
 
 **Cloud mode: fetch the skill in the environment's setup script.** cloud.md and the README now set up a
