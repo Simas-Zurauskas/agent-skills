@@ -51,28 +51,28 @@ systems, and a photo can carry the mood that type, color and layout should be ca
   Example (Repperoni R1): Sam's lamp-lit kitchen and Maya's green park showed through the CSS flash grade, and the
   halftone needed per-photo exposure to keep Sam's skin off the kitchen's tone.
 
-## 3. Models and cost (WaveSpeed via the `myapis` skill)
+## 3. Models and cost (the `wavespeed` MCP server)
 
 Model ids and prices change: rediscover them every run, and never guess a parameter (most schemas reject unknown keys).
 
-If the `myapis` skill is not installed, use whatever image generation the session has (for example a WaveSpeed
-MCP server) or licensed stock photos, keep the same rules, and say which in the handover.
+If the `wavespeed` MCP server is not connected, use whatever image generation the session has or licensed stock
+photos, keep the same rules, and say which in the handover.
 
-```bash
-S=$(ls -d ~/.agents/skills/myapis/scripts ~/.claude/skills/myapis/scripts 2>/dev/null | head -1)
-$S/ws.sh models --type text-to-image --cheap            # cheapest first
-$S/ws.sh schema bytedance/seedream-v4                   # exact params before any run
-$S/ws.sh run bytedance/seedream-v4 '{"prompt":"…","size":"2400*1800"}' --out "$RAW/scenes"
-```
+1. `list_models` with `type: "text-to-image"` (and a `query`) to find candidates.
+2. `get_model_schema` for the exact params before any run; `get_price` with the real input for a quote (free).
+3. `run_model` with `model`, `input` (e.g. `{"prompt":"…","size":"2400*1800"}`) and `wait_seconds: 120`. A result
+   with `done=false` is picked up with `get_prediction` and its id.
+4. Download the output URLs into the scratchpad (`curl -sSL -o "$RAW/scenes/01.jpg" <url>`), never the output
+   folder: only the checked, compressed files go into `img/`.
 
-`size` is `"W*H"` with an asterisk. Keep the whole payload in single quotes: in zsh a bare `2400*1800` is a glob and
-fails with "no matches found". Run scene jobs in parallel, one `--out` dir each, into the scratchpad, never the output folder (only the checked, compressed files go into `img/`).
+`size` is `"W*H"` with an asterisk. Start scene jobs in parallel (several `run_model` calls in one turn). For a local
+image as input, pass `"@./path"` in the model's image field; `run_model` uploads it.
 
 | Job | Model (price per image, 2026-09) | Notes |
 | --- | --- | --- |
 | Avatars | `wavespeed-ai/flux-schnell` ($0.003), `wavespeed-ai/z-image/turbo` ($0.005) | Shown at 32–44 px under a grade: a believable face is enough |
 | Scenes, mood images | `bytedance/seedream-v4` ($0.027, ~8 s) | Good candid realism; `size` 512–8192 per side |
-| Same person relit (only if assigned) | `bytedance/seedream-v4/edit` ($0.027) after `ws.sh upload` | Image-to-image keeps the face. Ask first (§7) |
+| Same person relit (only if assigned) | `bytedance/seedream-v4/edit` ($0.027) with the source as `"@./path"` | Image-to-image keeps the face. Ask first (§7) |
 | Not worth it here | `google/nano-banana-2/text-to-image` ($0.07, ~40 s) | Excellent avatars, overkill at avatar size |
 
 Example (Repperoni R1): 2 avatars on Nano Banana 2 plus 8 Seedream scene runs (5 plus 3 regenerated) came to about
