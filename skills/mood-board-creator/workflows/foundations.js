@@ -16,7 +16,7 @@ const VIEW = A.viewport || { width: 390, height: 844 }
 if (![VIEW.width, VIEW.height].every((n) => Number.isInteger(n) && n > 0)) throw new Error('viewport needs positive integer width and height')
 const DESKTOP = A.platform === 'desktop' || VIEW.width > 600
 const MODE = A.mode === 'speed' ? 'normal' : (A.mode || (A.thorough ? 'thorough' : 'normal'))
-if (MODE === 'lite') throw new Error('Lite is not released in v8: its quality comparison failed; use normal or thorough')
+if (MODE === 'lite') throw new Error('Lite is not released. Use normal or thorough.')
 if (!['normal', 'thorough'].includes(MODE)) throw new Error(`Unknown mode: ${MODE}`)
 if (A.target?.kind === 'figma') throw new Error('Figma requires the native workflow: read targets/figma.md; legacy HTML workflows do not support this target')
 if (A.target && !['lab', 'standalone'].includes(A.target.kind)) throw new Error(`Unknown target: ${A.target.kind}`)

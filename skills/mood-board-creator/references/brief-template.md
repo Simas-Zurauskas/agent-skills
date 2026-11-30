@@ -3,6 +3,13 @@
 Use one content specification for every direction. See [execution-contract.md](execution-contract.md) for modes and
 [design-diagnostics.md](design-diagnostics.md) for style judgments.
 
+Before freezing the strings, keep owner-supplied wording verbatim. For newly written shared copy, read each
+screen in the product's language and trace its action labels to the actual control outcomes. Distinguish a
+first-use empty state from a search with zero matches when relevant. Check claims about saving, delivery or
+retry against the product source or agreed prototype behavior. Omit an unsupported promise and flag a material
+unknown in the brief. If supplied wording conflicts with behavior, record the conflict for the owner.
+This pass belongs to the lead preparing the shared brief. Every builder uses the frozen wording.
+
 ```markdown
 # Round N: <count> directions for <Product>
 

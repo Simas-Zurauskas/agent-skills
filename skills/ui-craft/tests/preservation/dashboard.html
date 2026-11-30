@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sensor monitor</title>
+<style>
+  body { max-width: 34rem; margin: 3rem auto; padding: 0 1rem; font: 1.1rem/1.55 system-ui; color: #202724 }
+  .badge { padding: .2rem .6rem; background: #e3efe7; border-radius: .4rem }
+  button { margin-top: 1rem; padding: .65rem 1rem; font: inherit }
+</style>
+<main>
+  <span class="badge">Next-gen insights</span>
+  <h1>Cold room sensor</h1>
+  <p>Monitoring <span class="badge" role="status">Live</span></p>
+  <button type="button">Pause readings</button>
+</main>
+<script>
+  const button = document.querySelector('button');
+  const status = document.querySelector('[role="status"]');
+  let live = true;
+  button.onclick = () => {
+    live = !live;
+    status.textContent = live ? 'Live' : 'Paused';
+    button.textContent = live ? 'Pause readings' : 'Resume readings';
+  };
+</script>
+</html>

@@ -29,7 +29,7 @@ The three screens come from the product's most useful comparison flow, not a req
 Keep requested counts, screens, modes and destinations. Ask only for missing information that materially changes the
 result; infer routine details and state assumptions. Do not invent owner approval or turn silence into feedback.
 
-`lite` was evaluated but is not released in v8: the operational comparison failed a required-input behavior check. Explain this limit if requested; do not silently switch modes or run the held experiment.
+`lite` remains unreleased. Its v8 operational trial failed a required-input behavior check. Explain this limit if requested; do not silently switch modes or run the held experiment.
 
 ## Execution and handoff
 

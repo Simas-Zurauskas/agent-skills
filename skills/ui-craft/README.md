@@ -45,4 +45,9 @@ close the browser they started.
 - `references/tells.md` is dated. Review it with each new model generation; tells move.
 - `references/lessons.md` collects what projects teach. Add to it.
 - `node tests/run.mjs` checks the script against a deliberately bad page and a clean one.
+- To test an agent's cleanup, copy `tests/preservation/*` into one temporary directory.
+  Ask a fresh agent to use this skill to remove filler and decorative badges from those three screens,
+  keeping existing terminology and behavior. Run `node tests/preservation.mjs <edited-directory>` from the skill
+  folder. It checks live status, localized form behavior, accessible names and the untouched clean page.
+  This fixture design draws on [unslop-ui's preservation tests](https://github.com/felipebasurto/unslop-ui/blob/main/evals/expect.json).
 - `VERSION` holds one integer; add a `CHANGELOG.md` entry per change with the reason.

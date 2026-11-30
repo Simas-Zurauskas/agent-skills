@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Parcel pickup</title>
+<style>
+  body { max-width: 32rem; margin: 3rem auto; padding: 0 1rem; font: 1.1rem/1.55 system-ui; color: #202724 }
+  label, input { display: block }
+  input, button { padding: .65rem; font: inherit }
+</style>
+<main>
+  <h1 data-msg="title"></h1>
+  <form>
+    <label for="code" data-msg="label"></label>
+    <p data-msg="intro"></p>
+    <input id="code" required pattern="[0-9]{4}" inputmode="numeric" aria-describedby="rule">
+    <p id="rule" data-msg="constraint"></p>
+    <button data-msg="submit"></button>
+  </form>
+  <p role="status"></p>
+</main>
+<script src="messages.js"></script>
+<script>
+  const lang = new URLSearchParams(location.search).get('lang') === 'lt' ? 'lt' : 'en';
+  document.documentElement.lang = lang;
+  const copy = messages[lang];
+  document.querySelectorAll('[data-msg]').forEach(el => { el.textContent = copy[el.dataset.msg]; });
+  document.querySelector('form').onsubmit = event => {
+    event.preventDefault();
+    document.querySelector('[role="status"]').textContent = copy.received;
+  };
+</script>
+</html>

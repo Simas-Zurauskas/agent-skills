@@ -28,7 +28,8 @@ oversupply by complementary lenses/groups, then the selector writes [the brief](
 fresh preparation reviewer checks divergence and buildability. Retain explicit decisions; critic preferences cannot
 replace owner constraints. Preparation findings travel with the brief or an explicit supplement.
 
-All modes freeze identical content in `strings.json` (screen number → required strings) and point HTML `round.json`
+The lead reviews newly authored shared copy once, using the [shared content guidance](references/brief-template.md),
+before freezing identical content in `strings.json` (screen number → required strings). All modes point HTML `round.json`
 `content_specs` to it. Record optional imagery before building. Generate only needed assets, inspect meaning and
 quality, compress once, and share; builders use the agreed library. Consult [images.md](references/images.md) only
 when needed. Never mutate a brief already in use; publish a scoped supplement and pause only affected work.

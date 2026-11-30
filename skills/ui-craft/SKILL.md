@@ -83,9 +83,11 @@ expressive; a wedding site's admin is working.
    findings (your first impression is evidence, and the findings will anchor it), then operate the
    page with `act.mjs`: click, type, tab, scroll, trigger each state. Fix everything one look shows before looking
    again. Never say it looks right from reading code.
-6. **Edit and finish.** Remove what is not earning its place: a border, a label, a pill, a section, an effect.
-   Then add what a finished page has and a bare one lacks: a visual anchor that is not text, depth (a ground, a
-   surface, something in front), detail at close range, and states that feel made. Then the **default test**:
+6. **Edit and finish.** Before removing a repeated label, badge or hint, check what it communicates when the
+   data, locale or validation state changes. Keep meaningful status, field constraints and accessible names.
+   Edit translated copy in its existing catalog. A clean screen can pass without edits.
+   On a working surface, judge finish by hierarchy, alignment, controls and recovery states. On an expressive
+   surface, look for an anchor drawn from the subject, depth where it helps, and detail at close range. Then the **default test**:
    picture the version you would have made without this skill. If it would look more finished or more inviting
    than yours, yours is not done; you removed the default instead of replacing it. At most three render-and-fix
    rounds, and keep the best round, which is not always the last.

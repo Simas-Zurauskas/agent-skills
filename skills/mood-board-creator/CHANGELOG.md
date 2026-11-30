@@ -2,6 +2,10 @@
 
 `VERSION` holds one integer. Add an entry per change: what changed, and why (the run or feedback that taught it).
 
+## 9 — 2026-11-30
+
+- Check newly authored action labels, empty states and outcome promises once before the lead freezes the shared copy. All variants use the same wording.
+
 ## 8 — 2026-11-08
 
 - Normal remains default (`speed` alias); hold optional `lite` out of the release: it reduced effort but failed the operational required-note quality gate. `thorough` retains per-direction critique.

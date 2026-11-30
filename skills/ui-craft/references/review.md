@@ -33,9 +33,11 @@ If the page cannot be rendered, say the review is incomplete. Do not review from
    `DESIGN.md` for drift.
 7. **Specificity.** Could an unrelated product use this page unchanged? Which choices come from this subject, and
    which are defaults? Scan [tells.md](tells.md); for each hit decide whether it is earned.
-8. **Finish and appeal.** Does it look finished and inviting, as if a good studio made it? Is there a visual
-   anchor, depth, detail at close range? Picture the generic version of this page: if it would look better, that
-   is a P1 finding.
+8. **Finish and appeal.** On working screens, inspect alignment, control states and recovery. On expressive
+   screens, look at how the subject, composition and detail carry the requested feeling. When renders from
+   unrelated briefs are available, compare their first viewports at thumbnail size. If each puts the headline
+   and button above the same illustrated strip, check whether each brief earns that arrangement. Flag the
+   repetition when it weakens a particular screen, and name the consequence.
 9. **Restraint.** What could be removed without losing meaning? Is boldness spent in one place or scattered?
 10. **Words.** Plain, specific, consistent names, true facts.
 
@@ -91,7 +93,7 @@ script: `check.mjs … > check.txt`).
    `act.mjs zoom=SELECTOR::file.png`.
 3. Hide the logo in your mind. Could this be another product's page? Which single thing would a person remember?
    Then the other way round: does it look finished and inviting, or bare? Would the generic version of this page
-   look better? If so, add the finish back (craft.md, Expressive surfaces) before anything else.
+   look better? If so, revisit the matching working or expressive section of craft.md.
 4. Now read the check output and the tells, and operate the states with `act.mjs`.
 5. Fix what you found, render into a new folder, and compare the two rounds side by side.
 

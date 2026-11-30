@@ -56,3 +56,10 @@
 - Version 3 trial: two wins, one tie, two losses in blind comparison (version 2: one win in five); the reviewer
   called the plain builds a template and the skill builds particular to each brief. Both losses were misread
   feeling words, so SKILL.md now asks to translate each feeling word into temperature, weight and density first.
+
+## 4 — 2026-11-30
+
+- Judge finish by surface type. Compare first-view compositions when reviewing expressive screens across briefs.
+  Four of five prior trial pages used much the same arrangement.
+- Exercise cleanup on a live status, a translated form and an already-clean page. Check the meaning, accessible
+  names and behavior that must survive alongside the filler that should go.
