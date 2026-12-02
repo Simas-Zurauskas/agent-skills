@@ -52,10 +52,10 @@ gap. Keep detailed rules in their existing authoritative home rather than copyin
    Disclose self-verification when independent review is unavailable; a different model is not required. For
    changes people use or that hold state, aim one pass, yours or a verifier's, at breaking the change rather
    than confirming it (a data source failing, a lost connection, concurrent edits, repeated or interrupted
-   actions, boundary and malformed input), and exercise it on realistic data covering its variations (empty,
-   one, many, very long values, every state), seeding a local or disposable environment if needed. A crash, hang
-   or data loss that pass reaches through your change is part of the outcome: fix it and keep the case as a
-   test. One in code you did not change goes in your report, unfixed.
+   actions, boundary and malformed input, and two of these at once), and exercise it on realistic data covering
+   its variations (empty, one, many, very long values, every state), seeding a local or disposable environment
+   if needed. A crash, hang or data loss that pass reaches through your change is part of the outcome: fix it and
+   keep the case as a test. One in code you did not change goes in your report, unfixed.
 2. **Questions and blockers.** Ask me only for consequential decisions the ticket, project authority and code
    cannot settle, access or actions only I can provide (an account, a login or CAPTCHA, an action off this
    machine, a physical device's trust prompt), or before deleting anything you didn't create that git can't
@@ -88,13 +88,14 @@ gap. Keep detailed rules in their existing authoritative home rather than copyin
    command's own exit status), screenshots where visual behavior needs verification (look at each one), and any
    repro or probe script you used, each file named for what it proves. Run each check against your latest
    change, not a server, build or cache left from before it. While working, run the checks your change can
-   affect; run the whole suite at the end, on your final change. Before you report, stop the processes you
-   started and no others. A check that would catch a later regression of what the ticket asks for, or of
-   anything that loses work, belongs in the project's test suite where one exists, asserting what the
-   requirement fixes rather than what happens to hold today (a count or order, exact pixels, timings): `qa/`
-   holds this run's proof, not the project's protection. Keep evidence concise; don't create extra tests or
-   reports to fill a quota. Keep secrets, tokens and personal data out of `NOTES.md` and `qa/` (redact them from
-   pasted output).
+   affect; run the whole suite at the end, on your final change. Run each test you added or changed several
+   times the way CI runs it (in parallel, under load); a test that fails even once is not done. Before you
+   report, stop the processes you started and no others. A check that would catch a later regression of what
+   the ticket asks for, or of anything that loses work, belongs in the project's test suite where one exists,
+   asserting what the requirement fixes rather than what happens to hold today (a count or order, exact pixels,
+   timings): `qa/` holds this run's proof, not the project's protection. Keep evidence concise; don't create
+   extra tests or reports to fill a quota. Keep secrets, tokens and personal data out of `NOTES.md` and `qa/`
+   (redact them from pasted output).
 5. **Report.** Reply with a report and append it to `NOTES.md`, bringing that file's top lines up to date each
    time you report. Status first: done, done with open items (a criterion you could not verify is one), or
    blocked; then anything you need from me. Then what changed in each repo; any acceptance criteria you wrote
