@@ -120,7 +120,7 @@ jobs:
 
       - name: Refresh the map
         id: wiki
-        uses: Simas-Zurauskas/agent-skills/skills/wiki-system@wiki-system/v47
+        uses: Simas-Zurauskas/agent-skills/skills/wiki-system@wiki-system/v48
         with:
           map: ${{ github.event.repository.name }}/${{ inputs.map }}
           anthropic-api-key: ${{ secrets.anthropic-api-key }}
