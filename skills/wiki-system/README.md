@@ -127,7 +127,7 @@ the docs repo (`.state.json` `repos`), install the app on it, and give it the si
 key. The update workflow reads the repo list from state.
 
 Safety comes from the wrapper, not the prompt: Claude runs in a scrubbed environment with only the API
-key, `--bare`, `dontAsk` permissions, edits limited to the map, no shell, no network tools or
+key and an empty home, CLAUDE.md files and auto-memory turned off, `dontAsk` permissions, edits limited to the map, no shell, no network tools or
 subagents, and turn and spend caps (the spend cap covers the update and its repair passes). `conclude` then refuses edits outside the map, any change
 to a source checkout, a failed structure check, or a missing or failed `result.json`. A failed run
 publishes nothing and leaves the baseline in place, so the next run covers the same range.

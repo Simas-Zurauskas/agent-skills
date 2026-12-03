@@ -7,6 +7,18 @@ file is what tells the operator *what* changed between those versions.
 
 Introduced at v10; earlier versions are not chronicled here (see git history).
 
+## v48 — 2026-12-03
+
+**CI: the model gets the tools `ci.md` promises.** `scripts/ci_run.sh` ran Claude Code with `--bare`, which
+sets `CLAUDE_CODE_SIMPLE=1`; in Claude Code 2.1.332 (the version the action installs) that limits built-in
+tools to Bash, Read and Edit, and `--tools` only narrows it. With Bash disallowed the model had Read and Edit
+alone: no Glob, Grep or Write. In a 15-run multi-repo test, 11 of 12 model runs reported they could not search
+or list files, including a new repo whose files were found only because its README named them.
+
+- `--bare` is gone. `CLAUDE_CODE_DISABLE_CLAUDE_MDS=1` and `CLAUDE_CODE_DISABLE_AUTO_MEMORY=1` keep what it
+  kept out; the empty home, `env -i`, `--tools`, the permission rules and the API-key-only auth are unchanged.
+  Checked locally: all five tools present, and a canary CLAUDE.md does not reach the model.
+
 ## v47 — 2026-11-29
 
 **Task workflow prompt: upgrades from a week of builder runs, 130 local runs and the vendors' current guidance.**

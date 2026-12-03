@@ -52,9 +52,12 @@ Your tools are Read, Glob, Grep, Edit and Write. result.json does not exist yet:
   CLAUDE_BIN="$(command -v claude)"
   share() { python3 -c 'import sys; print(round(float(sys.argv[1]) * float(sys.argv[2]), 2))' "$BUDGET" "$1"; }
   run_claude() {  # $1 prompt, $2 budget, $3 output file
+    # No --bare: it sets CLAUDE_CODE_SIMPLE=1, which leaves only Bash, Read and Edit, so Glob, Grep and
+    # Write would be missing. The empty home and these variables keep what --bare kept out.
     (cd "$ROOT" && env -i HOME="$CLEAN_HOME" PATH="$PATH" LANG="${LANG:-C.UTF-8}" TMPDIR="${TMPDIR:-/tmp}" \
+      CLAUDE_CODE_DISABLE_CLAUDE_MDS=1 CLAUDE_CODE_DISABLE_AUTO_MEMORY=1 \
       ANTHROPIC_API_KEY="$ANTHROPIC_API_KEY" "$CLAUDE_BIN" -p "$1" \
-      --bare --model "$MODEL" --max-turns "$TURNS" --max-budget-usd "$2" \
+      --model "$MODEL" --max-turns "$TURNS" --max-budget-usd "$2" \
       --output-format json --no-session-persistence --permission-mode dontAsk \
       --add-dir "$SKILL" --add-dir "$WORK" \
       --tools "Read,Glob,Grep,Edit,Write" \
