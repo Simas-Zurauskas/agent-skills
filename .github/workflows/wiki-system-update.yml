@@ -31,6 +31,18 @@ on:
         description: Client ID of the GitHub App that can read the source repos.
         type: string
         required: true
+      source-branch:
+        description: Branch to document in every source repo. Empty uses each repo's default branch.
+        type: string
+        default: ''
+      repo-names:
+        description: 'JSON object {folder: GitHub repo name} for source repos whose folder in the map differs from the repo name.'
+        type: string
+        default: '{}'
+      timeout-minutes:
+        description: Job time limit. A run that hits it publishes nothing, and the next run covers its range.
+        type: number
+        default: 30
       model:
         type: string
         default: claude-sonnet-5-5
@@ -66,7 +78,7 @@ on:
 jobs:
   update:
     runs-on: ${{ inputs.runs-on }}
-    timeout-minutes: 30
+    timeout-minutes: ${{ inputs.timeout-minutes }}
     # One run at a time per docs repo. Each run covers everything from the map's baseline to the
     # current source heads, so a pending run that GitHub replaces is still covered by the next one.
     concurrency:
@@ -97,14 +109,26 @@ jobs:
         id: sources
         env:
           STATE: ${{ github.event.repository.name }}/${{ inputs.map }}/.state.json
+          REPO_NAMES: ${{ inputs.repo-names }}
         run: |
           python3 - "$STATE" >> "$GITHUB_OUTPUT" <<'EOF'
-          import json, sys
+          import json, os, re, sys
           repos = list(json.load(open(sys.argv[1]))["repos"])
           if "." in repos:
               sys.exit("This workflow is for a docs repo beside its source repos. A map kept inside "
                        "its own source repo (repos: '.') should call the wiki-system action directly.")
-          print("repos=" + ",".join(repos))
+          try:
+              names = json.loads(os.environ["REPO_NAMES"] or "{}")
+          except ValueError as exc:
+              sys.exit(f"::error::repo-names is not valid JSON: {exc}")
+          if not isinstance(names, dict):
+              sys.exit("::error::repo-names must be a JSON object of {folder: GitHub repo name}")
+          for folder, name in names.items():
+              if folder not in repos:
+                  sys.exit(f"::error::repo-names: {folder!r} is not a repo in the map state ({', '.join(repos)})")
+              if not isinstance(name, str) or not re.fullmatch(r"[A-Za-z0-9._-]+", name) or name in (".", ".."):
+                  sys.exit(f"::error::repo-names: {name!r} for {folder!r} is not a GitHub repo name")
+          print("repos=" + ",".join(names.get(r, r) for r in repos))
           EOF
 
       - name: Token for the source repos
@@ -126,6 +150,8 @@ jobs:
           anthropic-api-key: ${{ secrets.anthropic-api-key }}
           source-owner: ${{ github.repository_owner }}
           source-token: ${{ steps.app.outputs.token }}
+          source-branch: ${{ inputs.source-branch }}
+          repo-names: ${{ inputs.repo-names }}
           full: ${{ inputs.full }}
           model: ${{ inputs.model }}
           max-budget-usd: ${{ inputs.max-budget-usd }}
@@ -206,6 +232,7 @@ jobs:
           STATUS: ${{ steps.final.outputs.status }}
           REASON: ${{ steps.final.outputs.reason }}
           RANGES: ${{ steps.wiki.outputs.ranges }}
+          REPO_NAMES: ${{ inputs.repo-names }}
           SOURCE: ${{ inputs.source }}
           SHA: ${{ inputs.sha }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
@@ -219,7 +246,9 @@ jobs:
               raise SystemExit(0)
           status = env["STATUS"] if env["STATUS"] in ("updated", "no_change", "failed") else "failed"
           label = {"updated": "Updated", "no_change": "No change", "failed": "Failed"}[status]
-          ranges = json.loads(env.get("RANGES") or "{}")
+          # Range keys are map folders; the GitHub API needs repo names. The source input is already one.
+          names = json.loads(env.get("REPO_NAMES") or "{}")
+          ranges = {names.get(folder, folder): r for folder, r in json.loads(env.get("RANGES") or "{}").items()}
           if not ranges and env.get("SOURCE") and env.get("SHA"):
               ranges = {env["SOURCE"]: {"from": None, "to": env["SHA"]}}
 

@@ -2,7 +2,7 @@
 # Runs after the push and outside any pull request, so it cannot block a merge or a deploy.
 #
 # Caller (in each source repo):
-#   on: push (branches: [main])
+#   on: push (branches: [main], or the source-branch the docs repo's update documents)
 #   permissions: {}
 #   jobs.signal.uses: Simas-Zurauskas/agent-skills/.github/workflows/wiki-system-signal.yml@wiki-system/stable
 name: wiki-system signal

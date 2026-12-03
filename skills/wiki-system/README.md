@@ -87,6 +87,8 @@ jobs:
       full: ${{ inputs.full }}
       app-client-id: Iv23lieDEWGv0WCFG4aL   # your app's client ID; not secret
       notion-property: Wiki            # optional; omit to skip card reporting
+      source-branch: test              # optional; omit to document each repo's default branch
+      repo-names: '{"web": "acme-web-app"}'   # optional; map folder -> GitHub repo name, where they differ
     secrets:
       anthropic-api-key: ${{ secrets.ANTHROPIC_API_KEY }}
       app-private-key: ${{ secrets.WIKI_APP_PRIVATE_KEY }}
@@ -105,6 +107,15 @@ jobs:
     secrets: {app-private-key: ${{ secrets.WIKI_APP_PRIVATE_KEY }}}
 ```
 
+The signal's `branches` must be the branch the docs repo documents: each repo's default branch, or
+`source-branch` when it is set. A push event only runs workflows that exist on the pushed branch, so the
+signal caller is committed to that branch.
+
+Other caller settings: `model` (default `claude-sonnet-5-5`), `max-budget-usd` (`2`), `max-turns` (`150`)
+and `timeout-minutes` (`30`). A run that hits a limit publishes nothing, and the next run covers the
+same range plus anything newer, so raise the limit rather than waiting it out. `source-branch` and
+`repo-names` apply to CI only; the cloud task always reads default branches.
+
 Per-project setup. Names that are not secret (the app's client ID, the docs repo name) go in the
 caller files, so only real secrets are stored, and only where they are used. Repository-level secrets
 work on every plan; on GitHub Free, private repos cannot read organization secrets, which is why the
@@ -122,9 +133,10 @@ Anyone who can change workflows in a repo that holds the app key can ask the app
 to every repo the app is installed on. Install one app only across repos whose people may see each
 other's code; give a client project with narrower access its own app.
 
-Pause updates with the docs repo variable `WIKI_AUTO_UPDATE=false`. Adding a source repo: map it in
-the docs repo (`.state.json` `repos`), install the app on it, and give it the signal caller and the app
-key. The update workflow reads the repo list from state.
+Pause updates with the docs repo variable `WIKI_AUTO_UPDATE=false`. Adding a source repo: install the
+app on it first, then map it in the docs repo (`.state.json` `repos`, plus `repo-names` if its folder
+name differs), then give it the signal caller and the app key. The update workflow reads the repo list
+from state, and every run fails while the map names a repo the app cannot read.
 
 Safety comes from the wrapper, not the prompt: Claude runs in a scrubbed environment with only the API
 key and an empty home, CLAUDE.md files and auto-memory turned off, `dontAsk` permissions, edits limited to the map, no shell, no network tools or

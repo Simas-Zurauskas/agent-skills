@@ -7,6 +7,22 @@ file is what tells the operator *what* changed between those versions.
 
 Introduced at v10; earlier versions are not chronicled here (see git history).
 
+## v49 — 2026-12-03
+
+**CI: document a branch other than the default, and repos whose folder name differs.** A project that
+documents its `test` branch, or keeps a repo in a folder that is not its GitHub name, could not use the update
+workflow: it cloned each state key as a repo name, on its default branch. Both are caller inputs, not state,
+because finalizing a run rewrites each repo's state entry.
+
+- `source-branch` (update workflow and action): clone this branch in every source repo; empty keeps the
+  default branch. A missing branch fails the run and names the repo and branch.
+- `repo-names` (update workflow and action): JSON `{folder: GitHub repo name}`. Used for the app token, the
+  clone and the Notion card lookup. A key that is not a mapped repo, or a value that is not a repo name, fails
+  the run before anything is cloned.
+- `timeout-minutes` (update workflow, default 30): the job's time limit was fixed at 30 minutes.
+- README: install the app on a new source repo before mapping it, since every run fails while the map names
+  a repo the app cannot read; the signal's `branches` must match the documented branch.
+
 ## v48 — 2026-12-03
 
 **CI: the model gets the tools `ci.md` promises.** `scripts/ci_run.sh` ran Claude Code with `--bare`, which

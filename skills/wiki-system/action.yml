@@ -16,6 +16,12 @@ inputs:
   source-token:
     description: Token with read access to the source repos, used only to clone them and fetch baselines. Never stored on disk.
     default: ''
+  source-branch:
+    description: Branch to clone in every source repo. Empty uses each repo's default branch.
+    default: ''
+  repo-names:
+    description: 'JSON object {folder: GitHub repo name} for source repos whose folder in the map differs from the repo name.'
+    default: '{}'
   full:
     description: "true revisits every documented area (update --full)."
     default: 'false'
@@ -64,21 +70,43 @@ runs:
         OWNER: ${{ inputs.source-owner }}
         ROOT: ${{ inputs.root }}
         MAP: ${{ inputs.map }}
+        BRANCH: ${{ inputs.source-branch }}
+        REPO_NAMES: ${{ inputs.repo-names }}
       run: |
         set -euo pipefail
         AUTH="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$TOKEN" | base64 | tr -d '\n')"
         echo "::add-mask::${AUTH#AUTHORIZATION: basic }"
+        set --  # clone options: the branch, when one is set
+        if [ -n "$BRANCH" ]; then
+          git check-ref-format --branch "$BRANCH" >/dev/null 2>&1 \
+            || { echo "::error::source-branch '$BRANCH' is not a valid branch name; nothing will be published"; exit 1; }
+          set -- --branch "$BRANCH"
+        fi
+        # One line per source repo: map folder, GitHub repo name, baseline commit.
         python3 - "$ROOT/$MAP/.state.json" > "$RUNNER_TEMP/wiki-sources.txt" <<'EOF'
-        import json, sys
-        for repo, info in json.load(open(sys.argv[1]))["repos"].items():
+        import json, os, re, sys
+        repos = json.load(open(sys.argv[1]))["repos"]
+        try:
+            names = json.loads(os.environ["REPO_NAMES"] or "{}")
+        except ValueError as exc:
+            sys.exit(f"::error::repo-names is not valid JSON: {exc}")
+        if not isinstance(names, dict):
+            sys.exit("::error::repo-names must be a JSON object of {folder: GitHub repo name}")
+        for folder, name in names.items():
+            if folder not in repos or folder == ".":
+                sys.exit(f"::error::repo-names: {folder!r} is not a source repo in the map state")
+            if not isinstance(name, str) or not re.fullmatch(r"[A-Za-z0-9._-]+", name) or name in (".", ".."):
+                sys.exit(f"::error::repo-names: {name!r} for {folder!r} is not a GitHub repo name")
+        for repo, info in repos.items():
             if repo != ".":
-                print(repo, info.get("sha") or "-")
+                print(repo, names.get(repo, repo), info.get("sha") or "-")
         EOF
-        while read -r repo sha; do
+        while read -r repo name sha; do
           dir="$ROOT/$repo"
           if [ ! -d "$dir/.git" ]; then
-            git -c http.https://github.com/.extraheader="$AUTH" clone -q "https://github.com/$OWNER/$repo.git" "$dir" \
-              || { echo "::error::could not clone $OWNER/$repo; nothing will be published"; exit 1; }
+            git -c http.https://github.com/.extraheader="$AUTH" clone -q "$@" \
+              "https://github.com/$OWNER/$name.git" "$dir" \
+              || { echo "::error::could not clone $OWNER/$name${BRANCH:+ at branch $BRANCH} into $repo; nothing will be published"; exit 1; }
           fi
           if [ "$sha" != "-" ] && ! git -C "$dir" cat-file -e "$sha^{commit}" 2>/dev/null; then
             git -C "$dir" -c http.https://github.com/.extraheader="$AUTH" fetch -q origin "$sha" \
