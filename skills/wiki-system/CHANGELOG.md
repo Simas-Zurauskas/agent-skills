@@ -7,6 +7,32 @@ file is what tells the operator *what* changed between those versions.
 
 Introduced at v10; earlier versions are not chronicled here (see git history).
 
+## v50 — 2026-12-07
+
+**Unattended refreshes stop growing the map.** In one project, 116 unattended refreshes took an area page
+from 461 to 46,390 words (291 KB) in twelve days: too large for an agent to read in one call. Each run added
+what its change did and none removed anything. The page budget of 600 words was exceeded by every page, so
+its warning said nothing, and the unattended model never saw the warnings at all.
+
+- `ci.md`, rules for an unattended run: the map records where behaviour lives and what must change
+  together, not what the code does. A change that adds, moves or removes no entry point, connection or
+  stated constraint is `no_change`, however large its diff. A new fact replaces the text it makes outdated.
+- `ci.md` and `scripts/ci.py`: the brief lists pages over the size budget, and the run never makes one
+  longer: it cuts from the section it touches at least as much as it adds, and names the page in
+  `limitations`. The model cannot count its own words (in a trial it reported a 34-word growth as a
+  cut), so the wrapper does: `ci.py grown` lists such a page, the existing repair passes of `ci_run.sh`
+  and `cloud.py` ask for the cut, and `conclude` names a page that is still longer in the run's
+  limitations without failing the run. `update.md` allows cutting detail that belongs in the source in a section being touched.
+- `scripts/check.py`, `reference/pages.md`: the area word budget is 2,000 (was 600), still a warning. A
+  page past 15,000 words gets a second warning: too large for an agent to read in one call.
+- `ci.md`: `review_summary` describes the run's own review. It replaces the earlier run's pages and scope
+  and keeps only unresolved limitations; appended, one project's state file grew from 7.5 KB to 39 KB.
+- `cloud.md`: the catch-up schedule is once a day, not every few hours. In one project no scheduled run
+  ever published anything the merge trigger had missed.
+
+A map that has already grown needs one full rebuild (`init` or `update --full`) to split its large pages;
+unattended runs only stop it growing further.
+
 ## v49 — 2026-12-03
 
 **CI: document a branch other than the default, and repos whose folder name differs.** A project that

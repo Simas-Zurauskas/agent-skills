@@ -73,13 +73,16 @@ Your tools are Read, Glob, Grep, Edit and Write. result.json does not exist yet:
   # Up to two repair passes: structure errors left by the edits get a short, targeted follow-up.
   for pass in 1 2; do
     [ -f "$WORK/result.json" ] || break
-    python3 -B "$SKILL/scripts/check.py" "$MAP" --root "$ROOT" --structure-only > "$WORK/check-after.txt" 2>&1 && break
-    echo "structure check failed after the model run; repair pass $pass"
+    python3 -B "$SKILL/scripts/check.py" "$MAP" --root "$ROOT" --structure-only > "$WORK/check-after.txt" 2>&1 || true
+    # Also an over-budget page the edit made longer: the model cannot count its own words.
+    "${CI_PY[@]}" grown "$MAP" --root "$ROOT" --work "$WORK" >> "$WORK/check-after.txt" 2>&1 || true
     errors="$(grep '^ERROR' "$WORK/check-after.txt" | head -20)"
+    [ -n "$errors" ] || break
+    echo "structure or size check failed after the model run; repair pass $pass"
     repair="You are running unattended in CI and already updated the map in ${MAP} following ${SKILL}/ci.md.
-The structure check, which you cannot run yourself, now fails with:
+The checks, which you cannot run yourself, now report:
 ${errors}
-Fix only these errors inside the map, following the structure rules in ci.md. Keep ${WORK}/result.json,
+Fix only these inside the map, following the structure rules and the size rule in ci.md. Keep ${WORK}/result.json,
 updating its pages and limitations if needed. Same rules as ci.md."
     run_claude "$repair" "$(share 0.125)" "$WORK/claude-repair-$pass.json"
   done

@@ -20,6 +20,8 @@ from common import (KEEP, MARKER, cited_paths, git_files, is_relevant, is_source
 CAPS = {"index.md": 150, "catalog.md": 250, "contracts.md": 150, "catches.md": 150}
 AREA_CAPS = 100
 OTHER_CAPS = 150
+AREA_WORDS = 2000    # past this an area page usually holds more than one workflow
+UNREADABLE = 15000   # past this an agent cannot read the page in one call
 ANCHOR = re.compile(r"\.[A-Za-z0-9]{1,8}:\d+(?:[-–]\d+)?\b")
 
 
@@ -135,8 +137,11 @@ def main():
             errors.append(f"{rel}: first line is not the wiki-system marker; unmarked files are owner content")
         if lines > soft:
             warns.append(f"{rel}: {lines} generated lines, over soft budget {soft}")
-        if rel.startswith("areas/") and words > 600:
-            warns.append(f"{rel}: {words} generated words, over soft budget 600")
+        if words > UNREADABLE:
+            warns.append(f"{rel}: {words} generated words, too large for an agent to read in one call; "
+                         "split it by workflow in a full refresh")
+        elif rel.startswith("areas/") and words > AREA_WORDS:
+            warns.append(f"{rel}: {words} generated words, over soft budget {AREA_WORDS}")
         if ANCHOR.search(body):
             warns.append(f"{rel}: line-number anchors should be replaced by paths and symbols")
         for target in local_links(body):

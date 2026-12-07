@@ -36,7 +36,9 @@ cross-system contract and give its source. Don't make a generated map the author
 Keep startup instructions small and route to detail on demand. Area pages have no target word count:
 keep one coherent workflow together, and split unrelated change surfaces when separate retrieval
 helps. The checker's size warnings are review cues, not a maximum or a reason to discard useful
-connections. Remove duplication and source inventories before cutting behavior. A short page that
+connections. It warns when an area page passes 2,000 words, where a page usually holds more than one
+workflow or detail that belongs in the source, and again past 15,000 words, where an agent can no
+longer read the page in one call and the map has stopped working for that area. Remove duplication and source inventories before cutting behavior. A short page that
 forces rediscovery of the central flow is incomplete; a longer, focused page may be appropriate.
 
 ## Ownership

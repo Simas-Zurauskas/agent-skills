@@ -27,7 +27,8 @@ from any directory. Each prints one JSON line; do what its `next` says.
    - `stop`: go to step 5.
 3. After `finish`, `next` is:
    - `repair`: fix only what it lists (also in `repair.md` in the work directory): structure errors inside
-     the map, following the structure rules in [ci.md](ci.md), or a missing or invalid `result.json`.
+     the map, following the structure rules in [ci.md](ci.md), a page over the size budget that your
+     edit made longer, or a missing or invalid `result.json`.
      Update `result.json` if its pages or limitations change, and run `finish` again. It asks at most
      twice.
    - `restart`: another run changed the map after this one started. Run `start` again (step 1) and go on
@@ -85,7 +86,7 @@ On claude.ai, Code, Scheduled, New task:
   Fetch it here, not in the task's instructions: a session's permission check can refuse to download
   and run a script, and it did so on one run in three when this was tried.
 - **Triggers:** a GitHub event, "Pull request: Merged", on each source repo, with the filter "Base
-  branch is" the default branch; and a schedule (every few hours) that catches anything an event
+  branch is" the default branch; and a schedule (once a day) that catches anything an event
   missed. A run with nothing new stops at `done` within a minute.
 - **Connectors:** the tracker's, when cards are reported on. None otherwise.
 - **Instructions:** send the session here with the project's settings:

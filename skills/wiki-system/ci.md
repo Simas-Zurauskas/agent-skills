@@ -7,10 +7,11 @@ your work before it is published, so stay inside these rules.
 ## What the wrapper owns
 
 - Planning and source capture are done. `brief.md` in the work directory lists the mode
-  (incremental or full), changed source, touched areas, any structure errors to fix, and the diff
-  file for each repo.
+  (incremental or full), changed source, touched areas, any structure errors to fix, any pages over
+  the size budget, and the diff file for each repo.
 - The structure check, finalization, the commit, the push and any tracker update happen after you.
-  If the structure check fails, you are run again with its errors.
+  If the structure check fails, or a page over the size budget grew, you are run again with what
+  it found.
 
 ## Tools
 
@@ -28,7 +29,9 @@ Edits are allowed only inside the map directory and on `result.json` in the work
    `unmapped_ok`, `review_summary`). Never edit snapshot fields (`repos`, `generated`,
    `generator_version`, `snapshot_status`, `unavailable_repos`).
 3. Fix every structure error listed in the brief, and keep to the structure rules below.
-4. Self-review the changed claims against source (method `self` in `review_summary`).
+4. Self-review the changed claims against source (method `self` in `review_summary`). The summary
+   describes this run's review only: write this run's pages and scope in place of the earlier run's,
+   and carry over only the limitations that are still unresolved.
 5. Write `result.json` in the work directory and stop.
 
 ```json
@@ -63,4 +66,15 @@ On `failed`, put the reason in `summary`; the wrapper publishes nothing.
 - Stay proportional: an incremental run edits the pages the change touches. Do not rewrite pages
   whose facts did not change, and do not create new pages unless the change adds a separate
   workflow that needs one.
+- The map records where behaviour lives and what must change together, not what the code does. A
+  change that adds, moves or removes no entry point, no connection between parts and no constraint
+  the map states is `no_change`, however large its diff: a fix, a new test, or a changed size, limit
+  or wording inside a flow a page already points to. When a change does belong on a page, write the
+  new fact in place of the text it makes outdated; the page says how things are now, not how they
+  got there.
+- Never make a page the brief lists as over the size budget longer. When you must edit one, cut from
+  the section you touch at least as much as you add, starting with what the source already holds:
+  values, sizes, key-by-key behaviour and step lists ([pages](reference/pages.md)). Say in
+  `limitations` that the page is over budget and needs splitting in a full refresh. The wrapper
+  counts the words: if such a page grew, you are asked to cut it back.
 - No subagents and no network access are available; do the review yourself.

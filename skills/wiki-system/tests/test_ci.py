@@ -71,6 +71,46 @@ class CiTests(MapFixture):
         self.assertEqual(plan["ranges"]["app"], {"from": self.sha, "to": head})
         self.assertIn("app/src/old/file.ts", (self.work / "brief.md").read_text())
 
+    def test_brief_lists_pages_over_the_size_budget(self):
+        self.write(self.agents / "areas/old.md", MARKER + "# Old\n" + " ".join(["word"] * 2001) + "\n")
+        self.wgit("commit", "-qam", "long page")
+        self.change_source()
+        self.ci("prepare")
+        brief = (self.work / "brief.md").read_text()
+        self.assertIn("Pages over the size budget", brief)
+        self.assertIn("areas/old.md: 2013 generated words, over soft budget 2000", brief)
+
+    def long_page(self, words=2001):
+        self.write(self.agents / "areas/old.md", MARKER + "# Old\n" + " ".join(["word"] * words) + "\n")
+
+    def test_an_over_budget_page_that_grew_is_listed_for_repair_and_reported_not_refused(self):
+        self.long_page()
+        self.wgit("commit", "-qam", "long page")
+        self.change_source()
+        self.ci("prepare")
+        self.assertEqual(self.ci("grown").stdout, "")
+        self.long_page(2050)
+        self.assertIn("ERROR areas/old.md is over the size budget and grew from 2013 to 2062", self.ci("grown").stdout)
+        self.result(pages=["areas/old.md"])
+        self.ci("conclude")
+        status = self.status()
+        self.assertEqual(status["status"], "updated")
+        self.assertIn("areas/old.md is over the size budget and grew from 2013 to 2062 generated words",
+                      status["limitations"])
+
+    def test_an_over_budget_page_cut_back_is_not_listed(self):
+        self.long_page()
+        self.wgit("commit", "-qam", "long page")
+        self.change_source()
+        self.ci("prepare")
+        self.long_page(2000)
+        self.assertEqual(self.ci("grown").stdout, "")
+
+    def test_brief_says_nothing_about_size_when_pages_are_within_budget(self):
+        self.change_source()
+        self.ci("prepare")
+        self.assertNotIn("size budget", (self.work / "brief.md").read_text())
+
     def test_structure_error_alone_needs_the_model(self):
         self.write(self.agents / "areas/old.md", MARKER + "# Old\n[gone](../missing.md)\n")
         self.wgit("commit", "-qam", "broken link")

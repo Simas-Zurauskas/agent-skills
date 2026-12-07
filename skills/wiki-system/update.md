@@ -31,8 +31,9 @@ the affected lookup, then repair supported gaps within the requested scope.
 1. If the task prompt is missing, install it using init's install-once procedure **before capture**.
    Existing prompts never change. Save pre-edit map/state in scratch. Update page ownership only as needed while preserving old
    repo baselines. Capture with snapshot.py as in [init](init.md) before editing prose.
-2. Read affected source and selected existing pages. Keep true prose unchanged. Update only the
-   affected facts/links; remove obsolete generated claims when their removal is established. Preserve
+2. Read affected source and selected existing pages. Keep true prose unchanged, except detail that
+   belongs in the source ([pages](reference/pages.md)), which may be cut to a pointer in a section you
+   touch. Update only the affected facts/links; remove obsolete generated claims when their removal is established. Preserve
    unowned material and all keep/AUTOREGEN_SKIP blocks. A source change may need no prose change.
 3. Use the same economical writer policy and structural check as init. Review changed consequential
    contracts/constraints and rotate an ordinary area using the [review brief](specialists/verifier.md).

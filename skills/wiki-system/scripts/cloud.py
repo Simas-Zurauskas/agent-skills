@@ -283,6 +283,10 @@ class Run:
                     errors = json.loads(check.stdout).get("errors") or []
                 except ValueError:
                     errors = [(check.stdout or check.stderr).strip()[:300] or "check.py produced no report"]
+                if cfg["repairs"] < MAX_REPAIRS:
+                    longer = run([sys.executable, "-B", SCRIPTS / "ci.py", "grown", agents, "--root", root,
+                                  "--work", self.work], check=False)
+                    errors += [line[6:] for line in longer.stdout.splitlines() if line.startswith("ERROR ")]
                 if errors and cfg["repairs"] < MAX_REPAIRS:
                     return self.ask(cfg, errors[:20])
         run([sys.executable, "-B", SCRIPTS / "ci.py", "conclude", agents, "--root", root, "--work", self.work], check=False)

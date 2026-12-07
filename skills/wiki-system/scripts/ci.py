@@ -3,6 +3,7 @@
 
 prepare  plans the run without a model, captures the source snapshot and writes brief.md.
 conclude validates the model's result, confines its edits, finalizes and writes status.json.
+grown    lists pages that were over the size budget at prepare and are longer after the edit.
 Both write JSON into --work (outside every repo). Exit 0 unless the run failed.
 """
 
@@ -13,7 +14,7 @@ import subprocess
 import sys
 
 from changed import changes
-from common import load_state, validate_state, workspace_root
+from common import KEEP, load_state, validate_state, workspace_root
 from snapshot import atomic_json, file_fingerprint, git
 
 SCRIPTS = Path(__file__).resolve().parent
@@ -27,12 +28,38 @@ def run_script(name, *args):
                           capture_output=True, text=True, timeout=300)
 
 
-def structure_errors(agents, root):
+def structure_report(agents, root):
+    """Structure errors, and the pages check.py reports as over a word budget."""
     result = run_script("check.py", agents, "--root", root, "--structure-only", "--json")
     try:
-        return json.loads(result.stdout)["errors"]
+        report = json.loads(result.stdout)
+        oversized = [w for w in report.get("warnings", []) if " generated words, " in w]
+        return report["errors"], oversized
     except (ValueError, KeyError):
-        return [(result.stdout or result.stderr).strip() or "check.py produced no report"]
+        return [(result.stdout or result.stderr).strip() or "check.py produced no report"], []
+
+
+def structure_errors(agents, root):
+    return structure_report(agents, root)[0]
+
+
+def generated_words(page):
+    """Words check.py counts on a page: everything outside keep blocks."""
+    try:
+        return len(KEEP.sub("", page.read_text(encoding="utf-8")).split())
+    except (OSError, UnicodeError):
+        return 0
+
+
+def grown(agents, plan):
+    """Pages that were over the size budget when the run started and are longer now."""
+    found = []
+    for rel, before in (plan.get("oversized") or {}).items():
+        now = generated_words(agents / rel)
+        if now > before:
+            found.append(f"{rel} is over the size budget and grew from {before} to {now} generated words: "
+                         f"cut the section you edited until the page has at most {before}")
+    return found
 
 
 def wiki_top(agents):
@@ -73,7 +100,7 @@ def has_commit(repo_dir, sha):
         return False
 
 
-def brief(plan, report, errors):
+def brief(plan, report, errors, oversized=()):
     lines = ["# Wiki CI run", "", f"Mode: **{plan['mode']}**.", ""]
     if plan["mode"] == "full":
         lines.append("Revisit every documented area (`update --full`).")
@@ -85,6 +112,9 @@ def brief(plan, report, errors):
         lines.append(f"- `{repo}` is a new sibling repo: leave it unmapped and name it in `limitations`.")
     if errors:
         lines += ["", "Structure errors to fix:"] + [f"- {e}" for e in errors]
+    if oversized:
+        lines += ["", "Pages over the size budget (never make one longer; ci.md says what to do):"]
+        lines += [f"- {w}" for w in oversized]
     if report["changed_files"]:
         lines += ["", "Changed source since the baseline:"] + [f"- `{p}`" for p in report["changed_files"]]
     if report["touched_areas"]:
@@ -111,7 +141,7 @@ def prepare(agents, root, work, full):
     if any(p.startswith(map_dir) for p in pending):
         raise ValueError(f"the map in {top} has uncommitted changes; start from a clean map")
     report = changes(agents, root, state)
-    errors = structure_errors(agents, root)
+    errors, oversized = structure_report(agents, root)
     needs = bool(full or report["needs_update"] or errors)
     ranges = {}
     for repo, info in state["repos"].items():
@@ -146,9 +176,12 @@ def prepare(agents, root, work, full):
         "wiki_pending": {p: file_fingerprint(top / p) for p in pending},
         "ranges": ranges, "diffs": diffs, "repos": repo_state(root, state["repos"]),
         "structure_errors": errors, "changes": report,
+        # Words at the start of the run, for pages over a word budget: conclude and the repair pass
+        # compare against these, since the model cannot count its own edit.
+        "oversized": {w.split(":", 1)[0]: generated_words(agents / w.split(":", 1)[0]) for w in oversized},
     }
     atomic_json(work / "prepare.json", plan)
-    (work / "brief.md").write_text(brief(plan, report, errors))
+    (work / "brief.md").write_text(brief(plan, report, errors, oversized))
     print(f"decision={plan['decision']} mode={plan['mode']} changed={len(report['changed_files'])} "
           f"structure_errors={len(errors)}")
     return plan
@@ -264,6 +297,8 @@ def conclude(agents, root, work):
         return fail("check.py produced no report after finalize")
     if report["structure"] != "ok":
         return fail("structure check failed: " + "; ".join(report["errors"][:3]))
+    # Asked for in the repair passes; one that is still longer is reported, not refused.
+    status["limitations"] = (status["limitations"] + [g.split(":")[0] for g in grown(agents, plan)])[:10]
     tool_files = {in_top(agents, top).joinpath(name).as_posix() for name in (".state.json", ".state.lock")}
     pages = [p for p in wiki_changes(top) if p.startswith(map_dir) and p not in tool_files]
     status.update(status="updated" if pages else "no_change", pages=pages, freshness=report["freshness"])
@@ -277,7 +312,7 @@ def conclude(agents, root, work):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
-    for name in ("prepare", "conclude"):
+    for name in ("prepare", "conclude", "grown"):
         sub = commands.add_parser(name)
         sub.add_argument("agents_dir", type=Path)
         sub.add_argument("--work", type=Path, required=True)
@@ -295,6 +330,11 @@ def main():
         work.mkdir(parents=True, exist_ok=True)
         if args.command == "prepare":
             prepare(agents, root, work, args.full)
+            return 0
+        if args.command == "grown":
+            # One ERROR line per over-budget page the edit made longer, for the wrapper's repair pass.
+            for line in grown(agents, json.loads((work / "prepare.json").read_text())):
+                print(f"ERROR {line}")
             return 0
         return 1 if conclude(agents, root, work)["status"] == "failed" else 0
     except (OSError, ValueError, KeyError, subprocess.TimeoutExpired) as exc:

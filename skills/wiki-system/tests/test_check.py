@@ -128,8 +128,16 @@ class CheckTests(MapFixture):
         self.assertNotIn("cited path does not exist", output)
 
     def test_large_page_budget_is_advisory(self):
-        self.write(self.agents / "areas/old.md", MARKER + " ".join(["word"] * 901) + "\n")
-        self.assertIn("over soft budget 600", self.check())
+        self.write(self.agents / "areas/old.md", MARKER + " ".join(["word"] * 2001) + "\n")
+        self.assertIn("over soft budget 2000", self.check())
+
+    def test_a_page_of_ordinary_size_gets_no_word_warning(self):
+        self.write(self.agents / "areas/old.md", MARKER + " ".join(["word"] * 1500) + "\n")
+        self.assertNotIn("generated words", self.check())
+
+    def test_a_page_too_large_to_read_in_one_call_is_named_as_such(self):
+        self.write(self.agents / "areas/old.md", MARKER + " ".join(["word"] * 15001) + "\n")
+        self.assertIn("too large for an agent to read in one call", self.check())
 
     def test_keep_notes_are_preserved_outside_generated_word_budget(self):
         text = MARKER + "# Old\n<!-- keep -->\n" + " ".join(["note"] * 1000) + "\n<!-- /keep -->\n"

@@ -209,6 +209,21 @@ class CloudTests(MapFixture):
         self.assertEqual(self.report()["status"], "failed")
         self.assertEqual(self.run_git(self.remote_wiki, "rev-parse", "main").stdout, before)
 
+    def test_over_budget_page_that_grew_gets_a_repair_then_is_published(self):
+        long = " ".join(["word"] * 2001) + "\n"
+        self.write(self.s_agents / "areas/old.md", MARKER + "# Old\n" + long)
+        self.run_git(self.s_wiki, "commit", "-qam", "long page")
+        self.run_git(self.s_wiki, "push", "-q", "origin", "main")
+        self.push_source_change()
+        self.start()
+        self.edit_map(long + "Fifty more words. " * 17)
+        step = self.cloud("finish")
+        self.assertEqual(step["next"], "repair")
+        self.assertTrue(any("over the size budget and grew" in e for e in step["errors"]))
+        self.edit_map(" ".join(["term"] * 2001) + "\n")
+        self.assertEqual(self.cloud("finish")["next"], "report")
+        self.assertEqual(self.report()["status"], "updated")
+
     def test_repaired_structure_error_is_published(self):
         self.push_source_change()
         self.start()
