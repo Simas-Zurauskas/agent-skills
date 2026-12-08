@@ -57,16 +57,19 @@ prompt asked for screenshots. Nothing in its wiki said which tickets had changed
   - The report gives each acceptance criterion with the check that shows it, and says how to undo any part
     of the change that discarding the code would not undo, such as a migration. Criteria the agent writes
     are numbered. A pull-request check against the criteria needs both.
+  - A ticket that has changed since its `TICKET.md` was written: the session keeps the earlier text, adds
+    what changed under the new date, works to the latest version and lists the changes in its report.
 - `SPECS-README.md`, new: the standard for `specs/`, one page per feature. A page lists the feature's
-  tickets newest first, its designs and its rules, and names the tracker item that groups the tickets
-  where the tracker has one (an epic, a milestone, a project, a parent issue); the file says who writes
-  each part. `init` and `update` install it as `specs/README.md` with the prompt, and only where the wiki
+  tickets newest first and its designs, and names the tracker item that groups the tickets where the
+  tracker has one (an epic, a milestone, a project, a parent issue); the file says who writes each part.
+  A page carries no rule links: a hand-kept `## Rules` part was tried on one project, no page ever got
+  one, and sessions read the project's rules at the start anyway. `init` and `update` install it as `specs/README.md` with the prompt, and only where the wiki
   has no `specs/` folder. With it comes a `specs/.gitattributes` that keeps both lines when two people add
   a ticket to one page at the same time. Tried with Git 2.54 on a rebase and a merge: both lines are kept,
   and so are both versions of any other line two people change at once.
 - `TASK-WORKFLOW-PROMPT.md`: where the wiki has `specs/README.md`, the session reads its ticket's page
-  there before it plans and adds the ticket to it when it saves `TICKET.md`. The page's spec text and
-  rules apply to the ticket. A ticket that starts a feature no page covers, such as a new app, gets a new
+  there before it plans and adds the ticket to it when it saves `TICKET.md`. The page's spec text
+  applies to the ticket. A ticket that starts a feature no page covers, such as a new app, gets a new
   page. One the tracker does not group, that no page is plainly about and that starts nothing new goes on
   `specs/unfiled.md`. Tried three times by a fresh agent on practice wikis, with the wording corrected
   after each: tickets landed on the right pages, the plans used the page's spec text, rules and earlier

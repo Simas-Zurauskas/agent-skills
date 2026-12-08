@@ -112,8 +112,10 @@ this change before you plan; do not use its audit. If it is not available, work 
    and say so; do not work from the ID alone. Save what was asked as `TICKET.md`: the ticket's text and acceptance
    criteria as you read them, its parent, epic or milestone, its design links, the date you read it, and whether you
    fetched the ticket or worked from the task text. Acceptance criteria you wrote yourself go there too, marked as
-   yours. If `wiki-{workspace-name}/specs/README.md` exists, follow its steps for this ticket: find the ticket's
-   feature page, read it, and add the ticket to it.
+   yours. If `TICKET.md` already exists and the ticket now differs from it, keep the earlier text, add what changed
+   under today's date, work to the latest version and list the changes in your report. If
+   `wiki-{workspace-name}/specs/README.md` exists, follow its steps for this ticket: find the ticket's feature page,
+   read it, and add the ticket to it.
 
    **Notes.** Keep `NOTES.md` in the folder: your plan, your decisions as you make them, and my answers as you
    receive them. Link to project rules rather than copying them. Keep its top lines current (status and the exact

@@ -1,9 +1,8 @@
 # Specs
 
-One page per feature. A page links what was asked for the feature and what was built: its tickets, its
-designs and the rules that apply. The tracker says what is wanted; a page points to it and does not repeat
-it. If this project writes its specs here instead, the text goes under `## Spec` and the tickets link to
-the page.
+One page per feature. A page links what was asked for the feature and what was built: its tickets and its
+designs. The tracker says what is wanted; a page points to it and does not repeat it. If this project writes
+its specs here instead, the text goes under `## Spec` and the tickets link to the page.
 
 ## The page
 
@@ -19,10 +18,6 @@ Tracker: [ABC-200](https://tracker.example/ABC-200)
 ## Designs
 
 - [Saved search screens](https://design.example/saved-searches)
-
-## Rules
-
-- [Search rules](../rules/search.md)
 ```
 
 | Part | Who writes it |
@@ -31,7 +26,6 @@ Tracker: [ABC-200](https://tracker.example/ABC-200)
 | `## Spec` | The product owner, above `## Tickets`, only when the spec is written here. Agents do not edit it. |
 | `## Tickets` | The agent working the ticket: one line, at the top of the list. |
 | `## Designs` | The agent, from the design links on the ticket. |
-| `## Rules` | The developers, by hand, when they agree a rule that applies to the feature. |
 
 A person creates the page for an existing feature the tracker does not group. An agent creates a page only
 as step 1 below says.
@@ -51,9 +45,8 @@ line.
      feature in lower case with hyphens (`calendar.md`).
    - None of these: its page is `unfiled.md`, which holds a title and `## Tickets` and nothing else. Create
      it if it is missing. A person moves a line from there to a feature page later.
-2. Read the page. The text under `## Spec` and the rules it links apply to your ticket. Open the folder of
-   each earlier ticket whose title touches what yours changes or builds on: its `NOTES.md` holds the
-   decisions. Where your ticket asks for something the spec text contradicts, the ticket is the newer
+2. Read the page. The text under `## Spec` applies to your ticket. Open the folder of each earlier ticket
+   whose title touches what yours changes or builds on: its `NOTES.md` holds the decisions. Where your ticket asks for something the spec text contradicts, the ticket is the newer
    instruction: follow it and give the spec edit it needs in your report.
 3. Add the ticket's line at the top of `## Tickets`, unless the page already has a line for it: the date
    on its `TICKET.md`, the ticket's key and title linked to the ticket, and a link to its task folder.
