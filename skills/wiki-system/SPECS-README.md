@@ -58,7 +58,8 @@ line.
 3. Add the ticket's line at the top of `## Tickets`, unless the page already has a line for it: the date
    on its `TICKET.md`, the ticket's key and title linked to the ticket, and a link to its task folder.
 4. If the ticket has a design link that the page does not have, add it under `## Designs`. A page without
-   that section gets it directly after the ticket list.
+   that section gets it directly after the ticket list. `unfiled.md` is the exception: it gets no designs,
+   which stay in the ticket's `TICKET.md`.
 5. Change nothing else on the page. A page you create gets only the parts you have content for. Where the
    tracker gave you no link, key or title for something, write what it did give you; do not make one up.
 
