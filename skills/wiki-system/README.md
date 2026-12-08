@@ -139,7 +139,7 @@ name differs), then give it the signal caller and the app key. The update workfl
 from state, and every run fails while the map names a repo the app cannot read.
 
 Safety comes from the wrapper, not the prompt: Claude runs in a scrubbed environment with only the API
-key and an empty home, CLAUDE.md files and auto-memory turned off, `dontAsk` permissions, edits limited to the map, no shell, no network tools or
+key and an empty home, CLAUDE.md files and auto-memory turned off, `dontAsk` permissions, reads limited to the workspace, the skill and the work directory, edits limited to the map, no shell, no network tools or
 subagents, and turn and spend caps (the spend cap covers the update and its repair passes). `conclude` then refuses edits outside the map, any change
 to a source checkout, a failed structure check, or a missing or failed `result.json`. A failed run
 publishes nothing and leaves the baseline in place, so the next run covers the same range.
@@ -156,7 +156,11 @@ the release on their next run.
 there is no mandatory catalog/contracts/invariants spine or page count. Only declared managed pages
 are generated. Handwritten files, preservation blocks, owner rules, LINKS, tasks and other docs survive.
 
-The task workflow prompt is installed once when missing. Thereafter it belongs to the project.
+The task workflow prompt is installed once when missing, with a `tasks/.gitignore` that keeps
+images, recordings, PDFs and archives out of Git and a `specs/` folder holding
+[the specs standard](SPECS-README.md): one page per feature, which each ticket session reads and adds its
+ticket to. Thereafter all of them belong to the project. `check` warns about a ticket folder that is on no
+page under `specs/`, and an unattended run records the same warnings in its `status.json` as `spec_warnings`.
 Existing project copies are not upgraded as a side effect of this skill release. Old generated
 output does not require a migration project: `init` writes a new map from source, with no compatibility
 pages, redirects or archives unless explicitly requested. [Existing-output handling](reference/existing-output.md)
@@ -219,3 +223,7 @@ time and actual exposed usage. Do not infer tokens from transcript length or lab
 - [Claude: AGENTS/CLAUDE loading and compatibility](https://code.claude.com/docs/en/memory)
 - [Anthropic: sufficient context and on-demand retrieval](https://www.anthropic.com/research/effective-context-engineering-for-ai-agents)
 - [Context-file research and its evaluation limits](https://arxiv.org/abs/2602.11988)
+
+## Licence
+
+MIT. See [LICENSE](LICENSE).

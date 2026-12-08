@@ -88,27 +88,41 @@ jobs:
       contents: write # push the refreshed map to the calling docs repo
     outputs:
       status: ${{ steps.final.outputs.status }}
-    env:
-      WIKI_DIR: ${{ github.event.repository.name }}
     steps:
       # A self-hosted runner keeps its workspace between jobs. Without this, a later run would read
       # the source repos at the commit an earlier run cloned and report "no change".
       - name: Start from an empty workspace
         run: find "$GITHUB_WORKSPACE" -mindepth 1 -maxdepth 1 -exec rm -rf {} +
 
+      # From values every trigger provides. The event's repository object is used only when present,
+      # so a caller started by a schedule does not depend on it.
+      - name: Resolve the docs repo
+        id: docs
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          name="${GITHUB_REPOSITORY#*/}"
+          branch="$EVENT_BRANCH"
+          [ -n "$branch" ] || branch="$(gh api "repos/$GITHUB_REPOSITORY" --jq .default_branch)"
+          [ -n "$branch" ] || { echo "::error::could not find the default branch of $GITHUB_REPOSITORY"; exit 1; }
+          echo "name=$name" >> "$GITHUB_OUTPUT"
+          echo "branch=$branch" >> "$GITHUB_OUTPUT"
+          echo "WIKI_DIR=$name" >> "$GITHUB_ENV"
+
       - name: Check out the docs repo
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           # The branch tip at run time, not the commit at dispatch time: a queued run must start
           # from the map the previous run published.
-          ref: ${{ github.event.repository.default_branch }}
-          path: ${{ github.event.repository.name }}
+          ref: ${{ steps.docs.outputs.branch }}
+          path: ${{ steps.docs.outputs.name }}
           persist-credentials: false
 
       - name: List source repos
         id: sources
         env:
-          STATE: ${{ github.event.repository.name }}/${{ inputs.map }}/.state.json
+          STATE: ${{ steps.docs.outputs.name }}/${{ inputs.map }}/.state.json
           REPO_NAMES: ${{ inputs.repo-names }}
         run: |
           python3 - "$STATE" >> "$GITHUB_OUTPUT" <<'EOF'
@@ -146,7 +160,7 @@ jobs:
         id: wiki
         uses: Simas-Zurauskas/agent-skills/skills/wiki-system@wiki-system/v50
         with:
-          map: ${{ github.event.repository.name }}/${{ inputs.map }}
+          map: ${{ steps.docs.outputs.name }}/${{ inputs.map }}
           anthropic-api-key: ${{ secrets.anthropic-api-key }}
           source-owner: ${{ github.repository_owner }}
           source-token: ${{ steps.app.outputs.token }}
@@ -175,7 +189,7 @@ jobs:
           STATUS: ${{ steps.wiki.outputs.status }}
           SUMMARY: ${{ steps.wiki.outputs.summary }}
           RANGES: ${{ steps.wiki.outputs.ranges }}
-          BRANCH: ${{ github.event.repository.default_branch }}
+          BRANCH: ${{ steps.docs.outputs.branch }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           set -euo pipefail

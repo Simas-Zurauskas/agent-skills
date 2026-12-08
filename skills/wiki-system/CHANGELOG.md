@@ -7,6 +7,89 @@ file is what tells the operator *what* changed between those versions.
 
 Introduced at v10; earlier versions are not chronicled here (see git history).
 
+## v51 — 2026-12-07
+
+**A map read from other branches, a task prompt that keeps the wiki small, feature pages that list each
+ticket, and a tighter CI run.** In one project the map tracks the shared test branch and feature branches
+are cut from production. From a feature branch, `check` reported 18 cited paths as missing that exist in the
+code the map describes. The same project's task folders had reached 401 MB, 352 MB of it binary, because the
+prompt asked for screenshots. Nothing in its wiki said which tickets had changed a feature.
+
+- `scripts/check.py`: a cited path missing from the checkout is a warning, not an error, when the checkout
+  does not contain the map's baseline commit and that commit holds the path. The checks a refresh runs
+  (`--structure-only`) and the check after finalization stay strict, so CI behaves as before.
+- `reference/pages.md`: a new section, "What the map records", is the one home of the v50 rule: the map
+  records where behavior lives and what must change together, a new fact replaces the text it makes
+  outdated, and a page does not describe the refresh that wrote it. `init` and `update` follow it now;
+  `ci.md` points to it. The index says once that the map shows the code as it stands, unfinished work
+  included, and does not say what is intended.
+- `SKILL.md`: a product specification governs intent only where the project declares one. The old sentence
+  claimed specifications in projects that have none.
+- `context.md`: the entry block says that where the map and the code differ, the code is right. A project
+  gets the line on its next `context` run.
+- `TASK-WORKFLOW-PROMPT.md`, for new installs (an installed copy belongs to its project and is not changed):
+  - One folder per ticket, named by the ticket's full key (`tasks/ABC-261/`), with none for parent
+    tickets. The parent-chain walk is gone: 10 of 78 sessions could not reach the tracker to do it, and the
+    bare number dropped the project prefix.
+  - The same files in every folder: `TICKET.md` (what was asked, the date, whether it was fetched, and
+    any criteria the agent wrote), `NOTES.md` (plan and decisions), `RECORD.md` (the report) and
+    `RETRO.md`.
+  - Proof is text, at most 100 KB a file. Screenshots are looked at and described, not kept. `init` and
+    `update` write `tasks/.gitignore` with the prompt, so an image saved anyway stays out of Git.
+  - A session stops when it cannot read the named ticket and the TASK describes no work.
+  - The report no longer gives hand edits for map pages, which a refresh rewrites from the code. Nine
+    reports gave such an edit and none was applied.
+  - Rewritten in a plain, professional register, with no change to what is asked except as listed below.
+    The opening says the agent completes the task without waiting for approval and names where its
+    questions go, in place of "I don't review a plan first" and "house rules". Seven named rules replace
+    five crowded ones, with Boundaries second after Scope; cross-references use the rule names; one role
+    has one name ("verifier"); the report's contents are a numbered list. Four fresh agents answered 18
+    situations, two with each version, and answered them the same way apart from the changes below.
+  - Changes from real runs: a hook that asks to commit or push is refused like a project file (a stop
+    hook asked to push in one run). Processes are stopped by process ID (pattern kills hit other processes
+    in two runs, one with 46 false failures). The whole suite runs again only if code changed after its
+    final run (one session ran it repeatedly and named the old sentence as the reason). The `eng-rulebook`
+    skill is read before planning (two sessions read it at the end).
+  - Changes from vendor guidance and the comparison: after compaction the session also reads the top of
+    `NOTES.md`; "consequential" is defined; the verifier reports what affects correctness, not style; the
+    report is written for someone who saw none of the work; a crash the break-it pass reaches through the
+    change is fixed, and one it does not reach is reported.
+  - The report gives each acceptance criterion with the check that shows it, and says how to undo any part
+    of the change that discarding the code would not undo, such as a migration. Criteria the agent writes
+    are numbered. A pull-request check against the criteria needs both.
+- `SPECS-README.md`, new: the standard for `specs/`, one page per feature. A page lists the feature's
+  tickets newest first, its designs and its rules, and names the tracker item that groups the tickets
+  where the tracker has one (an epic, a milestone, a project, a parent issue); the file says who writes
+  each part. `init` and `update` install it as `specs/README.md` with the prompt, and only where the wiki
+  has no `specs/` folder. With it comes a `specs/.gitattributes` that keeps both lines when two people add
+  a ticket to one page at the same time. Tried with Git 2.54 on a rebase and a merge: both lines are kept,
+  and so are both versions of any other line two people change at once.
+- `TASK-WORKFLOW-PROMPT.md`: where the wiki has `specs/README.md`, the session reads its ticket's page
+  there before it plans and adds the ticket to it when it saves `TICKET.md`. The page's spec text and
+  rules apply to the ticket. A ticket that starts a feature no page covers, such as a new app, gets a new
+  page. One the tracker does not group, that no page is plainly about and that starts nothing new goes on
+  `specs/unfiled.md`. Tried three times by a fresh agent on practice wikis, with the wording corrected
+  after each: tickets landed on the right pages, the plans used the page's spec text, rules and earlier
+  decisions, and a ticket that contradicted the spec left it unedited and reported the edit. Then used in
+  nine ticket sessions on one project, whose tracker groups nothing: a new app's tickets went to
+  `unfiled.md` until a person made its page, so a ticket that starts a feature now makes the page itself.
+- `scripts/check.py`: where the wiki has `specs/README.md`, warns about a ticket folder that is on no
+  page or on more than one, a page without `## Tickets` and a broken link on one. These are warnings and
+  do not change the exit code. `scripts/ci.py` records them in `status.json` as `spec_warnings`.
+- A wiki that already has its task prompt gets none of this by itself. To adopt it, copy `SPECS-README.md`
+  to `specs/README.md`, add the `.gitattributes` from `init.md`, and add to the project's prompt the
+  sentence that ends the template's **Ticket** paragraph and the `specs/` page in its **Boundaries** rule.
+- `scripts/ci_run.sh`: the model can read the workspace, the map, the skill and the work directory, and
+  nothing else on the runner; before, it could read any file the job user could. Tried locally with Claude
+  Code 2.1.336: Glob and Grep work inside those directories and are refused outside them.
+- `scripts/ci_run.sh`: the Claude Code CLI installs into a temporary folder, not the work directory. The
+  update workflow uploads the work directory as the run log, and each log carried the CLI, about 373 MB.
+- `scripts/ci.py`: the brief says when a repo's diff was cut at 400 KB. Before, a cut diff read as the whole
+  change.
+- `.github/workflows/wiki-system-update.yml`: the docs repo's name comes from `GITHUB_REPOSITORY`, and its
+  default branch from the API when the event carries no repository object. Not yet tried on a run started
+  by a schedule.
+
 ## v50 — 2026-12-07
 
 **Unattended refreshes stop growing the map.** In one project, 116 unattended refreshes took an area page

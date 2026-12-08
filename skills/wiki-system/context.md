@@ -19,7 +19,7 @@ Use relative paths from each entry file, including agents starting inside siblin
 ```markdown
 <!-- wiki-system: context -->
 Use [the codebase map](<relative path to AGENTS/index.md>) when locating behavior or planning a change.
-Load only relevant area pages, then verify current source before editing.
+Load only relevant area pages, then verify current source before editing. Where the map and the code differ, the code is right.
 <If declared: Read and follow [project rules](<relative policy path>) before planning, implementation or review; pass applicable constraints to delegated agents.>
 <If present: [External references](<relative LINKS.md path>) identify product/spec authority; the map describes implemented code.>
 <Without CI: Refresh the map only when asked, using wiki-system update; entry pointers use wiki-system context.>

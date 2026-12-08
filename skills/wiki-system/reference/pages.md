@@ -5,6 +5,15 @@ easy to retrieve: `areas/<name>.md`, `catalog.md`, `contracts.md`, `invariants.m
 No mandatory spine, directory index, glossary, product track or page per file. An index-only map
 can answer a small project's questions without empty companion pages.
 
+## What the map records
+
+The map records where behavior lives and what must change together, not everything the code does. A
+change that adds, moves or removes no entry point, no connection between parts and no constraint a
+page states needs no map edit, however large its diff: a fix, a new test, or a changed size, limit
+or wording inside a flow a page already points to. When a change does belong on a page, write the
+new fact in place of the text it makes outdated. A page says how the code is now. It does not say
+how the code got there or what a refresh changed: no "previously", "no longer" or "this update".
+
 ## Writing useful context
 
 Every managed page starts with:
@@ -12,7 +21,8 @@ Every managed page starts with:
 `<!-- wiki-system: generated from code; refresh with /wiki-system update -->`
 
 The index identifies the repos, links every managed page, explains important connections and points
-to authoritative commands/docs. Link owner policy and LINKS.md separately when present. Provide
+to authoritative commands/docs. It says once that the map shows the code as it stands, unfinished
+work included, and does not say what is intended. Link owner policy and LINKS.md separately when present. Provide
 capability and change-entry navigation in the index or a separate page when useful.
 
 For an area, explain its purpose, entry files/symbols, main cross-file flow, non-obvious constraints,

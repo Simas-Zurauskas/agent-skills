@@ -154,6 +154,57 @@ class CiTests(MapFixture):
         self.ci("conclude", expected=1)
         self.assertIn("notes.md", self.status()["reason"])
 
+    def test_first_install_of_the_task_prompt_and_the_files_that_come_with_it_is_tolerated(self):
+        self.change_source()
+        self.ci("prepare")
+        self.write(self.wiki / "TASK-WORKFLOW-PROMPT.md", "prompt\n")
+        self.write(self.wiki / "tasks/.gitignore", "*.png\n")
+        self.write(self.wiki / "specs/README.md", "# Specs\n")
+        self.write(self.wiki / "specs/.gitattributes", "*.md merge=union\n")
+        self.result()
+        self.ci("conclude")
+
+    def test_feature_page_written_during_the_run_fails(self):
+        self.change_source()
+        self.ci("prepare")
+        self.write(self.wiki / "TASK-WORKFLOW-PROMPT.md", "prompt\n")
+        self.write(self.wiki / "specs/saved-searches.md", "# Saved searches\n")
+        self.result()
+        self.ci("conclude", expected=1)
+        self.assertIn("specs/saved-searches.md", self.status()["reason"])
+
+    def adopt_specs_with_a_ticket_on_no_page(self):
+        self.write(self.wiki / "specs/README.md", "# Specs\n")
+        self.write(self.wiki / "tasks/ABC-1/TICKET.md", "what was asked\n")
+        self.wgit("add", ".")
+        self.wgit("commit", "-qm", "specs")
+
+    def test_status_lists_feature_page_warnings_after_an_update(self):
+        self.adopt_specs_with_a_ticket_on_no_page()
+        self.change_source()
+        self.ci("prepare")
+        self.result()
+        self.ci("conclude")
+        self.assertEqual(self.status()["spec_warnings"], ["tasks/ABC-1: on no page under specs/"])
+
+    def test_status_lists_feature_page_warnings_when_nothing_changed(self):
+        self.adopt_specs_with_a_ticket_on_no_page()
+        self.ci("prepare")
+        self.ci("conclude")
+        self.assertEqual(self.status()["status"], "no_change")
+        self.assertEqual(self.status()["spec_warnings"], ["tasks/ABC-1: on no page under specs/"])
+
+    def test_ignore_file_added_beside_an_existing_task_prompt_fails(self):
+        self.write(self.wiki / "TASK-WORKFLOW-PROMPT.md", "prompt\n")
+        self.wgit("add", ".")
+        self.wgit("commit", "-qm", "prompt")
+        self.change_source()
+        self.ci("prepare")
+        self.write(self.wiki / "tasks/.gitignore", "*.png\n")
+        self.result()
+        self.ci("conclude", expected=1)
+        self.assertIn("tasks/.gitignore", self.status()["reason"])
+
     def test_preexisting_change_outside_the_map_is_tolerated(self):
         self.write(self.wiki / "tasks/001/PLAN.md", "draft\n")
         self.change_source()
@@ -202,6 +253,20 @@ class CiTests(MapFixture):
         diff = Path(self.plan()["diffs"]["app"]).read_text()
         self.assertIn("+export const version = 2;", diff)
         self.assertIn("changes-app.diff", (self.work / "brief.md").read_text())
+
+    def test_brief_says_when_the_diff_was_cut(self):
+        self.change_source()
+        self.ci("prepare")
+        self.assertNotIn("(cut:", (self.work / "brief.md").read_text())
+        self.assertEqual(self.plan()["diffs_cut"], {})
+        self.write(self.repo / "src/old/big.ts", "\n".join(f"export const v{i} = {i};" for i in range(30000)) + "\n")
+        self.git("add", ".")
+        self.git("commit", "-qm", "large change")
+        self.ci("prepare")
+        plan = self.plan()
+        self.assertEqual(Path(plan["diffs"]["app"]).stat().st_size, 400_000)
+        self.assertGreater(plan["diffs_cut"]["app"], 400_000)
+        self.assertIn("changes-app.diff` (cut: holds the first 400 KB of", (self.work / "brief.md").read_text())
 
     def test_model_api_error_is_named(self):
         self.change_source()

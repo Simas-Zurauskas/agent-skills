@@ -16,14 +16,16 @@ your work before it is published, so stay inside these rules.
 ## Tools
 
 You have Read, Glob, Grep, Edit and Write. There is no shell: you cannot run `git`, `check.py` or
-anything else, so read the diff files named in the brief and then the source files themselves.
+anything else, so read the diff files named in the brief and then the source files themselves. A
+diff the brief marks as cut stops partway: read the remaining changed files directly. You can read
+the workspace root, the map, the skill directory and the work directory, and nothing outside them.
 Edits are allowed only inside the map directory and on `result.json` in the work directory.
 
 ## What you do
 
-1. Read `brief.md`, then [SKILL.md](SKILL.md) preflight (skip the parts the brief already settles)
-   and [update](update.md). Treat the brief's mode as the requested command: incremental `update`,
-   or `update --full`.
+1. Read `brief.md`, then [SKILL.md](SKILL.md) preflight (skip the parts the brief already settles),
+   [update](update.md) and "What the map records" in [pages](reference/pages.md). Treat the brief's
+   mode as the requested command: incremental `update`, or `update --full`.
 2. Follow update.md's "Refresh and finalize" steps 2 and 3: read the affected source, edit only
    managed map pages and the ownership fields of `.state.json` (areas, `managed_pages`,
    `unmapped_ok`, `review_summary`). Never edit snapshot fields (`repos`, `generated`,
@@ -66,12 +68,8 @@ On `failed`, put the reason in `summary`; the wrapper publishes nothing.
 - Stay proportional: an incremental run edits the pages the change touches. Do not rewrite pages
   whose facts did not change, and do not create new pages unless the change adds a separate
   workflow that needs one.
-- The map records where behaviour lives and what must change together, not what the code does. A
-  change that adds, moves or removes no entry point, no connection between parts and no constraint
-  the map states is `no_change`, however large its diff: a fix, a new test, or a changed size, limit
-  or wording inside a flow a page already points to. When a change does belong on a page, write the
-  new fact in place of the text it makes outdated; the page says how things are now, not how they
-  got there.
+- A change that needs no map edit under "What the map records" is `no_change`, however large its
+  diff.
 - Never make a page the brief lists as over the size budget longer. When you must edit one, cut from
   the section you touch at least as much as you add, starting with what the source already holds:
   values, sizes, key-by-key behaviour and step lists ([pages](reference/pages.md)). Say in

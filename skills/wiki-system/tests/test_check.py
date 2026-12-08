@@ -116,6 +116,38 @@ class CheckTests(MapFixture):
         self.write(self.agents / "areas/old.md", MARKER + "# Old\n`appp/src/old/file.ts`\n")
         self.assertIn("cited path does not exist", self.check(1))
 
+    def branch_without_the_baseline(self):
+        """The map's baseline is a later commit on another branch; this checkout does not contain it."""
+        self.write(self.repo / "src/old/later.ts", "export const later = 1;\n")
+        self.git("add", ".")
+        self.git("commit", "-qm", "later work on the mapped branch")
+        self.state["repos"]["app"]["sha"] = self.git("rev-parse", "HEAD").stdout.strip()
+        self.save_state()
+        self.git("checkout", "-q", "-b", "feature", self.sha)
+        self.write(self.agents / "areas/old.md",
+                   MARKER + "# Old\n`app/src/old/later.ts`\n`app/src/old/missing.ts`\n")
+
+    def test_path_only_in_the_baseline_warns_on_a_branch_without_it(self):
+        self.branch_without_the_baseline()
+        result = self.cli("check.py", self.agents)
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        errors = [line for line in result.stdout.splitlines() if line.startswith("ERROR")]
+        self.assertEqual(len(errors), 1, result.stdout)
+        self.assertIn("cited path does not exist: app/src/old/missing.ts", errors[0])
+        self.assertIn("in the map's baseline commit, which this branch does not contain: app/src/old/later.ts",
+                      result.stdout)
+
+    def test_refresh_checks_stay_strict_on_a_branch_without_the_baseline(self):
+        self.branch_without_the_baseline()
+        output = self.check(1, "--structure-only")
+        self.assertIn("cited path does not exist: app/src/old/later.ts", output)
+
+    def test_path_deleted_after_the_baseline_still_fails(self):
+        self.git("rm", "-q", "src/old/file.ts")
+        self.git("commit", "-qm", "delete")
+        self.write(self.agents / "areas/old.md", MARKER + "# Old\n`app/src/old/file.ts`\n")
+        self.assertIn("cited path does not exist", self.check(1))
+
     def test_invalid_repo_exclusions_fail_cleanly(self):
         self.state["excluded_repos"] = "app"
         self.save_state()
@@ -272,6 +304,75 @@ class SingleRepoCheckTests(MapFixture):
         self.write(self.agents / "areas/old.md", MARKER + "# Old\n`package.json`\n")
         result = self.cli("check.py", self.agents)
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+
+class SpecsTests(MapFixture):
+    """Feature pages under specs/: warnings only, and only once the wiki has specs/README.md."""
+
+    def check(self, expected=0, *args):
+        result = self.cli("check.py", self.agents, *args)
+        self.assertEqual(result.returncode, expected, result.stdout + result.stderr)
+        return result.stdout
+
+    def adopt_specs(self):
+        self.wiki = self.agents.parent
+        self.write(self.wiki / "specs/README.md", "# Specs\n[example](../tasks/EXAMPLE-1/)\n")
+
+    def ticket(self, key):
+        self.write(self.wiki / "tasks" / key / "TICKET.md", "what was asked\n")
+
+    def feature(self, name, *keys, extra=""):
+        lines = "".join(f"- [{key}](../tasks/{key}/)\n" for key in keys)
+        self.write(self.wiki / "specs" / name, f"# Feature\n{extra}\n## Tickets\n\n{lines}\n## Designs\n")
+
+    def test_ticket_folders_are_not_checked_until_the_wiki_has_the_specs_standard(self):
+        self.wiki = self.agents.parent
+        self.ticket("ABC-1")
+        self.write(self.wiki / "specs/notes.md", "# The project's own page\n")
+        report = json.loads(self.check(0, "--json"))
+        self.assertEqual(report["spec_warnings"], [])
+
+    def test_ticket_on_its_feature_page_is_clean(self):
+        self.adopt_specs()
+        self.ticket("ABC-1")
+        self.feature("saved-searches.md", "ABC-1")
+        self.assertEqual(json.loads(self.check(0, "--json"))["spec_warnings"], [])
+
+    def test_ticket_on_no_feature_page_warns_without_failing(self):
+        self.adopt_specs()
+        self.ticket("ABC-1")
+        self.ticket("ABC-2")
+        self.feature("saved-searches.md", "ABC-1")
+        output = self.check(0)
+        self.assertIn("WARN  tasks/ABC-2: on no page under specs/", output)
+        self.assertNotIn("tasks/ABC-1", output)
+
+    def test_ticket_on_two_feature_pages_warns(self):
+        self.adopt_specs()
+        self.ticket("ABC-1")
+        self.feature("saved-searches.md", "ABC-1")
+        self.feature("unfiled.md", "ABC-1")
+        self.assertIn("tasks/ABC-1: on more than one page under specs/: saved-searches.md, unfiled.md", self.check(0))
+
+    def test_a_mention_outside_the_tickets_list_does_not_put_a_ticket_on_the_page(self):
+        self.adopt_specs()
+        self.ticket("ABC-1")
+        self.feature("saved-searches.md", extra="\n## Spec\nSee [the decision](../tasks/ABC-1/TICKET.md).\n")
+        self.assertIn("tasks/ABC-1: on no page under specs/", self.check(0))
+
+    def test_folders_that_are_not_ticket_folders_need_no_feature_page(self):
+        self.adopt_specs()
+        self.ticket("001-tidy-the-build")
+        self.write(self.wiki / "tasks/ABC-3/NOTES.md", "a folder from before TICKET.md\n")
+        self.write(self.wiki / "tasks/ABC-4/ABC-5/TICKET.md", "nested under a parent\n")
+        self.assertEqual(json.loads(self.check(0, "--json"))["spec_warnings"], [])
+
+    def test_feature_page_without_a_tickets_list_or_with_a_broken_link_warns(self):
+        self.adopt_specs()
+        self.write(self.wiki / "specs/saved-searches.md", "# Saved searches\n[rules](../rules/gone.md)\n")
+        warnings = json.loads(self.check(0, "--json"))["spec_warnings"]
+        self.assertEqual(warnings, ["specs/saved-searches.md: broken link (../rules/gone.md)",
+                                    'specs/saved-searches.md: no "## Tickets" section'])
 
 
 if __name__ == "__main__":

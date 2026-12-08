@@ -11,6 +11,7 @@ import json
 from pathlib import Path
 import os
 import re
+import subprocess
 import sys
 from collections import defaultdict
 
@@ -34,6 +35,29 @@ def path_exists(root, token):
     if any(c in token for c in "*?["):
         return bool(glob.glob(full, recursive=True))
     return os.path.exists(full)
+
+
+def at_baseline_only(root, state, multi, token, off_baseline):
+    """True when this checkout does not contain the map's baseline commit and that commit holds the path.
+
+    A map that tracks one branch is read from others. There a page can cite a file that this
+    branch does not have yet; the citation is right for the code the map describes.
+    """
+    repo, sub = token.split("/", 1) if multi and "/" in token else (".", token)
+    sha = state["repos"].get(repo, {}).get("sha")
+    if not sha or not sub.strip("/") or any(c in sub for c in "*?["):
+        return False
+    repo_dir = os.path.join(root, repo)
+
+    def git(*args):
+        try:
+            return subprocess.run(["git", "-C", repo_dir, *args], capture_output=True, timeout=30).returncode
+        except (OSError, subprocess.TimeoutExpired):
+            return None
+    if repo not in off_baseline:
+        # Exit 1 is "not an ancestor"; an unknown commit or a broken repo is another code and stays an error.
+        off_baseline[repo] = git("merge-base", "--is-ancestor", sha, "HEAD") == 1
+    return off_baseline[repo] and git("cat-file", "-e", f"{sha}:{sub.rstrip('/')}") == 0
 
 
 def links_to(text, parent, destination):
@@ -83,6 +107,49 @@ def check_project_rules(state, root, agents, errors):
                 errors.append(f"{shown}: missing project_rules link")
 
 
+def spec_warnings(wiki):
+    """Warnings for the feature pages under specs/, for a wiki that has adopted the standard (specs/README.md).
+
+    Every ticket folder (one directly under tasks/ with a TICKET.md, not a numbered no-ticket folder)
+    belongs on exactly one page there. Owner content: reported, never an error.
+    """
+    specs = os.path.join(wiki, "specs")
+    if not os.path.isfile(os.path.join(specs, "README.md")):
+        return []
+    warns, linked = [], defaultdict(list)
+    for name in sorted(os.listdir(specs)):
+        path = os.path.join(specs, name)
+        if not name.endswith(".md") or name == "README.md" or not os.path.isfile(path):
+            continue
+        try:
+            with open(path, encoding="utf-8") as fh:
+                text = fh.read()
+        except (OSError, UnicodeError) as exc:
+            warns.append(f"specs/{name}: unreadable: {exc}")
+            continue
+        for target in local_links(text):
+            if not os.path.exists(os.path.join(specs, target)):
+                warns.append(f"specs/{name}: broken link ({target})")
+        section = re.search(r"^## Tickets[ \t]*$(.*?)(?=^## |\Z)", text, re.M | re.S)
+        if not section:
+            warns.append(f"specs/{name}: no \"## Tickets\" section")
+            continue
+        # A ticket is on the page whose Tickets list links its folder; a mention elsewhere does not count.
+        for target in local_links(section.group(1)):
+            parts = os.path.relpath(os.path.normpath(os.path.join(specs, target)), os.path.join(wiki, "tasks")).split(os.sep)
+            if parts[0] not in ("..", ".") and name not in linked[parts[0]]:
+                linked[parts[0]].append(name)
+    tasks = os.path.join(wiki, "tasks")
+    for key in sorted(os.listdir(tasks)) if os.path.isdir(tasks) else []:
+        if re.match(r"\d{3}-", key) or not os.path.isfile(os.path.join(tasks, key, "TICKET.md")):
+            continue
+        if not linked[key]:
+            warns.append(f"tasks/{key}: on no page under specs/")
+        elif len(linked[key]) > 1:
+            warns.append(f"tasks/{key}: on more than one page under specs/: " + ", ".join(linked[key]))
+    return warns
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("agents_dir")
@@ -114,6 +181,7 @@ def main():
         return any(os.path.commonpath([os.path.abspath(path), os.path.join(root, repo)]) == os.path.join(root, repo)
                    for repo in unavailable)
     pages = state["managed_pages"]
+    off_baseline = {}
     for rel in pages:
         if not os.path.isfile(os.path.join(agents, rel)):
             errors.append(f"{rel}: required map page missing (listed in managed_pages)")
@@ -159,6 +227,11 @@ def main():
             if in_unavailable(os.path.join(root, token)) or in_unavailable(os.path.join(os.path.dirname(path), token)):
                 warns.append(f"{rel}: cited path unavailable: {token}")
                 continue
+            # Not with --structure-only: a refresh rewrites the map for this checkout, so it stays strict.
+            if not args.structure_only and at_baseline_only(root, state, multi, token, off_baseline):
+                warns.append(f"{rel}: cited path is not on this branch but is in the map's baseline commit, "
+                             f"which this branch does not contain: {token}")
+                continue
             first = token.split("/")[0]
             if multi and first not in repos and not token.startswith(("./", "../")):
                 warns.append(f"{rel}: path without a known repo prefix: {token}")
@@ -196,6 +269,8 @@ def main():
                 if not os.path.exists(os.path.join(folder, target)):
                     errors.append(f"{shown}: broken link ({target})")
     check_project_rules(state, root, agents, errors)
+    specs = spec_warnings(os.path.dirname(agents))
+    warns.extend(specs)
     if args.coverage:
         globs = [g for a in state["areas"] for g in a["paths"]]
         globs += [u["glob"] for u in state.get("unmapped_ok", [])]
@@ -226,7 +301,7 @@ def main():
             freshness = changes(Path(agents), Path(root), state)
         except (OSError, ValueError, TypeError, KeyError) as exc:
             errors.append(f"freshness could not be checked: {exc}")
-    report = {"structure": "invalid" if errors else "ok", "errors": errors, "warnings": warns,
+    report = {"structure": "invalid" if errors else "ok", "errors": errors, "warnings": warns, "spec_warnings": specs,
               "managed_pages": pages, "freshness": freshness["freshness"] if freshness else "not_checked",
               "changes": freshness}
     if args.json:

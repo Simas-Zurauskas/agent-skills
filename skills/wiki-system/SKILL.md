@@ -1,13 +1,16 @@
 ---
 name: wiki-system
 description: 'Create and maintain compact source-backed codebase maps for coding agents. Use when asked to document a codebase for agents, refresh its navigation map, check documentation freshness, or connect Codex/Claude entry instructions. Commands: init, update, update --full, check, context; aliases: recheck, recheck diff, claude. Supports Git repositories, linked worktrees and sibling-repo workspaces. Documentation refreshes only on request or through a project''s own CI wiring (ci); ordinary coding reads relevant pointers without regenerating the map.'
+license: MIT
 ---
 
 # wiki-system
 
 Help agents find the right source, understand connections and avoid consequential traps.
-The map describes implemented behavior; code remains the evidence, owner rules govern work,
-and declared product specifications govern intent. Documentation is not a substitute for reading source.
+The map records where behavior lives and what must change together, as the code stands today;
+code remains the evidence and owner rules govern work. The map does not say what is intended: a
+product specification governs intent only where the project declares one.
+Documentation is not a substitute for reading source.
 This skill and its task prompt work standalone; `eng-rulebook` is an optional development supplement.
 
 ## Commands
@@ -65,7 +68,7 @@ Do not fix anything in this command unless asked. No agents or network are neede
 
 ## Ownership and verification
 
-- Write only managed map pages/state, confirmed-generated wiki signposts and the missing task prompt during init/update. Preserve
+- Write only managed map pages/state, confirmed-generated wiki signposts and the missing task prompt (with its `tasks/.gitignore` and `specs/` files) during init/update. Preserve
   handwritten files, notes and preservation blocks byte-for-byte. Other docs, tasks, PRDs and
   source/config remain untouched; entry instructions change only through `context` or explicit authorization.
 - Use [page guidance](reference/pages.md) when writing and the [bounded review brief](specialists/verifier.md)

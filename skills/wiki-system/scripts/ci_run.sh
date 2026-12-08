@@ -5,7 +5,7 @@
 # Required env: WIKI_MAP (map's AGENTS dir), WIKI_ROOT (workspace root), WIKI_WORK (scratch dir
 # outside every repo), ANTHROPIC_API_KEY (only when the model runs).
 # Optional env: WIKI_FULL=true, WIKI_MODEL, WIKI_MAX_TURNS, WIKI_MAX_BUDGET_USD,
-# WIKI_CLAUDE_VERSION (installs that CLI version into the work directory when `claude` is missing).
+# WIKI_CLAUDE_VERSION (installs that CLI version into a temporary folder when `claude` is missing).
 set -uo pipefail
 
 SKILL="$(cd "$(dirname "$0")/.." && pwd)"
@@ -26,16 +26,19 @@ if ! "${CI_PY[@]}" prepare "$MAP" --root "$ROOT" --work "$WORK" ${full[@]+"${ful
   exit 1  # prepare wrote status.json with the reason
 fi
 
+CLI_DIR=""
 decision="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["decision"])' "$WORK/prepare.json")"
 if [ "$decision" = "update" ]; then
   if ! command -v claude >/dev/null 2>&1; then
     if [ -z "${WIKI_CLAUDE_VERSION:-}" ]; then
       echo "claude is not installed and WIKI_CLAUDE_VERSION is unset" > "$WORK/claude.stderr"
     else
-      # Into the work directory, not globally: a self-hosted runner's job user cannot write npm's
-      # global folder, and a failed global install used to go unnoticed.
-      npm install --silent --prefix "$WORK/cli" "@anthropic-ai/claude-code@${WIKI_CLAUDE_VERSION}" >/dev/null 2>> "$WORK/claude.stderr"
-      export PATH="$WORK/cli/node_modules/.bin:$PATH"
+      # Into a temporary folder. Not globally: a self-hosted runner's job user cannot write npm's
+      # global folder, and a failed global install used to go unnoticed. Not into the work
+      # directory: callers upload it as the run log, and the CLI is hundreds of megabytes.
+      CLI_DIR="$(mktemp -d)"
+      npm install --silent --prefix "$CLI_DIR" "@anthropic-ai/claude-code@${WIKI_CLAUDE_VERSION}" >/dev/null 2>> "$WORK/claude.stderr"
+      export PATH="$CLI_DIR/node_modules/.bin:$PATH"
     fi
   fi
   prompt="You are running unattended in CI. Read ${SKILL}/ci.md and follow it exactly.
@@ -43,11 +46,14 @@ Skill directory: ${SKILL}
 Workspace root (your working directory): ${ROOT}
 Map directory: ${MAP}
 Work directory: ${WORK} (read brief.md there; write result.json there)
-Your tools are Read, Glob, Grep, Edit and Write. result.json does not exist yet: create it with Write."
+Your tools are Read, Glob, Grep, Edit and Write. You can read only these four directories.
+result.json does not exist yet: create it with Write."
   # A scrubbed environment and an empty home: no user settings, inherited session or other
   # secret reaches the model, so the permission rules below are the whole policy. The model has no
   # shell: prepare hands it the diff as a file and this script runs the structure check for it.
-  # Paths in permission rules: a leading // is absolute.
+  # Paths in permission rules: a leading // is absolute. A Read rule also covers Glob and Grep, so
+  # the model reads the workspace, the map, the skill and the work directory, and nothing else on
+  # the runner.
   CLEAN_HOME="$(mktemp -d)"
   CLAUDE_BIN="$(command -v claude)"
   share() { python3 -c 'import sys; print(round(float(sys.argv[1]) * float(sys.argv[2]), 2))' "$BUDGET" "$1"; }
@@ -61,7 +67,7 @@ Your tools are Read, Glob, Grep, Edit and Write. result.json does not exist yet:
       --output-format json --no-session-persistence --permission-mode dontAsk \
       --add-dir "$SKILL" --add-dir "$WORK" \
       --tools "Read,Glob,Grep,Edit,Write" \
-      --allowedTools "Read" "Glob" "Grep" \
+      --allowedTools "Read(/${ROOT}/**)" "Read(/${MAP}/**)" "Read(/${SKILL}/**)" "Read(/${WORK}/**)" \
         "Edit(/${MAP}/**)" "Write(/${MAP}/**)" "Edit(/${WORK}/result.json)" "Write(/${WORK}/result.json)" \
       --disallowedTools "Bash" "Agent" "WebFetch" "WebSearch" "Edit(//**/.git/**)" "Write(//**/.git/**)" \
       > "$3" 2>> "$WORK/claude.stderr")
@@ -86,7 +92,7 @@ Fix only these inside the map, following the structure rules and the size rule i
 updating its pages and limitations if needed. Same rules as ci.md."
     run_claude "$repair" "$(share 0.125)" "$WORK/claude-repair-$pass.json"
   done
-  rm -rf "$CLEAN_HOME"
+  rm -rf "$CLEAN_HOME" ${CLI_DIR:+"$CLI_DIR"}
 fi
 
 "${CI_PY[@]}" conclude "$MAP" --root "$ROOT" --work "$WORK"

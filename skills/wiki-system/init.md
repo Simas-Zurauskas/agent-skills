@@ -30,7 +30,40 @@ actual docs path relative to the workspace. Prepend:
 
 Read `<N>` from VERSION. Never overwrite an existing task prompt, even if its header is old.
 If a newer template matters, mention the change once; updating a customized copy is a separate request.
-No task directories are created by map generation.
+
+When you install the prompt, also write `<WIKI>/tasks/.gitignore` if it is missing. The prompt asks
+for text proof only; this file keeps images, recordings, PDFs and archives out of Git when one is saved
+anyway. Like the prompt, it is the project's own afterwards and is never overwritten:
+
+```gitignore
+# Task folders hold text. Images, recordings, PDFs and archives stay out of Git.
+*.png
+*.jpg
+*.jpeg
+*.gif
+*.webp
+*.heic
+*.mp4
+*.mov
+*.webm
+*.pdf
+*.zip
+*.gz
+```
+
+Also when you install the prompt, and only if `<WIKI>/specs/` does not exist, create it with two files.
+The prompt has each ticket session add its ticket to a feature page there; a project that does not want
+that deletes the folder.
+
+- `<WIKI>/specs/README.md`: a copy of [the specs standard](SPECS-README.md), unchanged.
+- `<WIKI>/specs/.gitattributes`:
+
+```gitattributes
+# Two people adding a ticket line to one page at the same time both keep their line.
+*.md merge=union
+```
+
+No task folders or feature pages are created by map generation.
 
 ## Capture, write, verify
 

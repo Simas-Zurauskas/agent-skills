@@ -19,6 +19,8 @@ from snapshot import atomic_json, file_fingerprint, git
 
 SCRIPTS = Path(__file__).resolve().parent
 PROMPT = "TASK-WORKFLOW-PROMPT.md"
+# Installed once, with the task prompt, by init.md's procedure.
+INSTALLED = (PROMPT, "tasks/.gitignore", "specs/README.md", "specs/.gitattributes")
 OUTCOMES = ("updated", "no_change", "failed")
 DIFF_LIMIT = 400_000  # bytes of diff handed to the model per repo; it reads files for the rest
 
@@ -41,6 +43,15 @@ def structure_report(agents, root):
 
 def structure_errors(agents, root):
     return structure_report(agents, root)[0]
+
+
+def spec_warnings(agents, root):
+    """check.py's feature-page warnings, for the status file. Owner content: never a reason to fail."""
+    try:
+        report = json.loads(run_script("check.py", agents, "--root", root, "--structure-only", "--json").stdout)
+        return report.get("spec_warnings", [])[:10]
+    except (ValueError, AttributeError):
+        return []
 
 
 def generated_words(page):
@@ -124,7 +135,11 @@ def brief(plan, report, errors, oversized=()):
             lines += ["", f"{label}:"] + [f"- `{p}`" for p in report[key]]
     if plan.get("diffs"):
         lines += ["", "What changed, as unified diffs (read these, then the files themselves):"]
-        lines += [f"- `{repo}`: `{path}`" for repo, path in plan["diffs"].items()]
+        for repo, path in plan["diffs"].items():
+            total = plan.get("diffs_cut", {}).get(repo)
+            cut = (f" (cut: holds the first {DIFF_LIMIT // 1000} KB of {total // 1000} KB; for the changed "
+                   "files it does not reach, read the files themselves)") if total else ""
+            lines.append(f"- `{repo}`: `{path}`{cut}")
     return "\n".join(lines) + "\n"
 
 
@@ -151,15 +166,17 @@ def prepare(agents, root, work, full):
         head = git(repo_dir, "rev-parse", "HEAD").decode().strip()
         base = info.get("sha")
         ranges[repo] = {"from": base if base and has_commit(repo_dir, base) else None, "to": head}
-    diffs = {}
+    diffs, diffs_cut = {}, {}
     for repo, r in ranges.items():
         # The model has no shell: hand it the baseline-to-head diff as a file.
         if r["from"] and r["from"] != r["to"]:
             patch = subprocess.run(["git", "-C", str(root / repo), "diff", "--no-ext-diff", "--no-textconv",
-                                    r["from"], r["to"]], capture_output=True, timeout=120).stdout[:DIFF_LIMIT]
+                                    r["from"], r["to"]], capture_output=True, timeout=120).stdout
             name = f"changes-{repo.replace('/', '_') if repo != '.' else 'repo'}.diff"
-            (work / name).write_bytes(patch)
+            (work / name).write_bytes(patch[:DIFF_LIMIT])
             diffs[repo] = str(work / name)
+            if len(patch) > DIFF_LIMIT:
+                diffs_cut[repo] = len(patch)  # the brief says so: a cut diff must not read as the whole change
     snapshot = work / "snapshot.json"
     if snapshot.exists():
         snapshot.unlink()
@@ -174,7 +191,7 @@ def prepare(agents, root, work, full):
         "agents": str(agents), "root": str(root), "wiki": str(top),
         "prompt_existed": (agents.parent / PROMPT).exists(),
         "wiki_pending": {p: file_fingerprint(top / p) for p in pending},
-        "ranges": ranges, "diffs": diffs, "repos": repo_state(root, state["repos"]),
+        "ranges": ranges, "diffs": diffs, "diffs_cut": diffs_cut, "repos": repo_state(root, state["repos"]),
         "structure_errors": errors, "changes": report,
         # Words at the start of the run, for pages over a word budget: conclude and the repair pass
         # compare against these, since the model cannot count its own edit.
@@ -259,15 +276,18 @@ def conclude(agents, root, work):
     if repo_state(root, plan["repos"]) != plan["repos"]:
         return fail("a source checkout changed during the run; source repos are read-only")
     if plan.get("current"):
-        status.update(status="no_change", summary="Nothing new since the last update.", freshness="current")
+        status.update(status="no_change", summary="Nothing new since the last update.", freshness="current",
+                      spec_warnings=spec_warnings(agents, root))
         atomic_json(work / "status.json", status)
         print("status=no_change (already current; map untouched)")
         return status
     top = Path(plan["wiki"])
     map_dir = in_top(agents, top).as_posix() + "/"
-    allowed_prompt = None if plan["prompt_existed"] else in_top(agents.parent, top).joinpath(PROMPT).as_posix()
+    # A first run may install the task prompt and, with it, the ignore file for task folders and the specs standard.
+    installed = set() if plan["prompt_existed"] else {
+        in_top(agents.parent, top).joinpath(name).as_posix() for name in INSTALLED}
     pending = plan["wiki_pending"]
-    outside = [p for p in wiki_changes(top) if not p.startswith(map_dir) and p != allowed_prompt
+    outside = [p for p in wiki_changes(top) if not p.startswith(map_dir) and p not in installed
                and pending.get(p) != file_fingerprint(top / p)]
     if outside:
         return fail("edits outside the map: " + ", ".join(outside[:5]))
@@ -301,7 +321,8 @@ def conclude(agents, root, work):
     status["limitations"] = (status["limitations"] + [g.split(":")[0] for g in grown(agents, plan)])[:10]
     tool_files = {in_top(agents, top).joinpath(name).as_posix() for name in (".state.json", ".state.lock")}
     pages = [p for p in wiki_changes(top) if p.startswith(map_dir) and p not in tool_files]
-    status.update(status="updated" if pages else "no_change", pages=pages, freshness=report["freshness"])
+    status.update(status="updated" if pages else "no_change", pages=pages, freshness=report["freshness"],
+                  spec_warnings=report.get("spec_warnings", [])[:10])
     if not status["summary"]:
         status["summary"] = "Map pages updated." if pages else "No map change needed; baseline advanced."
     atomic_json(work / "status.json", status)
