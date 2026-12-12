@@ -1,13 +1,16 @@
 #!/usr/bin/env python3
 """Standalone target: static checks for every variant of a round (round.json) — the file set, CSS scoped to .rR-vNN
 (the round page loads every variant's CSS at once), fonts only via head.html (no @import / @font-face), prefixed
-keyframes, <title> "R{R} V{NN} · …", the flow links, and every local href/src resolving to a file. Exit 1 on a problem.
+keyframes, <title> "R{R} V{NN} · …", the flow links, every local href/src resolving to a file, and an
+img/CREDITS.json entry for every img/ file referenced, no preview page for an undeclared id, and no declared id
+that sits in the round's cut/ folder (ids are never reused). Exit 1 on a problem.
+The flow is round.json's "flow" ([] means no links), else 1 → 2 → … → 1; one declared screen has no flow.
 Runtime checks (icons that didn't render, broken images, overflow, console errors) are verify-screens.mjs's job.
 usage: python3 check-standalone.py round.json [--draft|--final]
 --draft checks complete variants while reporting incomplete positions as pending; final/default requires all.
 Optional content_specs (JSON path relative to round.json or inline mapping) is checked against static text."""
 import json, os, re, sys
-from round_support import content_issues
+from round_support import content_issues, credit_issues, flow_pairs, stale_previews, cut_ids
 from html.parser import HTMLParser
 from urllib.parse import urlsplit, unquote
 
@@ -20,7 +23,7 @@ if len(sys.argv) < 2 or sys.argv[1] in ('-h', '--help'): print(__doc__); sys.exi
 if not os.path.isfile(sys.argv[1]): sys.exit(f'check-standalone.py: round.json not found: {sys.argv[1]}')
 cfg = json.load(open(sys.argv[1])); OUT = cfg['out']; R = cfg['round']; RD = f'{OUT}/round-{R:02d}'
 screens = [n for n, *_ in cfg['screens']]
-flow = cfg.get('flow') or [[a, b] for a, b in zip(screens, screens[1:] + screens[:1])]
+flow = flow_pairs(cfg)
 bad_any = False
 if '--draft' in sys.argv and '--final' in sys.argv: sys.exit('--draft and --final are mutually exclusive')
 
@@ -69,9 +72,13 @@ for v in cfg['variants']:
             local = os.path.join(OUT, unquote(url.path).lstrip('/')) if url.path.startswith('/') else os.path.join(d, unquote(url.path))
             if not os.path.isfile(local): issues.append(f'{filename}: {ref} resolves nowhere')
     issues += content_issues(cfg, sys.argv[1], lambda n: f'{d}/screen-{n}.html', required='--final' in sys.argv)
+    issues += credit_issues(f'{OUT}/img', [open(f'{d}/{f}').read() for f in files if os.path.isfile(f'{d}/{f}')])
     for a, b2 in flow:
         p = f'{d}/screen-{a}.html'
         if os.path.exists(p) and f'href="screen-{b2}.html"' not in open(p).read(): issues.append(f'screen-{a} has no link to screen-{b2}')
     bad_any |= bool(issues)
     print(f'V{v}: ok' if not issues else f'V{v}:\n' + '\n'.join(f'   - {i}' for i in issues))
-sys.exit(1 if bad_any else 0)
+round_issues = [f'stale preview {f}: its id is not in round.json (move the candidate to cut/ and re-run the assembler, or delete it)' for f, _ in stale_previews(RD, r'preview-v(\d+)\.html', cfg['variants'])]
+round_issues += [f'V{v} is declared but cut/v{v} exists: a cut id is never reused' for v in cut_ids(sys.argv[1], cfg['variants'])]
+if round_issues: print('Round:\n' + '\n'.join(f'   - {i}' for i in round_issues))
+sys.exit(1 if bad_any or round_issues else 0)

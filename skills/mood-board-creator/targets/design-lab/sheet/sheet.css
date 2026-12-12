@@ -100,3 +100,19 @@
     zoom: 0.42;
   }
 }
+
+/* a round page's concepts line, first in the sheet, and its closing image credits — lab chrome */
+.lab-sheet-stage {
+  max-width: 1286px;
+  margin: 0;
+  color: var(--lab-muted);
+  font-size: 14px;
+  line-height: 20px;
+}
+.lab-sheet-section ul:has(> li > code) {
+  margin: 0;
+  padding-left: 20px;
+  color: var(--lab-muted);
+  font-size: 14px;
+  line-height: 22px;
+}

@@ -4,8 +4,9 @@ from html.parser import HTMLParser
 import json
 import os
 from pathlib import Path
+import re
 import tempfile
-from urllib.parse import urljoin, urlsplit, urlunsplit
+from urllib.parse import unquote, urljoin, urlsplit, urlunsplit
 
 
 def atomic_write(path, text):
@@ -143,6 +144,91 @@ def review_status(cfg, variant):
     return status
 
 
+def stage(cfg):
+    """"concepts" (one hero screen and a tile per candidate) or "build" (the default)."""
+    value = cfg.get('stage', 'build')
+    if value not in ('concepts', 'build'):
+        raise ValueError('stage must be "concepts" or "build"')
+    return value
+
+
+def status_label(cfg, variant):
+    """The label over a direction's section: Concept at the concepts stage, else Draft or Reviewed."""
+    return 'Concept' if stage(cfg) == 'concepts' else review_status(cfg, variant).title()
+
+
+def flow_pairs(cfg):
+    """Declared links between screens. An explicit "flow" wins, [] included; one declared screen has no flow."""
+    if 'flow' in cfg:
+        return [tuple(pair) for pair in cfg['flow']]
+    screens = [n for n, *_ in cfg['screens']]
+    return list(zip(screens, screens[1:] + screens[:1])) if len(screens) > 1 else []
+
+
+IMAGE_REF = re.compile(r'img/([\w.%/-]+\.(?:jpe?g|png|webp|avif|gif|svg))', re.I)
+
+
+def image_refs(texts):
+    """File names in img/ (subfolders included, %-escapes decoded) that any of these HTML or CSS sources references."""
+    return sorted({unquote(name) for text in texts for name in IMAGE_REF.findall(text)})
+
+
+def load_credits(img_dir):
+    """img/CREDITS.json: a list of entries, one per image, each with at least "file". None when absent."""
+    path = Path(img_dir) / 'CREDITS.json'
+    if not path.is_file():
+        return None
+    entries = json.loads(path.read_text(encoding='utf-8'))
+    if not isinstance(entries, list) or not all(isinstance(e, dict) and isinstance(e.get('file'), str) and e['file'] for e in entries):
+        raise ValueError(f'{path}: expected a list of entries, each with a "file"')
+    return entries
+
+
+def credited_name(entry):
+    """An entry's file as the name inside img/, or its URL for a hotlinked image."""
+    value = entry['file']
+    return value if urlsplit(value).scheme else value.rsplit('img/', 1)[-1].lstrip('/')
+
+
+def credit_issues(img_dir, texts):
+    """Every referenced img/ file needs an entry in img/CREDITS.json."""
+    names = image_refs(texts)
+    if not names:
+        return []
+    try:
+        entries = load_credits(img_dir)
+    except (ValueError, json.JSONDecodeError) as error:
+        return [str(error)]
+    credited = {credited_name(e) for e in entries or []}
+    return [f'img/{name} has no entry in img/CREDITS.json' for name in names if name not in credited]
+
+
+def credits_html(img_dir, texts, section_class, title_class, section_id):
+    """The page's closing credits list: entries for images these sources use. Empty without CREDITS.json."""
+    try:
+        entries = load_credits(img_dir)
+    except (ValueError, json.JSONDecodeError):
+        entries = None
+    if not entries:
+        return ''
+    joined = '\n'.join(texts)
+    names = set(image_refs(texts))
+    used = [e for e in entries if (credited_name(e) in joined if urlsplit(e['file']).scheme
+                                   else credited_name(e) in names)]
+    if not used:
+        return ''
+    kinds = {'generated': 'Generated', 'stock': 'Stock photo', 'owner': "Owner's image"}
+    def line(e):
+        parts = [kinds.get(e.get('kind'), str(e.get('kind') or 'Image')), e.get('attribution') or e.get('source'), e.get('licence')]
+        text = html.escape(', '.join(str(p) for p in parts if p))
+        if e.get('link'):
+            text += f' (<a href="{html.escape(e["link"], quote=True)}">profile</a>)'
+        return f'<li><code>{html.escape(credited_name(e))}</code>: {text}</li>'
+    items = '\n'.join('        ' + line(e) for e in used)
+    return (f'    <section class="{section_class}" id="{section_id}">\n'
+            f'      <h2 class="{title_class}">Image credits</h2>\n      <ul>\n{items}\n      </ul>\n    </section>\n')
+
+
 def viewport_css(cfg, target):
     """Optional product viewport; legacy phone layouts keep their existing CSS.
 
@@ -180,3 +266,30 @@ def viewport_css(cfg, target):
     for upper, lower in ((1200, 900), (900, 600), (600, 400), (400, 240)):
         rules.append(f'@container {container} (width < {upper}px) {{ {scope} {grid} {{ zoom:{round((lower - 80) / compare, 4)}; }} }}')
     return '<style>\n' + '\n'.join(rules) + '\n</style>'
+
+
+def stale_previews(folder, pattern, declared):
+    """(file name, id) of each preview page in folder whose id round.json no longer declares, such as a candidate
+    cut at concepts. pattern is a regex with one group for the id, such as preview-v(\\d+)\\.html."""
+    folder = Path(folder)
+    if not folder.is_dir():
+        return []
+    return sorted((f.name, m[1]) for f in folder.iterdir() if (m := re.fullmatch(pattern, f.name)) and m[1] not in declared)
+
+
+def cut_dir(config_path):
+    """The round's cut/ folder, beside round.json: P/round-R/cut/vNN holds a candidate cut at concepts."""
+    return Path(config_path).resolve().parent / 'cut'
+
+
+def cut_ids(config_path, declared):
+    """Declared ids that also sit in the round's cut/ folder: a cut id is never reused."""
+    return sorted(v for v in declared if (cut_dir(config_path) / f'v{v}').exists())
+
+
+def remove_cut_previews(folder, pattern, cfg, config_path):
+    """Delete the preview of every undeclared id whose files are in cut/. Any other stale preview stays for the
+    checker to report: it may be someone else's file."""
+    for name, vid in stale_previews(folder, pattern, cfg['variants']):
+        if (cut_dir(config_path) / f'v{vid}').exists():
+            os.remove(Path(folder) / name)

@@ -1,12 +1,32 @@
-// node screen-shot.mjs URL OUT_PREFIX [--dpr 2] [--reduced-motion] [--verify] [--audit] [--strings FILE] [--width W] [--height H] [--desktop]
+// node screen-shot.mjs URL OUT_PREFIX [--dpr 2] [--reduced-motion] [--verify] [--strings FILE] [--width W] [--height H] [--desktop]
 // node screen-shot.mjs --batch jobs.json [same flags]; jobs: [{url, prefix}]
 // One owned browser; each screen is visited once for capture and optional final checks.
+// Floor checks (targets, overlaps, contrast) are ui-craft's: node <UC>/scripts/check.mjs <screens> --quick --widths W.
 import { readFileSync } from 'node:fs';
 import { launch, sleep } from './cdp.mjs';
 import { collectErrors, verifyPage } from './verify-screens.mjs';
-import { auditPage, toEnd } from './dom-audit.mjs';
 import { requiredStrings, checkStrings } from './check-strings.mjs';
 const args = process.argv.slice(2);
+if (args.includes('--audit')) {
+  console.error("screen-shot.mjs has no --audit. The floor checks are ui-craft's: node <UC>/scripts/check.mjs <screens> --quick --widths W");
+  process.exit(2);
+}
+// Scrolls the tallest scrolling element to its end; runs inside the page (serialized with toString).
+const toEnd = () => {
+  const all = [...document.querySelectorAll('*')].filter((e) => /(auto|scroll)/.test(getComputedStyle(e).overflowY) && e.scrollHeight > e.clientHeight + 4);
+  all.sort((a, b) => b.clientHeight - a.clientHeight);
+  const scroller = all[0] || document.scrollingElement;
+  if (!scroller || scroller.scrollHeight <= scroller.clientHeight + 4) return false;
+  scroller.scrollTop = scroller.scrollHeight;
+  return scroller.scrollTop > 0;
+};
+// a mistyped flag (--string, --verfy) must not silently skip a check
+const VALUED = ['--dpr', '--width', '--height', '--batch', '--strings'], FLAGS = ['--reduced-motion', '--verify', '--desktop'];
+for (let i = 0; i < args.length; i++) {
+  if (!args[i].startsWith('--')) continue;
+  if (VALUED.includes(args[i])) i++;
+  else if (!FLAGS.includes(args[i])) { console.error(`screen-shot.mjs: unknown option ${args[i]}`); process.exit(2); }
+}
 const option = (key, fallback) => {
   if (!args.includes(key)) return fallback;
   const value = args[args.indexOf(key) + 1];
@@ -20,7 +40,7 @@ const batch = option('--batch');
 const jobs = batch ? JSON.parse(readFileSync(batch, 'utf8')) : [{ url: args[0], prefix: args[1] }];
 const stringsFile = option('--strings');
 const strings = stringsFile ? JSON.parse(readFileSync(stringsFile, 'utf8')) : null;
-if (!Array.isArray(jobs) || !jobs.length || jobs.some(j => !j || typeof j.url !== 'string' || !j.url || typeof j.prefix !== 'string' || !j.prefix) || !Number.isFinite(dpr) || dpr <= 0) throw new Error('usage: node screen-shot.mjs URL OUT_PREFIX or --batch jobs.json [--dpr 2] [--reduced-motion] [--verify] [--audit] [--strings FILE] [--width W] [--height H] [--desktop]');
+if (!Array.isArray(jobs) || !jobs.length || jobs.some(j => !j || typeof j.url !== 'string' || !j.url || typeof j.prefix !== 'string' || !j.prefix) || !Number.isFinite(dpr) || dpr <= 0) throw new Error('usage: node screen-shot.mjs URL OUT_PREFIX or --batch jobs.json [--dpr 2] [--reduced-motion] [--verify] [--strings FILE] [--width W] [--height H] [--desktop]');
 for (const j of jobs) {
   j.width ??= width; j.height ??= height;
   if (![j.width, j.height].every(n => Number.isInteger(n) && n > 0)) throw new Error('Invalid screen width/height');
@@ -53,15 +73,13 @@ try {
       if (content?.missing.length || content?.hiddenOnly.length) problems.push('required content missing or hidden (see strings result)');
       if (await b.eval('location.href') !== target.href) throw new Error('Page navigated away before capture');
       await b.shot(prefix + '-top.png');
-      const audit = args.includes('--audit') ? await auditPage(b) : null;
       const scrolled = await b.eval(`(${toEnd.toString()})()`);
       await sleep(400);
       if (await b.eval('location.href') !== target.href) throw new Error('Page navigated away before scrolled capture');
       await b.shot(prefix + '-scrolled.png');
       if (args.includes('--verify')) problems.push(...await verifyPage(b, logs));
-      if (audit?.overlaps.length || audit?.lowContrast.length) problems.push('DOM audit failed (see audit result)');
       if (problems.length) process.exitCode = 1;
-      console.log(JSON.stringify({ url, ...facts, scrolled, consoleErrors: logs, problems, strings: content, audit, saved: [prefix + '-top.png', prefix + '-scrolled.png'] }, null, 1));
+      console.log(JSON.stringify({ url, ...facts, scrolled, consoleErrors: logs, problems, strings: content, saved: [prefix + '-top.png', prefix + '-scrolled.png'] }, null, 1));
     } catch (error) { process.exitCode = 1; console.error(`✗ ${url}: ${error.message}`); }
     finally { stop(); }
   }

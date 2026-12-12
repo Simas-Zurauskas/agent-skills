@@ -1,45 +1,60 @@
-# Figma target: native editable exploration
+# The Figma target
 
-`--target figma` creates editable native Design nodes directly in Figma. It is a first-class destination, not an HTML
-export/import step. Do not require HTML, CSS, browser screenshots, rasterized UI frames or a code-to-Figma import.
-Raster photos/illustrations may be image fills where the brief calls for them; typography, controls, layout, swatches
-and board content remain native editable objects. Follow the shared execution contract and mode depth.
+`--target figma` builds the round as native, editable Figma nodes; rasters appear only as image fills where the
+brief asks for an image. It is not an HTML import, and the Workflow scripts reject it. Read Figma's `figma-use`
+skill before any `use_figma` call, and `figma-create-new-file` when the round needs a new file.
 
-## Prerequisites and ownership
+## Pre-flight, before any research or proposal
 
-Discover the connected Figma tools and read applicable Figma skills before calling their tools (especially `figma-use`,
-`figma-generate-design` and `figma-create-new-file` when creating a file). Use the requested file if supplied; otherwise
-create a Design file through the supported skill/tool route. Verify authorization, node read/write, screenshot and
-font availability. If any necessary capability is absent, mark the Figma target **blocked**, preserve local planning
-and state, and explain the missing dependency. Never silently change to HTML, standalone or flattened images.
+`whoami` for the plan and your seat on the team that owns the file; `create_session` with the file key; then
+`figma.listAvailableFontsAsync()` through `use_figma`, where every face the cards name must appear. Fonts must
+be uploaded to the Figma account; fonts installed only on this computer are not available. `[vendor]`
 
-One lead/writer owns all Figma mutations. Parallel designers return concise node/layout specifications and asset paths,
-not competing canvas edits. Establish one round page, six stable named variant sections by default, a cover and
-matching-screen comparisons. Write stable file/page/frame/node IDs into local `P/round-R/run-state.json` or associated
-manifest immediately. On resume inspect those IDs before creating nodes; update owned nodes instead of duplicating
-whole rounds. Do not overwrite unrelated user content.
+What the round needs, from Figma's developer docs (read 2026-12-12) `[vendor]`:
 
-## Direct canvas workflow
+- Writing to the canvas: a Professional, Education, Organization or Enterprise plan, and edit access to the file.
+- MCP calls: 20 a month for View and Collab seats, and for any seat on Starter. Full and Dev seats get 200 a day
+  (Professional, Education, Organization) or 600 a day (Enterprise), plus a per-minute limit. The limits apply to
+  tools that read; `create_new_file`, `generate_figma_design` and `whoami` are named as exempt. Whether
+  `use_figma` counts is not stated: unknown.
 
-1. Create the destination page and pending variant frames early; share its link. Use the agreed screen dimensions
-   (three product-selected screens by default), native layout frames and editable text.
-2. Apply each ready direction specification via the single writer. Load required fonts before editing text; handle
-   missing fonts explicitly without inventing availability. Use native vector shapes/icons and image fills only for
-   real image assets. Keep direction-local styling coherent and independent; reusable components are useful when
-   they help, but a full design-system build is outside scope.
-3. Build the board on the same canvas: thesis, signature example, palette roles, typography on real strings, limits
-   and trade-offs. Put screens alongside it and organize comparisons at a legible zoom. Publish ready draft labels
-   incrementally as actual nodes exist.
-4. Capture **actual Figma frame screenshots** after each variant is ready and inspect every board/screen at useful
-   scale. Check clipping, font substitution, native image fills, layer ordering and identical content. Correct real
-   defects, then capture affected frames again. Generated preview imagery is not evidence of the canvas state.
-5. Dispatch the fresh round reviewer with screenshots, frame links/IDs, owner constraints and brief. Thorough adds
-   per-variant review. Writer applies accepted substantive repairs once and verifies touched frames.
-6. Inspect representative and required UI nodes via Figma read tools: text remains text and is editable, controls
-   consist of frames/vectors/text, layout survives inspection, and no full-screen raster replaces the interface.
-   Record node types and sample IDs plus screenshots. Account for every declared board/screen before marking final.
+## When the target is blocked
 
-The canvas is the review destination, with stable frame links; screenshots are evidence, not the deliverable. Local
-process files retain exact content, selection rationale, critique/repair results, `feedback.md` and `extraction.md`
-for Ameriks. Handoff names any unavailable fonts, unverified frames or blocked tools. Native target support is not a
-claim that the legacy HTML Workflow scripts can execute Figma; those scripts must reject it explicitly.
+If the plan is Starter, the seat is View or Collab, edit access is missing, or a card's face is not available:
+
+1. Stop before spending. Mark the target blocked in `PLAN.md` and name what is missing: plan, seat, access or font.
+2. Offer, and do not start unasked, a standalone round now ([standalone.md](standalone.md)). Figma's
+   `html_to_figma` can later turn its screens into plain layers, without components or variables; that is an
+   import, not this target.
+3. Never switch target silently, and never count a 20-calls-a-month seat as enough for a round.
+
+## Who writes
+
+Builders return node and layout specifications and asset paths, not canvas edits ([SKILL.md](../SKILL.md),
+Rules that hold). Write file, page, frame and node ids into `P/round-R/run-state.json` as soon as they exist. On
+resume, inspect those ids before creating nodes, update owned nodes instead of duplicating a round, and leave the
+owner's other content alone.
+
+## The canvas
+
+- One page per round: a cover frame and one Section per direction (board and screen frames), plus a compare
+  page. Create them early, pending, and share the link.
+- Auto layout in every container, so an owner's text edit reflows instead of overlapping.
+- One small variable collection per direction (colour roles, type sizes, radius, spacing), bound to its screens.
+- Screens are components and the compare page is their instances, so a repair shows everywhere.
+- Images go in through `upload_assets` (PNG, JPG, GIF, WebP or SVG, up to 10 MB each and 60 per call; an SVG
+  becomes editable vectors) `[vendor]`, from WaveSpeed or stock as [images.md](../references/images.md) says, not
+  through Figma's own `generate_image`. The board's credit caption is a text layer.
+- `save_file_version` once at draft and once at final. Owner feedback comes as comments: read them with
+  `get_comments`; resolve a thread only when the owner asks.
+
+**The concepts stage:** one hero frame and one tile frame per candidate, in its Section. For the distance check
+([directions.md](../references/directions.md)), the hero frame's greyscale screenshot is its `structure` image and
+the tile frame's its `style` image. At build, add the other screens and grow the tile into the board.
+
+## Evidence
+
+Capture real frame screenshots after each direction is ready and look at every board and screen: clipping, font
+substitution, image fills, layer order, the same content everywhere. Before final, inspect sample nodes with
+Figma's read tools (editable text; controls of frames, vectors and text; no raster standing in for an interface)
+and record node types, sample ids and screenshots. The handoff names any missing font or unverified frame.

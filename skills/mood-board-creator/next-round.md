@@ -1,86 +1,76 @@
-# Round 2 and later: converging from feedback
+# Later rounds: converging from feedback
 
-Round 1 goes wide. Later rounds narrow: fewer variants, deeper execution, and new questions that only the survivors
-raise. The [shared execution contract](references/execution-contract.md) governs every target and mode. The machinery is the same (the same workflows, the file contract, and the prefix `rR-vNN` with R the new round
-number); what changes is the brief.
+Round 1 goes wide. Later rounds narrow: fewer directions, deeper execution, and the questions only the survivors
+raise. The procedure is [run.md](run.md)'s, with the new round number `R` in every prefix (`rR-vNN`); what changes
+is the brief.
 
-## 1. Turn the feedback into decisions
+## 1 Turn the feedback into decisions
 
-Read the user's feedback against the cover's format. Write `P/round-R/feedback.md` as a table, one row per previous
-variant:
+Read the best and worst picks per screen first. They outrank a direction's keep, push or kill when the two
+disagree, for example a killed direction whose screen was picked best. Ask the owner about each such conflict
+before writing the brief. Then write `P/round-R/feedback.md`, one row per previous direction:
 
-| Variant | Verdict | What they said | Steal from it | Decision for this round |
-| --- | --- | --- | --- | --- |
+| Direction | Best and worst picks | Verdict | What they said | Steal from it | Decision for this round |
+| --- | --- | --- | --- | --- | --- |
 
-- **Kill**: drop it. Keep any named "steal" (a colour, a progress form, how a tie is set) and assign it to a
-  surviving variant.
-- **Push**: the idea stays and the execution changes. Write what was wrong with the execution in their words, then
-  the brief change.
-- **Keep**: preserve the selected direction within the existing scope. More screens, edge states, another mode or motion need an explicit owner request; keep alone does not authorize them.
-- **Best of each screen** across the round: that screen becomes the reference for its type in every survivor. Write
-  each reference into the guidelines as a binding row (screen · the file to open · what to take: the structure and
-  the level, never the palette or medium), and have builders open it. Dream Catcher R7: Today = R6 V04's art hero +
-  R1 V02's visible buttons; Capture = R6 V04's playbar; Journal = R1 V02's data rows. Every survivor met them.
-- **Round-wide "never" rules from feedback** ("the moon shouldn't be the main focus of backgrounds") become a named,
-  measurable rule in the guidelines (the moon only as a glyph or ≤ 6 % of an image's width) and a line in the brief's
-  visual never-list. Replace parent images that break it.
-- **Unmentioned variants** remain undecided; record that status and do not silently kill or promote them.
+| Feedback | Decision |
+| --- | --- |
+| Kill | Drop it. Give any named steal (a colour, a progress form, how a total is set) to a survivor |
+| Push | The idea stays and the execution changes. Write what was wrong in the owner's words, then the change to the card |
+| Keep | Preserve it within the existing scope. More screens, edge states, another mode or motion need the owner to ask |
+| Not mentioned | Undecided. Record that, and neither kill nor promote it |
+| Best of a screen | That screen is the reference for its kind in every survivor: a binding row in the brief with the screen, the file to open and what to take (structure and level, never palette or medium) |
+| A round-wide "never" | The narrowest rule that protects it, in the frame's never-rules. Replace any parent image that breaks it |
 
-If feedback is thin, ask two or three pointed questions, e.g. "V04 or V06 for the black-and-white family?". Don't send
-a questionnaire. **If the owner rejects a round without saying why** ("not very good"), ask two multiple-choice
-questions before writing anything (AskUserQuestion, multi-select): *what felt most wrong* (options naming the likely
-causes you can see: gimmicky / childish · not rich enough · trend skins · layouts all the same) and *which apps have
-the feel they want* (3–4 families). Dream Catcher R2 → R3: the answers ("gimmicky, not rich, trend skins"; all four
-families) rewrote the guidelines, and R3 produced the owner's favourites. Then rebuild the quality bar
-([run.md](run.md), scouting) from the picked apps.
+Thin feedback: ask two or three pointed questions ("V04 or V06 for the black-and-white family?"), not a
+questionnaire. When the owner rejects a round without a reason ("not very good"), ask two multiple-choice
+questions before writing anything. The first is what felt most wrong, with options naming the causes you can see
+(gimmicky, not rich enough, trend skins, layouts all the same). The second is which apps have the feel they want
+(three or four families). Rebuild the quality-bar sheet from the apps picked. In one recorded case those two
+answers rewrote the round's rules, and the next round held the owner's favourites.
 
-## 2. Shape the round
+## 2 Shape the round
 
-- **Use the selected survivor count.** Survivors, plus hybrids the feedback suggested ("V02's box with V10's calm"). Don't pad with new
-  originals unless the user asked for fresh blood.
-- **The screen set stays within requested scope.** If the owner asks to expand it, keep one previous screen as a comparison control.
-- **The diversity matrix gets tighter.** The survivors may now share axes on purpose. Pick the axes still in question
-  (e.g. dark vs light, which peak mode fits) and vary those deliberately.
-- **Guidelines**: revise only where the feedback proved a rule wrong or missing. Log the change in the guidelines'
-  change log.
-- **Open questions** from the previous round's boards (each board ended with "the feedback we want") get answered or
-  carried.
-- **More than 6 variants is fine when the owner asks** (Dream Catcher R7: 6 survivors + 4 hybrids). Hybrids name
-  their **Mix** (what each parent gives) on the board; survivors state **Keeps / Changes**.
-- **Family rounds** (the owner loved one or two directions and wants them explored): one round per parent with a
-  **distance ladder** (2 near: the parent perfected or in another light; 3 mid: a neighbouring idea in the same world;
-  1 far), a **fence** per family (e.g. photography only vs painted media only) so families don't drift into each
-  other, and an optional **blends** round. Point every builder at the parent's screens; the lab assembler has no
-  control strip, so the cover links the parent's section.
-- **Add a screen only when the owner requests scope expansion** (Dream Catcher R4–R7 added Evening, the ritual's
-  dusk): spec it in the UX layer first (`screens.md` + strings), then size boards to N screens.
-- **Survivors may copy their parent's files** into new `rR-vNN` files: rename selectors and keyframes only, never
-  image paths (`check-round.py` fails a missing image).
-- **Images for hybrids are made by the lead before the build**, in the parent's exact hand: copy the style prefix
-  from the parent's notes, check every result (moon size, borders, stray marks, faces, text), crop or regenerate,
-  compress to ≤ 250 KB, and list them in the brief's image library. Builders don't generate images.
+- Count: the survivors, plus the hybrids the feedback asks for. Do not pad with new directions unless the owner
+  asks for fresh ones; more than six is fine when the owner asks.
+- Hybrids: write the one sentence that makes both parents' parts necessary, and put it on the card and board as
+  the hybrid's Mix. Without that sentence, do not merge: pick one parent and push it. A client combining the
+  parts they liked from two options is how "Frankenstein" solutions happen, in one designer's account of client
+  work. `[practice]`
+- Shared axes: when a best-of-screen reference binds every survivor, write in the brief which axis is now
+  shared, and name the axes the survivors still vary on purpose. Otherwise the survivors become siblings.
+- Element by element: decide type first, then colour, then imagery, each against the surviving central idea, as
+  one studio runs its decision sessions. `[practice]`
+- Boards: a survivor states Keeps and Changes; a hybrid states its Mix.
+- Scope: the screen set stays as it was. When the owner adds a screen, write its strings first and keep one
+  previous screen as a comparison control.
+- The frame changes only where feedback proved a rule wrong or missing. Each board's open questions are
+  answered or carried into the new cards.
+- Concepts: a round that adds new directions runs them through the concepts step ([run.md](run.md),
+  3 Concepts). Survivors and hybrids go straight to the build.
+- Files: survivors keep their ids. Copying a parent into new `rR-vNN` files renames selectors and keyframes
+  only, never image paths; the checkers fail a missing image.
+- Family rounds, when the owner loves one or two directions: one round per parent. Its ladder is two `near` (the
+  parent perfected, or in another light), three `mid` (a neighbouring idea in the same world) and one `far`. A
+  fence per family (photography only, painted media only) keeps families from drifting into each other; a blends
+  round runs only when asked. Builders open the parent's screens, and the cover links the parent's section.
 
-## 3. Run it
+## 3 History
 
-- Foundations: skip the research lanes unless a source changed. Run `foundations.js` with `round: R`, and put the
-  feedback file path in `sources` plus "carry forward V…" guidance per group. Alternatively, write the brief inline
-  from `references/brief-template.md` for 3–4 variants, which is faster. Normal/thorough retain preparation review.
-- Build: as before (`build.js` with `round: R`). Preserve the requested mode; suggest thorough when a fresh per-variant critique would resolve a demonstrated concern, without silently switching modes. Pass `bar.good` = the quality-bar sheet (or a
-  sheet of the screens the owner named as references) and `bar.rejected` = the strip of the screen they disliked.
-- **Several rounds at once** (R4–R6): one task folder, one `design-guidelines.md`, a brief and `round.json` per round,
-  and one build workflow per round launched in parallel. Across all rounds keep at most three builders active, bounded by native capacity, with one publisher and the existing server untouched; if a round's critic dies (an account switch killed one with "Not logged in"), relaunch that round with
-  `done: {build: [...all], critique: [...all]}` and a note that only the round critique's items remain.
-- Assemble with the new `round.json`. The standalone assembler rebuilds the round tabs from the `round-*` folders; in
-  a lab, add the tab and point `index.html` at the new round.
+When the owner keeps a direction, add a dated line for it to the history in `P/frame.md`: name, palette family,
+faces, composition, signature. Before the next selection the lead reads those lines for ui-craft's history check
+(`<UC>/references/contract.md`, Checks before build), so new directions differ from the recent ones.
 
-## 4. The last round: hand-off to a system
+## 4 The last round: hand-off
 
-When one direction wins, write `P/round-R/extraction.md`, the seed of a design system:
-- tokens (colour roles with contrast pairs, the type scale, spacing, radii, motion);
+When one direction wins, write `P/extraction.md`, the seed of a design system:
+
+- tokens: colour roles with contrast pairs, the type scale, spacing, radii, motion;
 - the components the screens already imply;
-- the "signature" rules;
-- the owner-approved constraints and product-specific distinctions that must survive.
+- the signature rules;
+- the owner's constraints and the product distinctions that must survive;
+- open issues for whoever implements it.
 
-`references/method.md` covers what to extract and why. In a Design Lab this is where `theme.css` gets its values.
-Keep `extraction.md` and every round's `feedback.md` durably in the repo (commit only when requested) that holds the design system: they are the
-only record of why this direction won.
+ui-craft builds from this file as an existing design; in a Design Lab, `theme.css` takes its values from it. It is
+not an implementation. Keep `extraction.md` and every round's `feedback.md` in the repository that holds the
+design system (commit only when asked): they are the only record of why this direction won.

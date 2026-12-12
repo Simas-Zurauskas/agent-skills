@@ -1,26 +1,25 @@
 # mood-board-creator
 
-Creates six distinct visual directions by default, each with a style-tile board and three representative app screens. The agent chooses suitable approaches and screen roles from the product; owner references, brand constraints and requested counts take precedence.
+An agent skill that gives a product owner visual directions to choose between. A round makes six directions by
+default, each with three screens of the same content, a board that explains it, and one page that compares them.
+The agent's entry point is [SKILL.md](SKILL.md). A round runs in two steps:
 
-The agent entrypoint is [SKILL.md](SKILL.md).
+1. **Concepts.** Eight candidates, each one finished hero screen and a style tile. A check on the rendered screens
+   removes look-alikes, and the round stops for the owner's verdict.
+2. **Build.** The other screens and the full board for the candidates the owner kept, then one independent
+   critique and one repair pass.
 
-| Request | Workflow |
+Six directions with four repairs take 17 agent runs to the concepts stop and 28 in all. The Workflow scripts add a
+selector agent (18 and 29) and, without a publishing callback, ten publisher agents (39).
+
+| Request | What happens |
 | --- | --- |
-| `$mood-board-creator` | Normal preparation and review |
-| `$mood-board-creator thorough` | Normal plus independent per-direction critique |
-| `--target design-lab`, `standalone`, `figma` | Explicit destination; ordinary-language requests work too |
-| `--count N` | Override the default six directions |
+| `mood-board-creator` | A new round, to the concepts stop; the build follows the owner's answer |
+| `--through` | Builds without stopping at concepts |
+| `thorough` | Adds a critic per direction and a second distance check |
+| `next`, `resume` | A later round from feedback; picking up an interrupted round |
+| `--target design-lab`, `standalone`, `figma`; `--count N` | A Design Lab, a static HTML folder, or native editable Figma frames; N directions in place of six |
 
-`speed` remains an alias for normal. `lab` remains a destination alias. Without an explicit destination, use an unambiguous existing Design Lab, otherwise standalone. Next rounds use selected survivors without automatically padding back to six or treating unmentioned directions as rejected.
-
-A destination appears early with pending positions. Each viewable draft is added while other directions are still being built; draft and reviewed output are distinguished. Standalone output supports opening files with manual refresh. Design Lab uses the existing project preview; user-owned servers are preserved.
-
-Figma is a native editable canvas destination: frames, text, shapes and useful direction-local components. It requires connected write/screenshot capabilities, suitable edit access and a selected file or team. HTML is not a required parallel deliverable. The [Figma target guide](targets/figma.md) describes access checks, incremental writing, visual verification and preservation on resume. Availability is checked at runtime; source support alone is not evidence of a successful canvas trial.
-
-Lite remains experimental. Its v8 trials reduced recorded token use but missed required-note validation in the operational case. Its preserved experiment is not a supported command. All modes require actual rendered inspection and an independent comparison. Substantive findings receive one targeted correction pass; unresolved material problems remain incomplete. Product-appropriate quiet screens, familiar fonts and existing brand rules are valid. See [design diagnostics](references/design-diagnostics.md).
-
-Native Codex/Claude lifecycle tools are preferred. At most three builders own disjoint artifacts; one lead publishes shared output. The optional [legacy Workflow scripts](workflows/README.md) retain their supported arguments. No model switch, public deployment or production implementation is implied.
-
-HTML helpers need Python 3, Node 22+ (global WebSocket/fetch) and an available Chrome-compatible executable. `CHROME_PATH` overrides discovery; cached headless-shell is preferred to avoid activating the user's macOS Chrome. Browser processes use owned temporary profiles and ports. Optional image work has its own dependencies; no image API is required when existing assets suffice.
-
-The concise [run guide](run.md), target-specific guides and [reference index](references/README.md) hold the procedures. Local feedback, evidence and extraction records remain available for later design work and Ameriks.
+Needs: the ui-craft skill, version 5 or later, installed beside this one; Python 3; Node 22 or later; a
+Chrome-compatible headless binary (`CHROME_PATH`, else Puppeteer's `chrome-headless-shell`); `cwebp` for images.
+Figma rounds need write access to the destination file.

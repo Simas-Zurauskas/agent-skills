@@ -7,6 +7,9 @@
    with canvas:host so its bridge (screen/bridge.js) passes those
    gestures up; pinch / ⌘-Ctrl + scroll, shortcuts and link reports
    have nothing to act on here and are dropped.
+   Screens load when they come within 1200 px of the sheet's view:
+   a round page frames them with data-src, because Chromium ignores
+   loading="lazy" on file:// and would load every screen at once.
    Loaded by sheet/sheet.html.
    ============================================================ */
 
@@ -14,6 +17,25 @@
   const sheet = document.querySelector('[data-lab-sheet]');
   if (!(sheet instanceof HTMLElement)) return;
   const frames = () => [...sheet.querySelectorAll('iframe')];
+
+  const waiting = [...sheet.querySelectorAll('iframe[data-src]')];
+  /** @param {HTMLIFrameElement} frame */
+  const load = (frame) => {
+    if (!frame.getAttribute('src') && frame.dataset.src) frame.src = frame.dataset.src;
+  };
+  if ('IntersectionObserver' in window) {
+    const near = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          load(/** @type {HTMLIFrameElement} */ (entry.target));
+          near.unobserve(entry.target);
+        }
+      },
+      { root: sheet, rootMargin: '1200px 0px' },
+    );
+    for (const frame of waiting) near.observe(frame);
+  } else waiting.forEach(load);
 
   /** @param {'canvas:hello' | 'canvas:wheel' | 'canvas:pan'} type @param {(data: any, frame: HTMLIFrameElement) => void} handle */
   const fromScreen = (type, handle) =>

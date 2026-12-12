@@ -1,243 +1,110 @@
-# Images: photos, avatars, grades, mascots
+# Images: stock, generation, credits
 
-> Current interpretation: [design diagnostics](design-diagnostics.md) and [execution contract](execution-contract.md) govern. Historical product-specific bans, caps, screen formulas and timings below are examples, not universal requirements. Use only the sections relevant to this product and target.
+Only the images the cards list, checked and compressed, enter the target's shared `img/`; raw downloads stay in `SCR`.
 
-Read this before you write the brief's photo-library section, and again before you generate anything: when a round
-needs images, the shared library, prompts, the checks, compression, per-variant CSS grades, and mascots.
+## Whether an image belongs
 
-## 1. Decide whether photos belong at all
+Which rung of imagery fits: `<UC>/references/imagery.md`, The ladder and What a generated image may stand for.
+Photos have four places: avatars, only for people the content says have a photo (the rest get initials); at
+most one board mood image per direction, when its source is a place or a scene; one photo inside a screen, only
+when the photo is the direction's idea; and content photos the product really has (dishes, listings), the same
+files in every direction, varying only in crop, grade and frame.
 
-Imagery is a diversity axis like any other (none · illustration or mascot · photo). Keep photos rare: a round judges
-systems, and a photo can carry the mood that type, color and layout should be carrying. Example (Repperoni R1): 3 of
-10 variants used a scene image, and only one put a photo in a screen. Photos earn a place in three spots only:
+## Stock or generated
 
-| Place | Rule | Why |
+- **Stock first** for real places, materials, crowds and anything documentary. **Generation** for a vernacular
+  stock lacks, a set in one grade and cast, avatars at a fixed crop, and cutouts. Never caption a stock or
+  generated face as a customer, reviewer or staff member. `[practice]`
+- Stock comes from Unsplash through the myapis skill. Its demo key allows 50 requests an hour, so search once:
+  `unsplash.sh search "QUERY" --num 15`. For each photo used, `unsplash.sh download PHOTO_ID --out <SCR>/stock`
+  fires Unsplash's download tracking and prints the attribution line.
+- In the page, hotlink the URL the search returned. Unsplash's licence allows free commercial use; its API
+  guidelines require the hotlinked `photo.urls`, a credit to the photographer and Unsplash, and a link to the
+  photographer's profile ending `?utm_source=<app>&utm_medium=referral`, kept in the entry's `link`. `[spec]`
+
+## Models and calls
+
+List prices from the WaveSpeed MCP server on 2026-12-12. Prices change: quote before spending.
+
+| Job | Model id | USD per image |
 | --- | --- | --- |
-| Avatars | Only for the people the content spec says have a photo. Everyone else gets initials | The real product will be mostly initials. Design that as the normal state, not a broken fallback |
-| Board mood image | At most one per variant, and only when the direction's vernacular is a place or a scene | It shows the world the direction borrows from. It is never decoration |
-| One photo inside a screen | Only when the photo *is* the direction's idea (one variant per round, a capped device) | One photograph spent once reads as a decision. Photos on every card read as a template |
-| Content photos the product really has | Only when the product's content is photographic (dishes on a menu, listings, products for sale). They are part of the content spec: the same files in every variant, and only the crop, grade and frame vary | Removing them would misstate the product; varying them would break the comparison |
+| Avatars at 32 to 44 px | `wavespeed-ai/flux-schnell`; `wavespeed-ai/z-image/turbo` | 0.003; 0.005 |
+| Scenes and mood images, cheapest | `bytedance/seedream-v5.5` | 0.02 to 1.5K; 0.035 at 2K |
+| Scenes that must obey light and framing | `google/nano-banana-3/text-to-image`; `openai/gpt-image-2.6-flare/text-to-image` | 0.05 at 1K, 0.07 at 2K; 0.03 (1K low) to 0.12 (2K high), its `xhigh` and `max` tiers more (0.47 at 2K `max`) |
+| Type in the direction's world (a poster, a label) | `ideogram-ai/ideogram-v4.6` | 0.06 |
+| A vector draft to clean by hand | `recraft-ai/recraft-v4.1/text-to-vector` | 0.10 |
+| Edits and relights | `bytedance/seedream-v5.5/edit`; `google/nano-banana-3/edit` | 0.028; 0.055 |
 
-- Never add photos the product can't have (covers on user-made items users can't upload, stock hero banners, photo
-  cards on a feed). Example (Repperoni R1): no photos on challenges, a product rule. Photos of people and scenes are
-  still capped; content photos (the fourth row) follow the content spec, not the cap.
-- One avatar system: photos and initials share one size, shape and ring. A 1 px inner ring at about 8–10 % ink
-  stops light photos bleeding into light surfaces and dark ones into dark surfaces. Initials fills come from a fixed
-  tonal set keyed to the name, letters at 4.5:1, no gradients. Photos get the person's name as `alt`.
-- Text on a photo always sits on a backing, and you measure contrast on the *lightest* pixels under it. The options,
-  from heaviest to subtlest: a full overlay (about 35 % black), a semi-opaque strip, blur, a floor fade (transparent
-  to about 20 % black), an elliptical scrim (40 % black to transparent), or copy space where the photo is calm
-  ([Learn UI Design](https://www.learnui.design/blog/7-rules-for-creating-gorgeous-ui-part-2.html),
-  [Smashing](https://www.smashingmagazine.com/2023/08/designing-accessible-text-over-images-part1/)). Never bake
-  text into an image ([Apple HIG, Images](https://developer.apple.com/design/human-interface-guidelines/images)).
-- A raw, unedited treatment can itself be a brand stance (BeReal: no filters, no editing;
-  [Spectr](https://www.spectr.to/gallery/bereal)). "As sent" is a legitimate grade.
-- No image budget: skip generation. Variants carry initials plus the vernacular's typographic and graphic devices.
+1. **Quote.** `generate_image` or `edit_image` with `estimate_only: true` covers `seedream-5-5` (default),
+   `nano-banana-3` and `gpt-image-2.6`, which runs Sunburst, not Flare. Every other model, Flare included:
+   `get_model_schema`, `get_price` with the real input, then `run_model`.
+2. **Inputs.** Seedream 5.5, Nano Banana 3 and GPT-Image-2.6 Flare take `aspect_ratio` and `resolution` and have
+   no `seed`: to reproduce an image, keep the file. FLUX schnell takes `size: "W*H"` and `seed`.
+3. **A set.** One anchor image per subject, then edits that say what stays ("same light, same lens, same grade;
+   change only the subject"). Collect a returned prediction id with `get_prediction`; download into `SCR`.
 
-## 2. One shared library, generated once
+## The prompt
 
-- **Generate only what the brief lists.** The brief's photo-library table is the whole shopping list: file, subject
-  and style, size, which variants use it, and each variant's grade. Nothing gets generated "in case". Example
-  (Repperoni R1): of 5 scenes, 2 ended up unused (one failed the check, and the builder never placed the other).
-- **One folder, shared by every variant**: `<OUT>/img/` in the standalone target, `src/explorations/img/` in the
-  Design Lab. Builders read from it and never add to it unless the brief assigns them an image.
-- **Per-variant looks are CSS grades on the same files** (§7), not baked per-variant images. The same faces graded
-  ten ways let a reviewer compare grades rather than photos, at no cost, with each variant still one diff.
-- **Avatars: generate a tight head-and-shoulders crop** (the face filling half the frame or more). Heavy grades
-  (halftone, mosaic, flash falloff) destroy anything small. Example (Repperoni R1): in the 480 px sources the face
-  filled about a third of the frame. At 36 px under a mosaic it got about 3 blocks and read as nobody. V08 had to
-  crop 2.3–2.4× in CSS, and V07 had to enlarge the avatar.
-- Keep avatar backgrounds simple and tonally apart from the face; busy, bright backgrounds fight every heavy grade.
-  Example (Repperoni R1): Sam's lamp-lit kitchen and Maya's green park showed through the CSS flash grade, and the
-  halftone needed per-photo exposure to keep Sam's skin off the kitchen's tone.
+A phone snapshot, not a campaign. Name who (the count, then gender, ethnicity, build and age per person); what
+they wear; what they do, and where every phone points; an ordinary, specific, slightly messy place; one light
+source with its colour and fault ("one fluorescent tube, slightly green"), not a mood; phone-camera habits
+(waist height, slightly crooked, a little noise); exclusions (readable text, signage, logos), and a scene with
+no sign-bearing surface. Golden hour, "warm light", lens flare, a heroic low angle and a group grinning at the
+lens pull toward stock. For objects and food, name the real container, surface, light and mess. Write one recipe
+per direction: flow image models return near-redundant images under one conditioning, so boards from one recipe
+share one voice. `[measured]` Natural images, one study.
 
-## 3. Models and cost (the `wavespeed` MCP server)
+## Four checks
 
-Model ids and prices change: rediscover them every run, and never guess a parameter (most schemas reject unknown keys).
+On a contact sheet, stock included, at full and display size. A failure gets one rewrite, or the card's fallback.
 
-If the `wavespeed` MCP server is not connected, use whatever image generation the session has or licensed stock
-photos, keep the same rules, and say which in the handover.
+1. **Realism.** Hands, one light direction, skin with texture, no melting background, and no legible invented
+   word: a readable word is the product's real content or comes out.
+2. **Genre and cast.** Would it pass as an ad? Then it fails. Is the cast mixed as asked, build and age included?
+3. **What it implies.** Read the picture as a story about the product against the frame's pins and never-rules:
+   a phone aimed at someone exercising reads as surveillance in a product built on trust. Check the prompt
+   before spending, and the result after.
+4. **Working objects.** Compare any tool, machine or part the product's world depends on with a real reference
+   photo. In one test, two of three models drew a bike truing stand wrong while the hands were fine. `[measured]`
 
-1. `list_models` with `type: "text-to-image"` (and a `query`) to find candidates.
-2. `get_model_schema` for the exact params before any run; `get_price` with the real input for a quote (free).
-3. `run_model` with `model`, `input` (e.g. `{"prompt":"…","size":"2400*1800"}`) and `wait_seconds: 120`. A result
-   with `done=false` is picked up with `get_prediction` and its id.
-4. Download the output URLs into the scratchpad (`curl -sSL -o "$RAW/scenes/01.jpg" <url>`), never the output
-   folder: only the checked, compressed files go into `img/`.
+## Credits
 
-`size` is `"W*H"` with an asterisk. Start scene jobs in parallel (several `run_model` calls in one turn). For a local
-image as input, pass `"@./path"` in the model's image field; `run_model` uploads it.
+`img/CREDITS.json` holds one entry per referenced image; the target checkers and `--final` assembly fail one without:
 
-| Job | Model (price per image, 2026-09) | Notes |
-| --- | --- | --- |
-| Avatars | `wavespeed-ai/flux-schnell` ($0.003), `wavespeed-ai/z-image/turbo` ($0.005) | Shown at 32–44 px under a grade: a believable face is enough |
-| Scenes, mood images | `bytedance/seedream-v4` ($0.027, ~8 s) | Good candid realism; `size` 512–8192 per side |
-| Same person relit (only if assigned) | `bytedance/seedream-v4/edit` ($0.027) with the source as `"@./path"` | Image-to-image keeps the face. Ask first (§7) |
-| Not worth it here | `google/nano-banana-2/text-to-image` ($0.07, ~40 s) | Excellent avatars, overkill at avatar size |
-
-Example (Repperoni R1): 2 avatars on Nano Banana 2 plus 8 Seedream scene runs (5 plus 3 regenerated) came to about
-$0.36. Cheap avatars would have brought it to about $0.23. Put the actual cost in the handover.
-
-## 4. The prompt recipe: a phone snapshot, not a campaign
-
-Image models default to the stock-photo median: young, slim, athletic, symmetrical, centered, level, lit at golden
-hour. Every slot below exists to pull the image off that median. Name things concretely; adjectives don't do it.
-
-| Slot | Write | Example (Repperoni R1) |
-| --- | --- | --- |
-| Who | Count, then mix: gender, ethnicity, **build and age named per person** | "two women and three men, one heavier, one older" |
-| Wearing | The garments themselves | "jeans, a hoodie, an old T-shirt". "Everyday training clothes" still produced sports bras and leggings |
-| Doing | The action, and **where every phone points** | "phones held up showing a screen to each other" |
-| Where | An ordinary, specific, slightly messy place | "a shared flat's living room, cluttered shelves, a pizza box on the floor" |
-| Light | One named, ordinary source | "hard on-camera phone flash, background falling to black" / "flat overcast afternoon" / "fluorescent overhead" |
-| Camera | Phone snapshot habits | "shot on a phone from waist height, slightly crooked, imperfect framing, a little noise, someone's arm in the way" |
-| Exclude | What the check will fail anyway | "no readable text, signage or logos" |
-
-What pulls toward stock (from the research and this run): golden hour, sunset, "warm light", lens flare, a silhouette
-against the sky, a heroic low angle, sweat-and-sunrise motivation, posed athletes, glossy editorial, a crew posed from
-behind arm in arm, everyone facing the lens with the same grin. Example (Repperoni R1): "a crew from behind, arms up
-cheering" came back as four slim people in sports bras, framed level and centered: a "squad goals" lifestyle post.
-
-**Objects and food.** The same logic applies off people. The stock median for food is the overhead flat-lay: glossy,
-steam, scattered garnish, a marble or dark-slate board, shallow depth of field. For products it is the floating
-pack shot on a gradient. Name the real container, the real surface, the light and the mess ("a takeaway tray on a
-counter under fluorescent light, a receipt spike behind it"), and decide in the brief whether the shot is the
-product's own photography style or the vernacular's.
-
-Negative instructions are weak. Example (Repperoni R1): "no signage, no text" in the pool prompt still produced
-garbled lettering on the wall, and the park scene grew warped sign plates. Choose scenes without sign-bearing
-surfaces, or plan a crop that clears them (V10 cropped its pool photo clear of the lettering).
-
-## 5. Three checks before any image is used
-
-Build a contact sheet (all candidates side by side) and look at each image at full size *and* at its display size.
-Run all three checks. Any fail: rewrite the prompt and regenerate once, or drop the image. Every image slot needs a
-no-photo fallback in the brief, so dropping one never blocks a builder.
-
-**a. Realism.** Hands and fingers right. No warped text, signage or logos. Skin with texture and uneven light (no
-plastic sheen). Eyes and teeth consistent. One light direction. No melting background. A little noise and
-imperfect framing. No golden hour, lens flare or silhouette against the sky.
-
-**b. Genre and cast.** Would it pass as an ad? Then it fails. Is the cast mixed the way the brief asked, *build
-and age included*? Build is what the model dropped in R1. Example (Repperoni R1): the builder passed the finish photo
-("four backs, arms up, no phone aimed at anyone") and the critic failed it on build and genre. Give the checker the
-cast list and the genre question explicitly; "looks real" isn't the test.
-
-**c. Brand guardrails: what does the image imply?** Read the picture as a story about the product and hold it
-against every guardrail in the guidelines, not just the visual ones. The model does literally what the prompt
-says, so run this check on the *prompt* before you spend, and again on the result.
-
-> Example (Repperoni R1). The brand runs on trust: no proof, no one watched or checked ("Receipts never"; no camera
-> near logging). Three scene prompts had friends filming someone mid-rep, and the model obeyed. A phone aimed at a
-> person exercising *is* video proof, so the images sold the surveillance the product rejects; a lone woman at night
-> under a streetlight, filmed while a third person laughs, also reads as mocked or watched. "Phones out" meant the
-> group chat. New rule: no phone aimed at the person doing the activity; phones show a screen to each other or take
-> an arm's-length crew selfie, and the person repping laughs *with* the others.
-
-Generalized: does anyone look watched, judged, mocked, excluded or turned into a before/after? Does it show a
-behavior the product refuses, or break the audience rules (R1's: alpha posturing, body talk, five identical people;
-a finance product might rule out cash piles and luxury props, a food product diet shaming)?
-
-## 6. Compression
-
-Generate larger than needed in the target aspect ratio (scenes `2400*1800`, portrait `1560*2240`, avatars
-`1024*1024`), then fit-crop and compress. The R1 files came out at 60–190 KB each.
-
-```python
-# compress.py RAW OUT: python3 compress.py raw/finish-crew.jpeg img/finish-crew-flash.jpg portrait
-import sys
-from PIL import Image, ImageOps
-SIZES = {"scene": (1200, 900), "portrait": (780, 1120), "avatar": (480, 480)}  # portrait = 2x a 390 x 560 slot
-src, dst, kind = sys.argv[1], sys.argv[2], sys.argv[3]
-im = ImageOps.exif_transpose(Image.open(src)).convert("RGB")
-im = ImageOps.fit(im, SIZES[kind], Image.LANCZOS, centering=(0.5, 0.5))  # set centering to steer the crop
-im.save(dst, "JPEG", quality=80, optimize=True, progressive=True)
+```json
+[{ "file": "kitchen.webp", "kind": "generated", "source": "bytedance/seedream-v5.5", "prompt": "…", "date": "2026-12-12", "cost": 0.02, "attribution": "Seedream 5.5, stand-in" },
+ { "file": "https://images.unsplash.com/photo-…", "kind": "stock", "source": "Name", "query": "…", "date": "2026-12-12", "cost": 0, "licence": "Unsplash License", "attribution": "Name / Unsplash", "link": "https://unsplash.com/@name?utm_source=…&utm_medium=referral" }]
 ```
 
-Serve in-screen art at 2× its CSS size. Keep the raw generations in the scratchpad until the round ships.
+`file` (required) is the name inside `img/` or the hotlinked URL; `kind` is `generated`, `stock` or `owner`. The
+credits list prints `kind`, `attribution` (else `source`), `licence` and `link`. Each board image gets a one-line
+caption. Label every generated image (EU AI Act, Article 50): the file carries no provenance (no C2PA manifest in
+three WaveSpeed test outputs, one test `[measured]`).
 
-## 7. Per-variant grades in CSS
+## Compression
 
-One grade per variant, drawn from its vernacular and stated on its board; no two variants share one. The board shows
-a graded photo avatar beside an initials avatar. Grade the `img`, and draw the ring as an `::after` above it. Shipped
-R1 values, as starting points to tune on screenshots:
-
-| Look | CSS on the `img` | Extra layer / note |
-| --- | --- | --- |
-| Tungsten (pub, lamp-lit room) | `sepia(.3) saturate(1.1) contrast(1.08) brightness(.95)` | — |
-| One-ink print (flexo, a single brown ink) | `grayscale(1) contrast(1.22) brightness(1.06)` | `mix-blend-mode: multiply` over the tinted paper ground |
-| Photocopy | `grayscale(.85) contrast(.85) brightness(1.15)` | — |
-| B/W print (match program, newspaper) | `grayscale(1) contrast(1.35)` | — |
-| Floodlit night (cold LED) | `grayscale(.55) contrast(1.25) brightness(.92)` | `::before` of `rgb(127 156 201 / .28)` with `mix-blend-mode: color` lays a blue cast over the photo's own light and dark |
-| Fluorescent (leisure center) | `saturate(.82) hue-rotate(-12deg) brightness(1.06) contrast(.9)` | Cool cast, lifted shadows |
-| On-camera flash | `contrast(1.45) brightness(1.2) saturate(.85)`, scaled 1.18 from 50% 38% | `::before` `radial-gradient(closest-side at 50% 42%, transparent 54%, rgb(0 0 0/.93) 100%)`. See the limit below |
-| As sent | none | True color is a stance too |
-
-**Limit: CSS can't relight.** It can shift tone, color and print process. It can't turn a lamp-lit kitchen behind
-a face into flash falloff. Example (Repperoni R1): the critic called the CSS flash grade "a vignette, not flash" at
-44 px. Default to CSS anyway. If a grade that needs relighting is the variant's signature, say so on the board as a
-trade-off and ask the user before baking an image-to-image pair.
-
-**Posterized mosaic (teletext, pixel).** Pixelation alone reads as TV face-censoring. The blocks have to snap to
-the page's own inks. Put the SVG filter at the top of the screen and apply it to a wrapper around the `img` (so the
-blocks lock to the avatar box), with `contrast(1.4)` on the `img` itself. The feComposite `width`/`height` sets the
-block size in px, and the dilate radius is about (block − 1) / 2:
-
-```html
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="mosaic" x="0" y="0" width="1" height="1" color-interpolation-filters="sRGB">
-  <feFlood x="1" y="1" width="0.9867" height="0.875"/><feComposite width="2.9867" height="2.875"/><feTile result="a"/>
-  <feComposite in="SourceGraphic" in2="a" operator="in"/><feMorphology operator="dilate" radius="1 1"/>
-  <feComponentTransfer><feFuncR type="discrete" tableValues="0 1"/><feFuncG type="discrete" tableValues="0 1"/><feFuncB type="discrete" tableValues="0 1"/></feComponentTransfer>
-  <feColorMatrix type="matrix" values="1 0 0 0 0  0 1 0 0 0  -1 1 2 0 0  0 0 0 1 0"/></filter></svg>
+Serve at twice the CSS size. Both tools enlarge a source narrower than `W`: check with `sips -g pixelWidth`.
+```sh
+cwebp -q 75 -resize W 0 in.jpg -o out.webp     # WebP at width W
+sips -Z W in.jpg --out out.jpg                  # JPEG, longest side W
+sips -s format jpeg in.png --out out.jpg        # where a JPEG is needed
 ```
 
-The discrete transfer snaps to 8 inks; the last matrix (B' = 2B + G − R) folds green into cyan for a palette that
-bans green. Crop to the face first; if faces still don't read, make the avatar bigger, not the blocks smaller.
+## Grades and drawings
 
-**Coarse one-color halftone (print).** A fixed dot pattern laid over a gray photo reads as a screen door, because
-the dots never grow with the tone. Use a thresholded AM screen instead:
+One CSS grade per direction on the shared files, named on its board. CSS shifts tone, colour and print process;
+it cannot relight. A relight that is a direction's signature is an edit, named on the board as a cost.
 
-```css
-/* markup: <span class="av photo"><span class="ht"><img src="img/avatar-a.jpg" alt="…"></span></span> */
-.av.photo { position: relative; isolation: isolate; overflow: hidden; }
-.av.photo::before { content: ""; position: absolute; inset: 0; z-index: 1;   /* pure black -> the press ink */
-  background: var(--ink); mix-blend-mode: lighten; }
-.ht { position: absolute; inset: 0; overflow: hidden; background: #fff; filter: contrast(20); } /* thresholds */
-.ht img { display: block; width: 100%; height: 100%; object-fit: cover;
-  transform: scale(var(--s, 1.7)); transform-origin: var(--o, 50% 30%);
-  filter: grayscale(1) brightness(var(--e, 1)) contrast(var(--c, 1.25)) brightness(var(--b, .6)) blur(.5px); }
-.ht::after { content: ""; position: absolute; inset: -50%; transform: rotate(45deg); mix-blend-mode: color-dodge;
-  background: radial-gradient(circle, #000 0 25%, #fff 75%) 0 0 / var(--dot, 2.5px) var(--dot, 2.5px); }
-```
-
-The final `brightness(.6)` pulls the image into the lower half of the tonal range. Without it, everything lighter
-than 50 % gray prints as bare white. Give each photo its own exposure and crop (`--e`, `--c`, `--b`, `--s`, `--o`;
-R1 used scales of 2.3–2.4×), as a printer does per negative. Pitch: 2.5 px on a 40 px avatar (3 px broke faces
-into patches at DPR 2), and 6 px for a board image. State the pitch on the board.
-
-## 8. Mascots and illustrations: spec them or cut them
-
-A mascot with no source asset gets drawn freehand in SVG by a builder under time pressure, and it is the element most
-likely to tip a direction into kitsch (stock 3D and Corporate Memphis figures are a known generic tell). So either:
-
-- **Spec it as a build**: the shape, a parts list, face rules, the inks (read from the variant's tokens), stroke
-  width, size, where it may appear, and one shared SVG in `img/` reviewed at 1× and 3× before use. Add a kill rule on
-  the board ("tested here; cut if it reads as kiddie"). It never sits above the hero number, near it, or at a
-  comparable size, and it stays off Home and chrome.
-- **Or cut it** from the round, and note on the board that it gets tested later.
-
-The spec goes into the brief's asset library as a table. Example (Repperoni R1, `mascot-slice.svg`, the finish screen
-only, below the facts):
-
-| Part | Spec |
+| Look | CSS on the `img` |
 | --- | --- |
-| Canvas | `viewBox="0 0 64 72"`, rendered 64 × 72. Upright, no rotation, no shadow |
-| Body | Triangle, point down at (32, 70), crust arc (4, 10) → (32, 4) → (60, 10). Cheese fill, 2 px espresso outline |
-| Details | Tomato band 10 px deep along the crust (the sweatband). Exactly 3 discs, r 5.5, at fixed coordinates. Two dot eyes, r 2.5 |
-| Inks | Espresso, tomato, cheese. Nothing else |
-| Never | Limbs, a mouth, a pose, drips, sweat drops, speed lines, a tilt |
-| Markup | `<img src="img/mascot-slice.svg" alt="" width="64" height="72">`, decorative |
-| Kill rule | If the 120 px thumbnail lands on the mascot before the hero number, or a reviewer calls it a kids' game, remove it |
+| Tungsten | `sepia(.3) saturate(1.1) contrast(1.08) brightness(.95)` |
+| One-ink print | `grayscale(1) contrast(1.22) brightness(1.06)`; `mix-blend-mode: multiply` over the paper |
+| Photocopy | `grayscale(.85) contrast(.85) brightness(1.15)` |
+| Black-and-white print | `grayscale(1) contrast(1.35)` |
+| Floodlit night | `grayscale(.55) contrast(1.25) brightness(.92)`; a blue `::before` in `mix-blend-mode: color` |
+| Fluorescent | `saturate(.82) hue-rotate(-12deg) brightness(1.06) contrast(.9)` |
+| On-camera flash | `contrast(1.45) brightness(1.2) saturate(.85)`; a dark radial `::before` |
 
-Texture follows the same logic: grain, paper and ink bleed are becoming the next default, so use them only as the
-material of the idea ([Lindsay Marsh, 2025](https://lindsaymarsh.substack.com/p/design-trends-2026-imperfection-rebellion)).
+A mascot or illustration, a generated vector draft included, is specified as a build or cut: shape, parts, face
+rules, inks from the direction's tokens, stroke, size, where it may appear, and a kill rule ("cut it if a reviewer
+reads it as a children's game"), reviewed at 1× and 3×.

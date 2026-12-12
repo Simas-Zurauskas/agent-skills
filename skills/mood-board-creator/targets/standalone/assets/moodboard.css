@@ -81,6 +81,8 @@ body.mb-page {
   padding: 48px 40px 160px;
   container: mb / inline-size;
 }
+/* No content-visibility here: its reserved section height made the page shrink during a cover link's smooth
+   scroll, and the jump landed sections away from its target. Phones already load only near the viewport. */
 .mb-section { scroll-margin-top: 72px; }
 .mb-fit { display: flex; flex-direction: column; align-items: flex-start; gap: 72px; }
 @container mb (width < 1370px) { .mb-fit { zoom: 0.86; } }
@@ -137,23 +139,28 @@ body.mb-page {
 @container mb (width < 1000px) { .mb-grid { zoom: 0.42; } }
 
 
+/* ---- the concepts line under the header, and the closing image credits ---- */
+.mb-stage { margin: 0; padding: 10px 24px; border-bottom: 1px solid var(--mb-line); background: var(--mb-surface); color: var(--mb-muted); font-size: 14px; line-height: 20px; }
+.mb-credits { width: min(1286px, 100%); }
+.mb-credits ul { margin: 0; padding-left: 20px; color: var(--mb-muted); font-size: 14px; line-height: 22px; }
+.mb-credits code { color: var(--mb-text); font-size: 13px; }
+
 /* ---- the round's cover (round-RR/cover.html): deliberately plain, the variants carry the character ---- */
 .mb-cover { width: 1286px; padding: 48px 56px 56px; border-radius: 28px; background: #fff; color: #15171a; font: 15px/23px var(--mb-font); }
 .mb-cover-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 48px; padding-bottom: 40px; border-bottom: 1px solid #e4e5e7; }
-.mb-cover-kicker { margin: 0; color: #5d6167; font-size: 15px; font-weight: 500; }
+.mb-cover-meta { margin: 0; color: #5d6167; font-size: 15px; font-weight: 500; }
 .mb-cover h2 { margin: 8px 0 0; font-size: 72px; line-height: 76px; font-weight: 700; letter-spacing: -0.03em; }
 .mb-cover-lede { max-width: 440px; margin: 0 0 8px; color: #3d4147; font-size: 17px; line-height: 26px; }
-.mb-cover-groups { display: grid; grid-template-columns: repeat(var(--mb-groups, 3), 1fr); gap: 40px; margin-top: 40px; }
 .mb-cover h3 { margin: 0; font-size: 15px; font-weight: 600; }
-.mb-cover-groups p { margin: 4px 0 0; color: #5d6167; font-size: 14px; line-height: 20px; }
 .mb-cover ul, .mb-cover ol { margin: 16px 0 0; padding-left: 20px; color: #3d4147; }
-.mb-cover-groups ul { display: flex; flex-direction: column; gap: 16px; padding: 0; list-style: none; }
-.mb-cover-groups li a { color: #15171a; font-weight: 600; text-decoration: underline; text-decoration-color: #c9cbcf; text-underline-offset: 4px; }
-.mb-cover-groups li a:hover { text-decoration-color: #15171a; }
+.mb-cover-ladder { width: 100%; margin-top: 40px; border-collapse: collapse; font-size: 15px; line-height: 22px; }
+.mb-cover-ladder th { padding: 8px 16px 8px 0; border-bottom: 1px solid #e4e5e7; color: #5d6167; font-size: 14px; font-weight: 500; text-align: left; }
+.mb-cover-ladder td { padding: 12px 16px 12px 0; border-bottom: 1px solid #f0f1f2; color: #3d4147; vertical-align: top; }
+.mb-cover-ladder td:first-child { color: #5d6167; white-space: nowrap; }
+.mb-cover-ladder td a { color: #15171a; font-weight: 600; text-decoration: underline; text-decoration-color: #c9cbcf; text-underline-offset: 4px; }
+.mb-cover-ladder td a:hover { text-decoration-color: #15171a; }
+.mb-cover-cut { margin-top: 32px; }
+.mb-cover-cut li + li { margin-top: 4px; }
 .mb-cover-foot { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; margin-top: 48px; padding-top: 40px; border-top: 1px solid #e4e5e7; }
 .mb-cover-foot li + li { margin-top: 8px; }
 .mb-cover-foot a { color: #15171a; font-weight: 500; }
-.mb-cover-matrix { width: 100%; margin-top: 40px; border-collapse: collapse; font-size: 14px; line-height: 20px; }
-.mb-cover-matrix th { padding: 8px 12px 8px 0; border-bottom: 1px solid #e4e5e7; color: #5d6167; font-weight: 500; text-align: left; }
-.mb-cover-matrix td { padding: 8px 12px 8px 0; border-bottom: 1px solid #f0f1f2; color: #3d4147; }
-.mb-cover-matrix td a { color: #15171a; font-weight: 600; }

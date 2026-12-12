@@ -1,121 +1,79 @@
-# Native execution and legacy Workflow compatibility
+# Workflow scripts
 
-Prefer native Codex/Claude lifecycle and the shared [execution contract](../references/execution-contract.md).
-Read [run.md](../run.md) for the mode-specific stage graph. Do not invent a Workflow tool when the harness lacks it;
-native dispatch can use the same role prompts, shared references and ownership rules directly.
+Use these only when the harness has a Workflow tool; otherwise the lead dispatches the same roles natively from
+[run.md](../run.md). Each agent's brief is a block of paths and values plus "Read `references/roles.md`, <role>, and
+follow it", so both routes share one text. Every agent names its model from the [roles.md](../references/roles.md)
+Models table; `models` overrides a row, keyed `researcher`, `proposer`, `selector`, `tileBuilder`, `defaultProbe`,
+`capture`, `distanceJudge`, `builder`, `roundCritic`, `directionCritic`, `repairer`, `publisher`. Figma runs
+natively; both scripts refuse it. `mode` is `normal` (default; `speed` is accepted as normal) or `thorough`; any
+other mode refuses before dispatch.
 
-Where an actual Workflow host is available, these scripts use its existing `agent`, `parallel`, `phase` and `log`
-capabilities. They retain existing args, supplements and resume hints. Pass args as an object. Figma is supported by
-the **native** [target guide](../targets/figma.md); these HTML scripts reject Figma explicitly rather than switching
-outputs. No orchestration server, synthetic tool API or model switch is required.
+## foundations.js: research, then proposals and selection
 
-Both accept `mode: "normal" | "thorough" | "speed"`; default normal, speed aliases normal. Existing
-`thorough: true` selects thorough when mode is absent. `count` defaults to six or explicit group totals. Product-selected
-screens remain explicit (default user-facing scope: three). Foundation groups may be omitted: one neutral product-appropriate pool holds the requested count,
-with complementary proposers selecting suitable approaches. No physical-source family gets a compulsory allocation.
-Explicit caller-supplied groups and quotas remain binding and must match count.
-
-Lite is not released after its failed operational quality gate; both helpers reject it before dispatch. Normal/thorough retain preparation reviews. No stage missing a required agent result is counted as passing.
-The host must dispatch fresh reviewers without history forks and record its actual model/route.
-
-The build script bounds builders/repairs by `maxBuilders` (default three; clamped to 1..3 and the host must further
-respect available slots). `onVariantReady` is an optional **programmatic host callback**, not a JSON string or new
-tool: `async ({ id, name, stage, result, readyIds }) => { /* lead publishes existing assembler */ }`. Calls are serialized and
-awaited before round critique. Pass the supplied `readyIds` to the draft assembler as `--ready 01,03`; do not publish files from active builders merely because they exist. The snapshot also excludes queued/active repairs (and pending thorough verdicts) until each variant is verified; do not reuse an earlier ready list. Stages are draft, resume-verified or repaired. A host may use this callback to run the
-existing assembler directly and record evidence. When omitted, the legacy script dispatches one serialized publisher
-agent per ready variant to run the existing assembler with `--draft --keep-previews`; the critic never assembles.
-Create the initial pending destination in lead setup before invoking build.
-
-Round critique returns `{ complete, screenshots, verdicts: [{ id, verdict, must_fix: string[], notes? }] }`. A complete
-review covers every declared variant with actual inspected screenshots. Only nonempty substantive findings trigger
-repair; preference-only notes do not. Thorough adds per-variant critics. Missing screenshots/results throw an
-incomplete-stage error. Returned `ok` means no reported unresolved issues after review/repair; the lead still performs
-strict final assembly and target verification. No callback or `done` flag is evidence by itself.
-
-## foundations.js: research → guidelines → directions
+`stage` is required. `research` runs the lanes and returns; the lead then writes `frame.md` and `strings.json`.
+`directions` runs the proposers and the selector. `both` runs all of it, for a round whose frame already stands.
 
 | Arg | Req | What |
 | --- | --- | --- |
-| `product` | ✓ | One paragraph: what the product is, for whom, its voice, and its key number or moment |
-| `task` | ✓ | The process folder (absolute). Holds `PLAN.md`, and receives `research/`, `design-guidelines.md`, `round-N/` |
-| `skill` | ✓ | This skill's folder (absolute) |
-| `scratch` | ✓ | A scratch folder for copies of sources, servers, screenshots |
-| `sources` | ✓ | Free text: where the PRD, brand voice, strategy and wireframes are |
-| `screens` | ✓ | `[{ n: "1", name: "Home", wireframe: "/abs/…/screen-14.html" }, …]` (wireframe optional) |
-| `groups` |  | `[{ key, label, want, propose?, kind: "borrowed" \| "original", source?, guidance?, lenses? }]`. `propose` defaults to ⌈1.7 × want⌉. More than 4 candidates are split across proposers (≤ 4 each), each with a lens from `lenses` or the defaults, so no single agent invents a whole group |
-| `target` |  | `{ kind: "standalone", out }` or `{ kind: "lab", lab }`: only used to tell agents what's feasible |
-| `round` |  | Default 1 |
-| `refreshResearch` |  | `true` adds task-local research notes describing relevant changes to the generic references; it does not edit the installed skill |
-| `finalize` |  | `true` revises the brief with the direction review. Default (normal / speed alias): the reviewer writes `round-N/review-findings.md`, binding on builders |
+| `product`, `task`, `skill`, `scratch`, `sources`, `screens` | ✓ | One paragraph on the product; the process folder `P`; this skill's folder; scratch; where the sources are; `[{ n, name, wireframe? }]` |
+| `stage` | ✓ | `research`, `directions` or `both` |
+| `count` |  | Default 6, or the sum of `groups`. The selector returns `count + 2` candidates |
+| `groups` |  | `[{ key, label, want, kind: "original" \| "borrowed", source?, guidance?, lenses? }]`. Quotas bind: each group gets at least `want` candidates and at least one proposer. `lenses` replaces the default lenses for its kind. A borrowed group adds a research lane on its source, and its proposers get that note |
+| `notes` |  | Research note paths for `stage: "directions"`; default the notes in `P/research/` |
+| `target`, `round`, `viewport`, `platform` |  | As in build.js; they only tell agents what is feasible |
 
-It returns `{ mode, guidelines, brief, findings, notes, selection: { selected: [{vid, name, group, mode, first_line,
-last_line}], photo_needs } }`.
+Proposers: one per two candidates, three at least, six at most, each with one lens
+([directions.md](../references/directions.md), Proposals). In round 1 without groups the script refuses a
+selection that does not fill the ladder exactly ([directions.md](../references/directions.md), The ladder); with
+groups, the quotas bind instead. `refreshResearch` and `finalize` are accepted, ignored and logged. Returns `{ mode,
+stage, frame, brief, notes, selection: { selected: [{ vid, name, slot, group, first_line, last_line }], cut,
+image_needs } }`, or after `research` the notes and the next step.
 
-## build.js: build → round critique → refine
+## build.js: concepts, or the full build
 
 | Arg | Req | What |
 | --- | --- | --- |
-| `product` | ✓ | One line (it goes into every prompt) |
-| `task` | ✓ | The process folder (it holds `design-guidelines.md` and `round-N/brief.md`) |
-| `skill` | ✓ | This skill's folder |
-| `shots` | ✓ | Where builders and critics save screenshots (a scratch folder) |
-| `target` | ✓ | `{ kind: "standalone", out: "/abs/OUT", roundJson: "/abs/…/round.json" }` or `{ kind: "lab", lab: "/abs/lab", roundJson: "/abs/…/round.json", devUrl?: "http://localhost:1234" }`. `roundJson` enables the lead/publisher to assemble the round page; a lab without it gets a critic per variant instead |
-| `variants` | ✓ | `[{ id: "01", name: "Specials board", group: "A", lines: "350-558" }, …]`. `lines` = the variant's section in the brief |
-| `screens` | ✓ | `[{ n: "1", name: "Home", wireframe? }, …]`. The names become `<title>R1 V01 · Home</title>` |
-| `flow` | ✓ | The links, in words: "Home's X rows → screen 2; 2 Back → 1, primary → 3; 3 Close → 1" |
-| `round` |  | Default 1 |
-| `images` |  | The files in the shared library, listed for the builders |
-| `findings` |  | Default `task/round-N/review-findings.md` |
-| `supplements` |  | `{ A: "/abs/…/brief-A-update.md" }`. Supersedes that group's brief sections |
-| `preBuild` |  | `[{ group: "A", prompt: "…" }]`. An agent that must finish before that group builds (e.g. writing the supplement). The other groups start at once |
-| `bar` |  | `{ good: "/abs/real-app.png", rejected?: "/abs/rejected.png" }`: a screenshot of the realism and density wanted (any product; builders take the level, not the style) and optionally one of an attempt the owner rejected. Builders compare their shots against it at every pass, and critics judge "below the bar" first. Best: the **quality-bar sheet** — real App Store screenshots of the reference apps the owner picked (`run.md` scouting); in later rounds, a sheet of the screens the owner named as references |
-| `thorough` |  | `true` adds a fresh-eyes critique per variant between the round critique and the refine |
-| `assemble` |  | Override: the shell command that writes a viewable round page from the files built so far. Default: the target's assembler on `target.roundJson` with `--keep-previews` |
-| `roundUrl` |  | Override: the round page URL the round critic shoots. Default: `file://OUT/round-RR/index.html`, or `devUrl/explorations/round-RR.html` in a lab |
-| `strips` |  | The compare-strip anchor ids, one per screen, in screen order. Default: the critic reads them from `round.json` |
-| `roundCritique` |  | `false` preserves legacy normal/thorough per-variant-only fallback |
-| `done` |  | After an outage, what's already on file: `{ build: ["01", …], roundCritique: true, critique: ["03"], refine: ["02"] }`. Resume hints only: builders inspect existing files and screenshots and continue rather than restarting; required review evidence is rechecked, never assumed from flags |
+| `stage` |  | `tiles` or `complete` (default) |
+| `product`, `task`, `skill`, `shots` | ✓ | One line on the product; `P`; this skill's folder; a scratch folder for screenshots |
+| `target` | ✓ | `{ kind: "standalone", out, roundJson }` or `{ kind: "lab", lab, roundJson?, devUrl? }`; `tiles` needs `roundJson`, whose `"probe"` field names the probe's files |
+| `variants` | ✓ | `[{ id: "03", name, slot?, group?, lines? }]`. Ids keep their number across stages |
+| `screens` | ✓ | `[{ n, name, wireframe? }]`. At `tiles`, exactly one: the hero screen |
+| `flow` | complete | The links in words: "1 rows → 2; 2 Back → 1, primary → 3" |
+| `round`, `viewport`, `platform` |  | Default 1, 390 × 844, mobile |
+| `bar` |  | `{ good: "/abs/sheet.png" }`, the quality-bar sheet |
+| `images`, `supplements`, `preBuild` |  | The shared image library; `{ A: "/abs/supplement.md" }`; `[{ group, prompt }]`, an agent that group waits for |
+| `maxBuilders` |  | 1 to 3, default 3 |
+| `onVariantReady` |  | A host callback `async ({ id, name, stage, result, readyIds })`. Without it, one publisher agent per ready direction runs the assembler with `--draft --ready <readyIds>` |
+| `assemble`, `roundUrl`, `strips`, `roundCritique` |  | Overrides for the round page the critic shoots; `roundCritique: false` gives a critic per direction instead |
+| `done` |  | Resume hints, such as `{ tiles: ["01"], build: ["01"] }`. Agents check the files; a hint is never a pass |
 
-It returns one `{ id, name, ok, status, summary, issues, shots, repaired }` per variant. `ok: false` means reported unresolved issues; required missing stages throw instead of silently passing. Resume only affected work after evidence reconciliation.
+**`tiles`**: tile builders and the default probe share the queue of three. Then one `capture` agent
+([roles.md](../references/roles.md), Capture) captures the heroes, the probe and the tiles (into
+`shots/tiles/vNN.png` and `probe.png`) and builds the sheets with `--round`. One `distance` agent, the blind judge,
+fills `answers.json`. No critic, no publication: the lead runs `distance.mjs tally` (the returned `next`), cuts, and
+assembles the concepts page. Returns `{ stage, tiles: [{ id, name, slot, ok, summary, issues, shots }], probe,
+distance: { dir, sheets, answered, next } }`.
 
-## Example: a standalone round for a new product
+**`complete`**: builders, at most three at a time, each published as a draft when it returns. One round critic
+returns `{ complete, screenshots, verdicts: [{ id, verdict, must_fix, notes? }] }` covering every id; `thorough`
+adds a direction critic each. Only nonempty `must_fix` triggers the one repair pass, and a direction under repair
+leaves the ready list until its repair returns. Returns one `{ id, name, ok, status, summary, issues, shots,
+repaired }` per direction; `ok: false` means unresolved `known_issues`. A missing result or screenshot throws.
+
+Agent runs for six directions from eight candidates, with four repairs: `foundations.js` at `both` makes 7
+(researchers 2, proposers 4, selector 1) and `build.js` at `tiles` 11 (tile builders 8, probe, capture, judge), 18
+to the concepts stop. `complete` makes 11 (builders 6, round critic, repairers 4), or 21 without `onVariantReady`
+(ten publishers): 29 or 39 in all. `thorough` adds six direction critics; its second distance check is the lead's.
+
+## Example: the concepts stage of a standalone round
 
 ```js
-Workflow({ scriptPath: "/Users/me/dev/ai/SKILLS/agent-skills/skills/mood-board-creator/workflows/foundations.js", args: {
-  product: "Potluck — a shared grocery and meal-plan app for flatmates; warm, practical, a bit cheeky; the key number is who owes what this week",
-  task: "/Users/me/dev/potluck/moodboards-process",
-  skill: "/Users/me/dev/ai/SKILLS/agent-skills/skills/mood-board-creator",
-  scratch: "/tmp/potluck-scratch",
-  sources: "PRD /Users/me/dev/potluck/docs/prd.md; brand voice /Users/me/dev/potluck/docs/voice.md; wireframes /Users/me/dev/potluck/wireframes/*.png",
-  screens: [{ n: "1", name: "This week" }, { n: "2", name: "The list" }, { n: "3", name: "Settle up" }],
-  groups: [
-    { key: "A", label: "From the landing page", want: 2, kind: "borrowed", source: "https://potluck.example" },
-    { key: "B", label: "Originals", want: 4, kind: "original" },
-  ],
-  target: { kind: "standalone", out: "/Users/me/dev/potluck/moodboards" },
+Workflow({ scriptPath: "<SK>/workflows/build.js", args: {
+  stage: "tiles",
+  product: "A shared-expenses app for flatmates; the key number is who owes what this week",
+  task: "<P>", skill: "<SK>", shots: "<SCR>/shots",
+  target: { kind: "standalone", out: "<OUT>", roundJson: "<P>/round-1/round.json" },
+  variants: [{ id: "01", name: "Kitchen ledger", slot: "standard" }, /* … eight in all */],
+  screens: [{ n: "2", name: "This week" }], bar: { good: "<SCR>/quality-bar.png" },
 } })
 ```
-
-## Example: the run this skill was distilled from (Design Lab target)
-
-Repperoni Round 1 used `groups`:
-- A "From the marketing site" (3 of 5): borrowed, `source: rep-marketing`;
-- B "From the inspiration board (Finest)" (3 of 5): borrowed, `source: ui-inspire/*.png`;
-- C "Originals" (4 of 8).
-
-It ran with `screens` Home / The push-up war / Finish line and `target: { kind: "lab", lab: ".../rep-ui-lab" }`. The
-marketing site changed mid-run, so A ran with `supplements: { A: ".../brief-A-update.md" }` and a `preBuild` agent
-that wrote the supplement.
-
-`target.kind: "design-lab"` is canonical at the request layer and aliases `lab` in scripts. Both workflows accept
-`viewport: {width, height}` and `platform` for product-selected canvas dimensions; default 390×844 is compatible.
-Desktop builds use desktop navigation and page-shot at the declared dimensions, not phone template chrome. Configure
-the assembler with the same viewport, and run viewport-aware checks via shared exports/host adapter.
-
-Desktop screen capture/checks use the same batch helper with `--width W --height H --desktop --dpr 1 --verify --audit --strings FILE`; per-job `width`/`height` can override batch dimensions. Defaults remain 390×844 mobile. Match the round config `viewport` and inspect actual top/scrolled renders.
-
-Builder/refiner `known_issues` means unresolved material defects or missing evidence required from that role. Keep
-authorized prototype limitations and pending later-stage notices visible in summary/notes instead. If historical
-returns mix these, the lead may reconcile each exact note against current requirements and completed checks, retaining
-the original return and the disposition/evidence. Never automatically clear a warning, edit the raw result to green,
-or treat a missing requirement as a harmless limitation. Strict final verification still applies.

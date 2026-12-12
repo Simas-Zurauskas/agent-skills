@@ -56,6 +56,15 @@ class AssemblyTests(unittest.TestCase):
         paths['screen'].write_text(f'<html><head><title>R1 V{v} · Home</title></head><body class="r1-v{v}">Hello Sam<a href="{link}">Home</a>' + ('' if lab else '<script src="../../assets/phone.js"></script>') + '</body></html>')
         return paths
 
+    def hero(self, v, n='2', title='Today'):
+        """A standalone variant whose only screen is screen-<n>, with no links, and the shared phone script."""
+        files = self.variant(v)
+        files['screen'].unlink()
+        (files['screen'].parent / f'screen-{n}.html').write_text(f'<title>R1 V{v} · {title}</title><body class="r1-v{v}">Hello Sam<script src="../../assets/phone.js"></script></body>')
+        (self.out / 'assets').mkdir(parents=True, exist_ok=True)
+        (self.out / 'assets/phone.js').touch()
+        return files
+
     def test_url_relocation_keeps_original_resource_identity(self):
         source = '''<svg viewBox="0 0 10 10"><use href='#symbol'/></svg><img src='../../img/a.png?q=1&amp;x=2#crop'><img src="local.png"><img src="../shared.png"><img src="data:image/png;base64,abc"><img src="https://cdn.test/a.png"><img src="//cdn.test/b.png">'''
         relocated = relocate_html(source, 'v01/')
@@ -89,7 +98,8 @@ class AssemblyTests(unittest.TestCase):
                 self.run_script(script, self.config, '--draft', '--ready', '01')
                 published = page.read_bytes()
                 self.assertEqual(published.count(b'data-status="pending"'), 5)
-                self.assertNotIn(b'iframe src="' + (b'screen-r1-v02-1.html' if lab else b'v02/screen-1.html'), published)
+                self.assertNotIn((b'iframe src="screen-r1-v02-1.html' if lab else b'iframe data-src="v02/screen-1.html'), published)
+                self.assertIn((b'iframe src="screen-r1-v01-1.html' if lab else b'iframe data-src="v01/screen-1.html'), published)
                 for ids in ('01,01', '01,99', '01,03'):
                     self.run_script(script, self.config, '--draft', '--ready', ids, success=False)
                     self.assertEqual(page.read_bytes(), published)
@@ -164,6 +174,95 @@ class AssemblyTests(unittest.TestCase):
         self.run_script('assemble-standalone.py', self.config, '--draft', success=False)
         self.assertEqual((self.out / 'round-01/index.html').read_bytes(), old)
 
+    def test_concepts_stage_assembles_eight_candidates_with_one_screen_draft_then_final(self):
+        self.cfg.update({'stage': 'concepts', 'variants': {f'{n:02}': f'Candidate {n}' for n in range(1, 9)},
+                         'screens': [['2', 'Today', 'compare-today']], 'content_specs': {'2': ['Hello Sam']}})
+        self.save()
+        for v in ('01', '02', '03'):
+            self.hero(v)
+        (self.out / 'round-01/cover.html').write_text('<div class="mb-board mb-cover">Cover</div>')
+        self.run_script('assemble-standalone.py', self.config, '--draft', '--ready', '01,02')
+        page = (self.out / 'round-01/index.html').read_text()
+        self.assertEqual(page.count('data-status="pending"'), 6)
+        self.assertIn('V01 · Concept', page)
+        self.assertIn('class="mb-stage"', page)
+        self.assertLess(page.index('id="r1-cover"'), page.index('All concepts · Today'))
+        self.assertLess(page.index('All concepts · Today'), page.index('id="r1-v01"'))
+        self.run_script('assemble-standalone.py', self.config, '--final', success=False)
+        for v in ('04', '05', '06', '07', '08'):
+            self.hero(v)
+        self.run_script('check-standalone.py', self.config, '--final')  # one screen: no default flow to fail
+        self.run_script('assemble-standalone.py', self.config, '--final')
+        page = (self.out / 'round-01/index.html').read_text()
+        self.assertEqual(page.count('· Concept</p>'), 8)
+        self.assertEqual(page.count('iframe data-src="v'), 16)  # each hero in its section and in the strip
+        self.assertNotIn('<iframe src=', page)
+
+    def test_checkers_honour_an_empty_flow_and_default_flow_still_binds(self):
+        self.cfg['screens'] = [['1', 'Home', 'compare-home'], ['2', 'Today', 'compare-today']]
+        self.cfg['variants'] = {'01': 'One'}; self.save()
+        self.hero('01')
+        (self.out / 'round-01/v01/screen-1.html').write_text('<title>R1 V01 · Home</title><body class="r1-v01"><a href="screen-2.html">Today</a><script src="../../assets/phone.js"></script></body>')
+        result = self.run_script('check-standalone.py', self.config, success=False)
+        self.assertIn('screen-2 has no link to screen-1', result.stdout)
+        self.cfg['flow'] = []; self.save()
+        self.run_script('check-standalone.py', self.config)
+
+    def test_referenced_images_need_credits_and_the_page_lists_them(self):
+        self.cfg['variants'] = {'01': 'One'}; self.cfg['screens'] = [['2', 'Today', 'compare-today']]; self.save()
+        files = self.hero('01')
+        img = self.out / 'img'; img.mkdir(parents=True)
+        (img / 'dock.webp').write_bytes(b'webp')
+        files['board'].write_text('<article class="r1-v01"><img src="../../img/dock.webp" alt=""></article>')
+        result = self.run_script('check-standalone.py', self.config, success=False)
+        self.assertIn('img/dock.webp has no entry in img/CREDITS.json', result.stdout)
+        (img / 'CREDITS.json').write_text(json.dumps([{'file': 'dock.webp', 'kind': 'stock', 'source': 'A. Photographer',
+                                                       'licence': 'Unsplash License', 'attribution': 'Photo: A. Photographer / Unsplash'},
+                                                      {'file': 'unused.webp', 'kind': 'generated', 'source': 'some-model'}]))
+        self.run_script('check-standalone.py', self.config)
+        self.run_script('assemble-standalone.py', self.config, '--draft')
+        page = (self.out / 'round-01/index.html').read_text()
+        self.assertIn('Image credits', page)
+        self.assertIn('Photo: A. Photographer / Unsplash', page)
+        self.assertNotIn('unused.webp', page)
+        self.assertLess(page.index('id="r1-v01"'), page.index('id="r1-credits"'))
+
+    def test_lab_frames_with_data_src_only_when_its_sheet_loads_them(self):
+        self.variant(lab=True)
+        page = Path(self.cfg['lab']) / 'src/explorations/round-01.html'
+        self.run_script('design-lab/assemble-round.py', self.config, '--draft')
+        self.assertIn('<iframe src="screen-r1-v01-1.html"', page.read_text())
+        sheet = Path(self.cfg['lab']) / 'src/_lab/sheet'; sheet.mkdir(parents=True)
+        (sheet / 'sheet.js').write_text((ROOT / 'targets/design-lab/sheet/sheet.js').read_text())
+        links = Path(self.cfg['lab']) / 'scripts/links.mjs'; links.parent.mkdir()
+        links.write_text("src: frame?.attrs?.src ?? null,\n")  # yarn links would read every lazy frame as null
+        self.run_script('design-lab/assemble-round.py', self.config, '--draft')
+        self.assertIn('<iframe src="screen-r1-v01-1.html"', page.read_text())
+        links.write_text("src: frame?.attrs?.src ?? frame?.attrs?.['data-src'] ?? null,\n")
+        self.run_script('design-lab/assemble-round.py', self.config, '--draft')
+        self.assertIn('<iframe data-src="screen-r1-v01-1.html"', page.read_text())
+        self.cfg['stage'] = 'concepts'; self.save()
+        self.run_script('design-lab/assemble-round.py', self.config, '--draft')
+        text = page.read_text()
+        self.assertIn('V01 · Concept', text)
+        self.assertLess(text.index('All concepts · Home'), text.index('id="r1-v01"'))
+
+    def test_lab_checker_reports_missing_credits_and_honours_single_screen_flow(self):
+        binary = self.base / 'bin'; binary.mkdir()
+        yarn = binary / 'yarn'; yarn.write_text('#!/bin/sh\nexit 0\n'); yarn.chmod(0o755)
+        env = {**os.environ, 'PATH': str(binary) + os.pathsep + os.environ['PATH']}
+        self.cfg['variants'] = {'01': 'One'}; self.save()
+        files = self.variant(lab=True)
+        files['screen'].write_text('<title>R1 V01 · Home</title><body class="r1-v01">Hello Sam</body>')  # no self-link
+        self.run_script('design-lab/check-round.py', self.config, '--draft', env=env)
+        img = Path(self.cfg['lab']) / 'src/explorations/img'; img.mkdir()
+        (img / 'dock.webp').write_bytes(b'webp')
+        files['css'].write_text('.r1-v01 { background: url(img/dock.webp); }')
+        result = self.run_script('design-lab/check-round.py', self.config, '--draft', success=False, env=env)
+        self.assertIn('img/dock.webp has no entry in img/CREDITS.json', result.stdout)
+        (img / 'CREDITS.json').write_text(json.dumps([{'file': 'img/dock.webp', 'kind': 'generated'}]))
+        self.run_script('design-lab/check-round.py', self.config, '--draft', env=env)
+
     def test_resume_destination_change_invalidates_review_and_keeps_all_node_ids(self):
         state = self.base / 'state.json'; artifact = self.base / 'capture.png'; artifact.write_bytes(b'proof')
         self.run_script('run-state.py', 'init', '--state', state, '--input', self.config)
@@ -206,6 +305,83 @@ class AssemblyTests(unittest.TestCase):
         env = {**os.environ, 'PATH': str(binary) + os.pathsep + os.environ['PATH']}
         self.run_script('design-lab/check-round.py', self.config, '--final', success=False, env=env)
         self.run_script('design-lab/check-round.py', self.config, '--draft', env=env)
+
+    def yarn(self, code=0, output=''):
+        binary = self.base / 'bin'; binary.mkdir(exist_ok=True)
+        yarn = binary / 'yarn'; yarn.write_text(f'#!/bin/sh\necho "{output}"\nexit {code}\n'); yarn.chmod(0o755)
+        return {**os.environ, 'PATH': str(binary) + os.pathsep + os.environ['PATH']}
+
+    def test_a_cut_candidate_leaves_no_preview_and_its_id_is_never_reused(self):
+        self.cfg.update({'stage': 'concepts', 'variants': {'01': 'One', '02': 'Two', '03': 'Three'},
+                         'screens': [['2', 'Today', 'compare-today']]}); self.save()
+        for v in ('01', '02', '03'):
+            self.hero(v)
+            self.run_script('assemble-standalone.py', self.config, '--preview', v)
+        rd = self.out / 'round-01'
+        cut = self.base / 'cut'; cut.mkdir()
+        (rd / 'v02').rename(cut / 'v02')  # round.json sits in self.base, so this is the round's cut/ folder
+        del self.cfg['variants']['02']; self.save()
+        result = self.run_script('check-standalone.py', self.config, success=False)
+        self.assertIn('stale preview preview-v02.html', result.stdout)
+        self.run_script('assemble-standalone.py', self.config, '--draft', '--ready', '01,03')
+        self.assertFalse((rd / 'preview-v02.html').exists())
+        self.assertTrue((rd / 'preview-v01.html').exists())  # a draft keeps the previews of declared ids
+        self.run_script('check-standalone.py', self.config)
+        # renumbering V03 into the cut id 02 is caught, however consistently it is done
+        (rd / 'v03').rename(rd / 'v02')
+        for f in (rd / 'v02').iterdir(): f.write_text(f.read_text().replace('r1-v03', 'r1-v02').replace('V03', 'V02'))
+        self.cfg['variants'] = {'01': 'One', '02': 'Three'}; self.save()
+        result = self.run_script('check-standalone.py', self.config, success=False)
+        self.assertIn('V02 is declared but cut/v02 exists', result.stdout)
+
+    def test_lab_cut_candidate_preview_is_removed_and_fails_the_checker_while_present(self):
+        env = self.yarn()
+        self.cfg['variants'] = {'01': 'One', '02': 'Two'}; self.save()
+        for v in ('01', '02'):
+            self.variant(v, lab=True)
+            self.run_script('design-lab/assemble-round.py', self.config, '--preview', v)
+        ex = Path(self.cfg['lab']) / 'src/explorations'
+        cut = self.base / 'cut/v02'; cut.mkdir(parents=True)
+        for f in ex.rglob('*r1-v02*'):
+            if 'preview' not in f.name: f.rename(cut / f.name)
+        del self.cfg['variants']['02']; self.save()
+        result = self.run_script('design-lab/check-round.py', self.config, '--draft', success=False, env=env)
+        self.assertIn('stale preview round-preview-r1-v02.html', result.stdout)
+        self.run_script('design-lab/assemble-round.py', self.config, '--draft')
+        self.assertFalse((ex / 'round-preview-r1-v02.html').exists())
+        self.assertTrue((ex / 'round-preview-r1-v01.html').exists())
+        self.run_script('design-lab/check-round.py', self.config, '--draft', env=env)
+
+    def test_lab_checker_prints_the_failing_links_output(self):
+        env = self.yarn(1, 'round-01.html: a frame shows null')
+        self.cfg['variants'] = {'01': 'One'}; self.save()
+        self.variant(lab=True)
+        result = self.run_script('design-lab/check-round.py', self.config, '--draft', success=False, env=env)
+        self.assertIn('yarn links: exit 1', result.stdout)
+        self.assertIn('round-01.html: a frame shows null', result.stdout)
+
+    def test_credits_cover_subfolders_and_encoded_names_and_bind_final_assembly(self):
+        self.cfg.update({'variants': {'01': 'One'}, 'screens': [['2', 'Today', 'compare-today']],
+                         'content_specs': {'2': ['Hello Sam']}}); self.save()
+        files = self.hero('01')
+        img = self.out / 'img'; (img / 'stock').mkdir(parents=True)
+        (img / 'stock/shelf.png').write_bytes(b'png'); (img / 'my shelf.png').write_bytes(b'png')
+        files['board'].write_text('<article class="r1-v01"><img src="../../img/stock/shelf.png" alt=""><img src="../../img/my%20shelf.png" alt=""></article>')
+        (img / 'CREDITS.json').write_text('[]')
+        result = self.run_script('check-standalone.py', self.config, '--final', success=False)
+        self.assertIn('img/stock/shelf.png has no entry', result.stdout)
+        self.assertIn('img/my shelf.png has no entry', result.stdout)
+        result = self.run_script('assemble-standalone.py', self.config, '--final', success=False)
+        self.assertIn('has no entry in img/CREDITS.json', result.stderr)
+        (img / 'CREDITS.json').write_text(json.dumps([
+            {'file': 'stock/shelf.png', 'kind': 'stock', 'attribution': 'Photo: A. Photographer / Unsplash',
+             'link': 'https://unsplash.com/@a?utm_source=test&utm_medium=referral'},
+            {'file': 'my shelf.png', 'kind': 'owner'}]))
+        self.run_script('check-standalone.py', self.config, '--final')
+        self.run_script('assemble-standalone.py', self.config, '--final')
+        page = (self.out / 'round-01/index.html').read_text()
+        self.assertIn('href="https://unsplash.com/@a?utm_source=test&amp;utm_medium=referral"', page)
+        self.assertIn('<code>my shelf.png</code>', page)
 
     def test_resume_checks_bytes_not_done_flags_and_preserves_user_work(self):
         state = self.base / 'process/round-1/run-state.json'

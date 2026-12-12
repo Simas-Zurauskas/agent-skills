@@ -1,45 +1,77 @@
 ---
 name: mood-board-creator
-description: 'Explore distinct visual directions for a product as moodboards and realistic screens. Use for moodboards, visual directions, style tiles, art direction, design variants, or a next round from keep/push/kill feedback. Supports normal and thorough modes and lab, standalone or native editable Figma targets. Not production implementation or a design-system build.'
+description: 'Explore distinct visual directions for a product as moodboards and realistic screens. Use for moodboards, visual directions, style tiles, art direction, design variants, or a next round from keep/push/kill feedback. Runs as cheap concepts first, then full screens, to a Design Lab, a standalone HTML folder or native editable Figma. Not production implementation or a design-system build.'
 ---
 
 # mood-board-creator
 
-Create a round the owner can compare: **six directions, three product-selected screens each**, identical content,
-realistic UI, a board explaining each direction, and a shared comparison view. Default mode is **normal**.
-Read [the shared contract](references/execution-contract.md) and [run.md](run.md), then only the references your role
-needs. Apply product and owner constraints before design preferences. The skill authorizes bounded multi-agent work.
+A round gives the owner visual directions to choose between: by default six directions with three screens each,
+the same content in every one, a board that explains each direction, and one page that compares them. It runs in
+two steps, so the full build is spent only on directions that are different and wanted:
+
+1. **Concepts.** Eight candidates (the count plus two). Each is one finished hero screen and a style tile. A
+   check on the rendered screens removes look-alikes. The round publishes them as concepts, reports and stops.
+2. **Build.** The other screens and the full board for the candidates the owner did not kill, up to the count. Then
+   one independent critique and one repair pass.
+
+Design judgement comes from the ui-craft skill, version 5 or later, installed beside this one. This skill adds
+the round: who proposes, what gets built, how difference is checked, where files go. Where the two differ, this
+skill wins inside a round.
 
 ## Route the request
 
-`mood-board-creator [normal|thorough|speed] [--target design-lab|standalone|figma] [--count N]`
+`mood-board-creator [next|resume] [thorough] [--through] [--count N] [--target design-lab|standalone|figma]`
 
-- **normal**: research and guidelines, preparation reviews, proposals and selection, serious builds, rendered
-  self-checks, one independent round critic, targeted repairs and verification.
-- **thorough**: normal plus a fresh per-variant critique. `speed` remains an alias for normal.
-- **next**: read [next-round.md](next-round.md); unspecified feedback stays undecided. **resume**: reconcile files,
-  evidence and run state before dispatch; preserve completed work. Existing Workflow args remain supported.
+- No word: a new round, from the start to the concepts stop. When the owner has answered, the same round
+  continues with the build.
+- `--through`, or the owner saying not to stop: build those that pass the check, up to the count, without waiting.
+- `thorough`: adds a critic per direction and a second distance check on the finished screens.
+- `next`: a later round from feedback; read [next-round.md](next-round.md). `resume`: reconcile files and run
+  state before any dispatch ([run.md](run.md), Resume), and keep finished work.
+- An explicit target wins. Otherwise a Design Lab when the product workspace has exactly one, else standalone,
+  in `<product-workspace>/moodboards/` unless the owner names a folder. Figma only when asked. Read the one
+  target guide: [design-lab](targets/design-lab.md), [standalone](targets/standalone.md),
+  [figma](targets/figma.md).
 
-Explicit target wins (`lab` remains an alias for `design-lab`). Otherwise use an unambiguous existing Design Lab in the product workspace; use a standalone
-folder at `<product-workspace>/moodboards/` for other requests. Figma is an explicit, first-class native editable
-canvas target; it does not require HTML or a raster UI export. Read exactly the chosen target guide:
-[lab](targets/design-lab.md), [standalone](targets/standalone.md), [figma](targets/figma.md).
+The lead reads [run.md](run.md) and follows it. Keep the counts, screens and target the owner asked for. Ask only
+when the answer changes the result; otherwise decide and state the assumption.
 
-The three screens come from the product's most useful comparison flow, not a required home/list/hero/peak formula.
-Keep requested counts, screens, modes and destinations. Ask only for missing information that materially changes the
-result; infer routine details and state assumptions. Do not invent owner approval or turn silence into feedback.
+## Rules that hold in every round
 
-`lite` remains unreleased. Its v8 operational trial failed a required-input behavior check. Explain this limit if requested; do not silently switch modes or run the held experiment.
+- **The owner's and the product's constraints come first,** then the frozen content, then the brief. A critic's
+  preference never overrides them. When a constraint would leave every direction one look, say so before
+  proposing.
+- **Six is this skill's count.** ui-craft's "two or three directions" is for one build with options; a round is
+  the exploration itself.
+- **Directions differ in structure, not only in colour.** Each slot has a declared distance from the category's
+  usual screen ([directions.md](references/directions.md), The ladder), and the difference is checked on renders.
+- **No direction looks like an AI company's product** (Claude, ChatGPT, Perplexity: a cream ground, serif
+  answers, grey chat chrome, a terracotta accent) unless the product's subject is AI. Those products are not
+  quality references either.
+- **Every direction shows the same content:** the strings in `strings.json`, the same blocks and controls.
+- **Each agent sees only its own direction:** what its role's Gets lists in [roles.md](references/roles.md).
+- **Builders use ui-craft for judgement only** ([roles.md](references/roles.md), Tile builder).
+- **At most three builders at a time, and one publisher.** A builder owns its direction's files. Only the lead
+  writes shared pages, shared assets, run state and the Figma canvas.
+- **Every agent run names its model** ([roles.md](references/roles.md), Models). None takes the session's model
+  by default.
+- **A model never picks the winner.** The distance judge compares, the critic reports defects, the owner chooses.
+- **A draft is called a draft,** and concepts are labelled concepts.
 
-## Execution and handoff
+## What to read
 
-Prefer the current harness's native agents, progress and lifecycle (Codex or Claude). At most three builders run at
-once, further bounded by available slots; one lead publishes shared output. Create the destination early and publish
-each ready variant as a draft. Reviewers receive an explicit evidence packet with fresh context, not a history fork.
-The legacy Workflow scripts are an optional compatible route: [workflows/README.md](workflows/README.md).
+| File | Who reads it, and when |
+| --- | --- |
+| [run.md](run.md) | The lead, first |
+| [references/directions.md](references/directions.md) | The lead and proposers: frame, ladder, proposals, selection, cards, tiles, the distance check |
+| [references/roles.md](references/roles.md) | The lead when briefing; each agent reads its own section |
+| [references/images.md](references/images.md) | Only when the brief lists an image to make or find |
+| [references/lessons.md](references/lessons.md) | The lead: every part but another target's |
+| [workflows/README.md](workflows/README.md) | Only when the harness has a Workflow tool and the lead uses the scripts |
 
-No global style bans or compulsory aesthetic scores: [design diagnostics](references/design-diagnostics.md) governs
-all style references. Preserve content, useful product structure, ordinary usability and meaningful visual variety.
-Report the destination link, variant bets, verification evidence, remaining issues and the actual review coverage.
-Draft, blocked or incomplete work must never be presented as a completed round. Keep local `feedback.md` and
-`extraction.md` for later Ameriks use. No commit, publication to a public host or production implementation is implied.
+## Report
+
+The link or path. One sentence per direction: its slot and its bet. What the distance check cut, and why. The
+checks run and their results, and what was not checked. Which images are generated or stock. Then the cover's
+questions: the best and worst of each screen, and keep, push or kill for each direction. Silence on a direction
+means undecided. A round commits, deploys and implements nothing.

@@ -1,109 +1,118 @@
 # Run a round
 
-Read [the shared contract](references/execution-contract.md) first. Paths: `SK` skill, `OUT` destination, `P` durable
-process folder, `SCR` owned scratch, `R` round number, `RR` zero-padded number. Native agent orchestration is preferred;
-[the legacy scripts](workflows/README.md) remain available where a real Workflow tool exists.
+## Before the round
 
-## 1. Scout and freeze the comparison
+Paths: `SK` this skill. `UC` ui-craft: the sibling of `SK`'s resolved folder, else `~/.claude/skills/ui-craft`.
+`OUT` the destination. `P` the process folder, outside `OUT` where the target guide says. `SCR` scratch. `R` the round.
 
-Read product sources, existing screens/wireframes, relevant owner feedback and the selected target guide. Record mode
-(default normal, speed alias), count (six), target and three product-selected screens in `PLAN.md`. Reuse good existing
-UX/content notes; where missing, write a compact list of required blocks, exact strings, relationships, flow and what
-must fit. A separate grayscale wireframe deliverable is optional, not a universal preparation gate.
+1. Read `<UC>/VERSION`. Missing or below 5: tell the owner the round needs ui-craft 5 or later, and stop before
+   any dispatch. Older versions lack `check.mjs --quick`, the masks and the files roles cite.
+2. Target check: one capture through the target's own tools before scaling up. For Figma, run the pre-flight in
+   [figma.md](targets/figma.md) before any research, and stop there if it reports the target blocked.
+3. Read the product's sources, existing screens and owner feedback. Record in `P/PLAN.md` the count, target,
+   three screens, hero screen (the one carrying the product's key number or moment), canvas (390 × 844 unless
+   declared) and image policy (none, stock, generated or both, with a spend cap). Create `P/round-R/`,
+   the destination, and `P/PROGRESS.md` with one line per stage below: its state and the files it made.
+4. If an owner constraint leaves light or dark, hue family, colour intensity, type genre or composition with a
+   single legal value, show the owner what that costs the round and ask before proposing.
 
-Use supplied quality references. Otherwise choose a small relevant reference set and state the assumption; ask only
-when preference materially changes the outcome. Research current facts when needed and capture actual reference
-screenshots once. Share their paths and provenance; do not repeatedly research the same sources. Read
-[lessons.md](references/lessons.md) selectively for the chosen target and known failure risks.
+## 1 Frame and content
 
-Create `P/round-R/`, `PROGRESS.md` and target config/state. Preserve current source fingerprints and declared direction
-slots. Prepare a destination now: HTML draft assembler or native Figma page/frame. Give the owner the destination and
-make pending status clear. Verify one small target rendering/capture probe before scaling up.
+- Research in two lanes ([roles.md](references/roles.md), Researcher), notes in `P/research/`; later rounds skip
+  it unless a source changed.
+- Write `P/frame.md` ([directions.md](references/directions.md), The frame).
+- Freeze the content in `P/round-R/strings.json` (screen number → required strings). Owner wording stays verbatim;
+  read new copy once in the product's language, trace each action label to what its control does, cut any promise
+  the product does not keep. A later change is a named supplement; pause only the directions it affects.
+- Build one quality-bar sheet: real screenshots of the apps the owner named or the category lane chose (store
+  listings through the myapis skill's app store scraper, or the researcher's saved images), as one PNG contact
+  sheet; record its path in `PLAN.md`.
 
-## 2. Prepare directions
+## 2 Proposals and selection
 
-**Normal / thorough:** scoped product, source and domain research feeds [guidelines](references/guidelines-template.md).
-An independent prep reviewer checks product fit, usable craft and overconstraint; revise concrete findings. Proposers
-oversupply by complementary lenses/groups, then the selector writes [the brief](references/brief-template.md). One
-fresh preparation reviewer checks divergence and buildability. Retain explicit decisions; critic preferences cannot
-replace owner constraints. Preparation findings travel with the brief or an explicit supplement.
+- Four proposers ([roles.md](references/roles.md), Proposer), each in its own context with one lens
+  ([directions.md](references/directions.md), Proposals).
+- Select count + 2 candidates by [directions.md](references/directions.md), Selection, so they fill its ladder.
+- Write `P/round-R/brief.md` (the ladder and one `### VNN · Name` section per card, about 300 lines) and
+  `P/round-R/round.json` with `"stage": "concepts"`, every candidate, its slot, the hero screen as the one screen
+  and the default probe's two files ([standalone.md](targets/standalone.md), The concepts stage, shows the shape).
 
-The lead reviews newly authored shared copy once, using the [shared content guidance](references/brief-template.md),
-before freezing identical content in `strings.json` (screen number → required strings). All modes point HTML `round.json`
-`content_specs` to it. Record optional imagery before building. Generate only needed assets, inspect meaning and
-quality, compress once, and share; builders use the agreed library. Consult [images.md](references/images.md) only
-when needed. Never mutate a brief already in use; publish a scoped supplement and pause only affected work.
+## 3 Concepts
 
-## 3. Build and publish drafts
+1. Concepts use each card's no-image fallback unless an image is the direction's idea; make those first.
+2. Tile builders ([roles.md](references/roles.md), Tile builder) and the default probe, three at a time in all.
+   A tile builder's brief carries its preview command (the assembler's `--preview NN`) and its preview's URL.
+3. A capture agent ([roles.md](references/roles.md), Capture), given every hero and preview URL and `round.json`.
+4. The distance judge, given only the two sheet folders and `answers.json`. Then run `distance.mjs tally`.
+5. Look at every flagged pair, then apply [directions.md](references/directions.md), Reading the result. Move a
+   cut candidate's files to `P/round-R/cut/vNN/`, drop it from `round.json`, and never renumber or reuse an id.
+6. Assemble the concepts page with the cover (`--final`), run the target checker with `--final`, report as
+   `SKILL.md`, Report, and stop unless `--through`.
 
-Dispatch at most three builders (or available capacity, whichever is lower), at the same configured effort in every
-mode. Each gets the shared brief, its direction card, owner constraints, target contract and exact reference paths.
-Use [diagnostics](references/design-diagnostics.md) and relevant [craft checks](references/craft-floors.md); do not ask
-builders to read every historical reference. They make serious finished-looking screens, inspect actual renders,
-repair substantive issues and return files/node specifications, screenshots, verification and known issues.
+## 4 Build
 
-The lead alone publishes each ready variant while the next ones build. HTML: run the target assembler with `--draft --ready <completed-IDs>
---keep-previews` (use `--ready ""` before any builder has returned); declared slots stay visible as pending until ready. `review_status` may mark independently reviewed
-slots. Builders use private previews and never edit shared assets/pages. Figma: one native writer applies each approved
-spec to stable node IDs and captures its actual frames (see target guide); no parallel canvas mutations.
+Set `round.json` to `"stage": "build"` with the survivors under their original ids and all three screens.
+Builders ([roles.md](references/roles.md), Builder), three at a time, each continue their own direction, the same
+agent while it is addressable. Publish each ready direction as a draft (Commands, Drafts) as the next ones build.
 
-HTML screen captures may combine checks in one browser session:
+## 5 Critique and repair
 
-```sh
-node <SK>/scripts/screen-shot.mjs --batch <SCR>/screens.json --strings <P>/round-R/strings.json --verify --audit
-node <SK>/scripts/page-shot.mjs --batch <SCR>/pages.json
-```
+- One fresh round critic with an evidence packet and no build history. `thorough` adds a direction critic per
+  direction and a second `distance.mjs` run on the two new screens.
+- Repairs for substantive findings only, one pass, then verify what changed and the comparisons it touches. A
+  defect still open stays in `known_issues`, and its direction stays a draft.
+- In `round.json`, set `"review_status": {"NN": "reviewed"}` for each direction with no open defect; the rest
+  stay Draft. Final assembly and the target checker, both with `--final`. They prove the declared files exist,
+  not that the round looks right: look at the cover, every board and every compare strip.
 
-Screen jobs are `[{"url":"file:///…/screen-1.html","prefix":"/…/shots/v01-s1"}]`. Page jobs are
-`[{"url":"file:///…/round-01/index.html","out":"/…/shots/v01.png","width":1600,"height":2500,"selector":"#r1-v01","settle":8000}]`.
-Existing single-capture commands still work. Inspect PNGs; tool success alone is not a visual review. Keep one
-consistent screen size across variants; current HTML templates default to 390×844 but desktop products use their declared canvas (for example 1366×900), desktop chrome and `page-shot` captures. Pass the same `viewport: {width, height}` to workflows and assembly config, with `platform: "desktop"` when appropriate; run viewport-aware content/DOM checks. Figma uses its agreed product canvas too.
+## 6 Handoff
 
-## 4. Review, repair and verify
+Report as `SKILL.md`, Report; name any skipped stage, and state a cost or time only when measured. Keep
+`P/round-R/feedback.md` and `P/extraction.md` for [next-round.md](next-round.md). Agent runs for six directions and
+four repairs: 17 to the concepts stop, 28 in all; the scripts add a selector (18, 29) and, without `onVariantReady`,
+ten publishers (39).
 
-After all ready variants are published, dispatch one fresh independent round critic. Give an explicit evidence
-packet without build conversation history. It reviews every board and screen, plus matching screens side by side,
-against owner constraints and [diagnostics](references/design-diagnostics.md). Reuse screenshots/check records tied to unchanged source, shared assets and the declared viewport; capture missing or stale views. The critic independently inspects them and verifies doubtful claims rather than inheriting builder verdicts. Critic writes findings; only the lead
-publishes. **Thorough only:** add fresh per-variant critics for details the comparison could miss.
+## Rules that hold
 
-Repair only variants with substantive findings. One bounded targeted pass, then verification of affected screens and
-shared comparisons. If unresolved issues or a failed required agent remain, retain draft/incomplete status and report
-it. No all-variant rewrite after a clean review and no compulsory aesthetic scoring.
+- A step is done when its files exist and the lead has looked at them; an agent's report is a claim.
+- Write only inside `OUT`, `P`, `SCR` and the lab's install scope. Commit nothing unless asked.
+- Servers: [roles.md](references/roles.md), Rules for every role, binds the lead too, but a scratch server is the
+  lead's (a free port, a fresh cache). Check what a port serves by its title or a known string, never its status.
+- Reuse a screenshot or check result only when it is tied to unchanged source, assets and canvas.
 
-For HTML run the target static checker and `--final --keep-previews` assembler after every declared variant and screen
-exists; validate images, fonts, fit, required strings, scoped CSS and links using batch checks. Inspect cover, every
-board and compare strips. Final strict assembly proves declared completeness, not visual quality. Figma requires
-actual frame screenshots and editability inspection; HTML checks do not apply there.
+## Resume
 
-## 5. Handoff and resume
-
-Share the destination link/path, one sentence per direction (bet/signature), known issues, actual review route and
-validation evidence. State draft/incomplete if any required evidence is missing. Record any trimmed stage and actual
-cost/time only when measured. Ask for keep/push/kill with reasons or specific parts to retain; silence is undecided.
-
-On interruption reconcile state, files/node IDs and screenshots before dispatching remaining work. Legacy `done`
-arguments are hints to verify, not authority to claim evidence. For later rounds read [next-round.md](next-round.md).
-Preserve local feedback and final extraction for Ameriks, even with a Figma destination. No public deployment, commit
-or implementation follows automatically from completing a moodboard round.
-
-## Optional durable state helper
+Reconcile before any dispatch. A `done` flag, a file or an agent's report is a hint until files and screenshots
+confirm it. Changed inputs get a new state path. Figma adds `--target-id` and `--node-id`.
 
 ```sh
 python3 <SK>/scripts/run-state.py init --state <P>/round-R/run-state.json --input <P>/round-R/round.json --input <P>/round-R/brief.md
-python3 <SK>/scripts/run-state.py record --state <P>/round-R/run-state.json --variant 01 --assignment "builder owns V01" --native-observation "builder returned" --artifact <OUT>/round-01/v01/board.html --status draft
+python3 <SK>/scripts/run-state.py record --state <P>/round-R/run-state.json --variant 01 --native-observation "builder returned" --artifact <file> --status draft
 python3 <SK>/scripts/run-state.py reconcile --state <P>/round-R/run-state.json
 ```
 
-Repeat `--input` and `--artifact` as needed. Figma records may add `--target-id` and repeated `--node-id`; keep
-screenshot evidence as local artifacts. The lead alone records state. Reconcile compares input/artifact fingerprints
-read-only; stale input refuses reuse rather than overwriting history. Record actual native observations, never infer
-stopped/failed from elapsed time. Changed artifact sets demote reviewed to draft. Preserve an old stale state and
-create a new state path for changed inputs, then explicitly reconcile still-valid work.
+## Commands
 
-Desktop screen capture/checks use the same batch helper with `--width W --height H --desktop --dpr 1 --verify --audit --strings FILE`; per-job `width`/`height` can override batch dimensions. Defaults remain 390×844 mobile. Match the round config `viewport` and inspect actual top/scrolled renders.
+```sh
+# Screens. Jobs: [{"url":"file:///…/screen-1.html","prefix":"/…/v01-s1"}]. Canvas 390 × 844 by default;
+# another adds --width W --height H, a desktop one also --desktop --dpr 1. round.json gets the same viewport.
+node <SK>/scripts/screen-shot.mjs --batch <SCR>/screens.json --strings <P>/round-R/strings.json --verify
+# Pages. Jobs: [{"url":"…","out":"/…/strip.png","width":1600,"height":2500,"selector":"#compare-today","settle":8000}]
+# Tiles: on each preview, "selector":".r1-v01" (the probe's tile file: ".tile"), "clip":true, "hide":"[data-distance-hide]"
+node <SK>/scripts/page-shot.mjs --batch <SCR>/pages.json
+# ui-craft check. Saves first-<w>.png and mask-<w>.png per screen in DIR/NN-<name>/, and DIR/report.json.
+node <UC>/scripts/check.mjs <hero screens> <probe> --quick --widths W --out <P>/round-R/distance/check
+# Distance. items.json: directions.md, The distance check. --from-check reads the masks from the report above.
+node <SK>/scripts/distance.mjs sheets --items items.json --out <P>/round-R/distance [--seed WORD]
+node <SK>/scripts/distance.mjs sheets --from-check REPORT.json --round <P>/round-R/round.json --match 'v(\d+)/screen-2' --tiles TILEDIR --out DIR
+# tally exits 1 while a sheet is unanswered or malformed.
+node <SK>/scripts/distance.mjs tally --dir <P>/round-R/distance [--json]
+# Drafts: the target's assembler (a lab: design-lab/assemble-round.py) with only the ids the lead has confirmed
+# ready (--ready "" before any builder returns). Final assembly takes --final and no ready list.
+python3 <SK>/scripts/assemble-standalone.py <P>/round-R/round.json --draft --ready 01,03 --keep-previews
+```
 
-For progressive shared assembly, pass `--draft --ready 01,03 --keep-previews` with the lead's currently
-ready IDs (or `--ready ""` for the initial pending page). An active builder may already have partial files; their
-presence is not permission to publish that direction. The ready list controls visibility only; final assembly still
-checks every declared direction and does not accept `--ready`. Private `--preview NN` is independent of this list.
-Legacy draft calls without a ready list retain file-discovery behavior.
+## Traps
+
+- A page of 20 or more live phones hung `page-shot.mjs`. Use `file://`, `--settle 8000` and a time limit
+  (`perl -e 'alarm 150; exec @ARGV' …`).

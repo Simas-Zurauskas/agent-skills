@@ -1,64 +1,68 @@
-# The Design Lab target (optional): sheets, rounds and the variant file contract
+# The Design Lab target
 
-Use this target when explicitly selected (`design-lab`, with `lab` alias), or when the product workspace has one unambiguous existing Design Lab and no explicit destination overrides it. Otherwise use
-[standalone.md](standalone.md). The shared execution contract governs all targets; this file defines the HTML mechanics.
+Use this target when it is named (`design-lab`, alias `lab`) or when the product workspace has exactly one
+Design Lab and nothing names another destination. Otherwise use [standalone.md](standalone.md).
 
-The skill shows a round in a **Design Lab**: an HTML + Tailwind v4 workbench built with Parcel and posthtml
-`<include>`, with its system in `src/_lab/` and its designs in `src/<section>/`. The template lives at
-`~/dev/ai/design-lab`; projects copy it (e.g. `rep-ui-lab`). This file covers three things:
+A Design Lab is an HTML and Tailwind v4 workbench built with Parcel and posthtml `<include>`: its system in
+`src/_lab/`, its designs in `src/<section>/`. A round lives in `src/explorations/` as one sheet page per round.
+Read the lab's own `CLAUDE.md` and `src/_lab/README.md` first. Its rules (links, toggles, aria-labels, Lucide
+icons, no scripts in designs) apply to every screen.
 
-1. what a lab needs before a round can be shown (**sheets + rounds**);
-2. how to add that to a lab that lacks it;
-3. the file contract every variant follows.
-
-Read the lab's own `CLAUDE.md` and `src/_lab/README.md` first. Its rules (links, toggles, aria-labels, Lucide icons,
-no scripts in designs) apply to every screen.
-
-## 1. Does this lab have sheets and rounds?
+## 1. Is the lab ready for rounds?
 
 ```sh
-ls <LAB>/src/_lab/sheet/sheet.js <LAB>/src/_lab/shell/controls.html && grep -q 'round-\*' <LAB>/package.json && echo "ready"
+ls <LAB>/src/_lab/sheet/sheet.js <LAB>/src/_lab/shell/controls.html && grep -q 'round-\*' <LAB>/package.json && echo "sheets"
+grep -q 'data-src' <LAB>/src/_lab/sheet/sheet.js && echo "loader"
 ```
 
-"ready" means skip to §3. Otherwise install (§2). It's a workbench change, so tell the user you're making it (they
-asked for rounds by asking for this skill) and keep it to the edits below.
+Both words mean skip to section 3. "sheets" without "loader" means the lab has rounds but loads every screen at
+once: copy the screen loader (the block from `const waiting` to its `else`) from this skill's `targets/design-
+lab/sheet/sheet.js` into the lab's, after `const frames`, add the `.lab-sheet-stage` rule from its `sheet.css`, and
+make the `gallery.js` edit and the `readCanvas` line of the `links.mjs` edit in the table below. Do not copy the
+files over the lab's: a lab may have added to them. Without either word, install (section 2). Either way it is a
+workbench change: tell the owner you are making it, and keep to these edits.
 
-**Why a sheet, not the canvas.** The lab's sections are pan/zoom canvases. For moodboards that's overkill: people read
-a board, then compare phones. A **sheet** is a scrolling page with the same pieces (`.lab-board`,
-`figure.lab-screen`, `.lab-row`) and the same lab tools (Hotspots, ↺ reset, full-screen viewer), with one round per
-page and tabs to switch rounds.
+**Why a sheet, not the canvas.** The lab's sections are pan and zoom canvases. People read a board and then
+compare phones, so a sheet is a scrolling page with the same pieces (`.lab-board`, `figure.lab-screen`,
+`.lab-row`) and the same tools (Hotspots, ↺ reset, the full-screen viewer), one round per page, tabs between
+rounds.
 
-## 2. Install sheets + rounds into a lab (≈15 min)
+**Why the loader.** A built round page holds every screen of every direction twice, and Chromium does not
+lazy-load frames on `file://` ([standalone.md](standalone.md), How the page behaves). The sheet's `sheet.js` loads
+a screen when it comes within 1200 px of the view. Parcel leaves `data-src` alone and keeps the screens' file
+names. `assemble-round.py` frames screens with `data-src` only when both the lab's `sheet.js` and its
+`scripts/links.mjs` read it, so a lab without either edit still gets working `src` frames.
 
-Copy `targets/design-lab/sheet/` from this skill to `<LAB>/src/_lab/sheet/`: `sheet.css`, `sheet.js`, `sheet.html`. What they do:
+## 2. Install sheets and rounds
 
-- **`sheet.css`** styles:
-  - `.lab-sheet`, the scroller, a size container;
-  - `.lab-sheet-body`;
-  - `.lab-sheet-section`;
-  - `.lab-sheet-fit`: a board and its row zoom down together in steps when the window is narrow;
-  - `.lab-sheet-title` and `.lab-sheet-grid`: the compare strips, five phones to a row at ~55 %.
-- **`sheet.js`** answers each framed screen's `canvas:hello` with `canvas:host`, so the screen's bridge passes wheel
-  and middle-drag up. A wheel over a screen then scrolls the page instead of trapping in the screen, dragging scrolls
-  inside the screen, and ⌥-scroll works natively.
-- **`sheet.html`** loads `sheet.js` and `canvas/gallery.js` (the ↺ reset buttons).
+Copy `targets/design-lab/sheet/` from this skill to `<LAB>/src/_lab/sheet/`:
 
-If `<LAB>/src/_lab/shell/controls.html` is missing (labs made from the template before 2026-09-25 put the header controls inline in each section page), copy `targets/design-lab/controls.html` there. It holds the header's Groups switch, Hotspots switch and ↺ Reset all. Delete its `_lab/toc/toggle.html` include if the lab has no `src/_lab/toc/`. Round pages and previews include it.
+- **`sheet.css`**: `.lab-sheet` (the scroller, a size container), `.lab-sheet-body`, `.lab-sheet-section`,
+  `.lab-sheet-fit` (a board and its row zoom down together when the window is narrow), `.lab-sheet-title` and
+  `.lab-sheet-grid` (compare strips, five phones a row at about 55 %), `.lab-sheet-stage` (the concepts line).
+- **`sheet.js`**: answers each framed screen's `canvas:hello` with `canvas:host`, so a wheel over a screen
+  scrolls the page, a drag scrolls inside it and Alt-scroll works natively; and loads screens near the view.
+- **`sheet.html`**: loads `sheet.js` and `canvas/gallery.js` (the ↺ reset buttons).
 
-Then make these edits. The file names are the lab's; if a lab version differs, apply the intent.
+If `<LAB>/src/_lab/shell/controls.html` is missing, copy `targets/design-lab/controls.html` there (the header's
+Groups switch, Hotspots switch and ↺ Reset all). Delete its `_lab/toc/toggle.html` include if the lab has no
+`src/_lab/toc/`. Round pages and previews include it.
+
+Then these edits. The file names are the lab's; where a lab version differs, apply the intent.
 
 | File | Edit | Why |
 | --- | --- | --- |
-| `src/_lab/lab.css` | after the canvas import: `@import "./sheet/sheet.css";` | sheet styles reuse canvas.css's screen/board pieces |
-| `src/_lab/core/lab.js` (`hostedByLab`) | `frame.closest('[data-canvas], .lab-viewer')` → `frame.closest('[data-canvas], [data-lab-sheet], .lab-viewer')` | a screen framed by a sheet is shown BY the lab: its own lab bar and viewer stay off |
-| `src/_lab/shell/sidebar.js` | after marking the current section, add the snippet below | marks the current round tab |
-| `src/_lab/shell/shell.css` | `.lab-header > div:first-child` gets `display:flex; align-items:center; gap:16px`, and add the `.lab-seg > a` rules below | the title row holds the tabs; tabs are links styled as the segmented pill |
+| `src/_lab/lab.css` | after the canvas import: `@import "./sheet/sheet.css";` | sheet styles reuse canvas.css's screen and board pieces |
+| `src/_lab/core/lab.js` (`hostedByLab`) | `frame.closest('[data-canvas], .lab-viewer')` → `frame.closest('[data-canvas], [data-lab-sheet], .lab-viewer')` | a screen framed by a sheet is shown by the lab: its own lab bar and viewer stay off |
+| `src/_lab/canvas/gallery.js` | `Lab.path(frame.getAttribute('src'))` → `Lab.path(frame.getAttribute('src') ?? frame.dataset.src)` | a screen not yet loaded has no `src`; without this its ↺ reset lights up on first load over http |
+| `src/_lab/shell/sidebar.js` | after marking the current section, the snippet below | marks the current round tab |
+| `src/_lab/shell/shell.css` | `.lab-header > div:first-child` gets `display:flex; align-items:center; gap:16px`; add the `.lab-seg > a` rules below | the title row holds the tabs, styled as the segmented pill |
 | `src/_lab/screen/chrome.html` | the bar's `<a href="index.html" class="lab-btn">‹ Gallery</a>` gets `data-lab-gallery` | viewer.js retargets it |
-| `src/_lab/screen/viewer.js` | the gallery-return snippet below | ‹ Gallery returns to the round the screen was opened from, not always the latest |
+| `src/_lab/screen/viewer.js` | the gallery-return snippet below | ‹ Gallery returns to the round the screen was opened from |
 | `package.json` → `source` | add `"src/*/round-*.html"` | round pages are build entries |
-| `<LAB>/scripts/links.mjs` (`analyze`) | check every `round-*.html` of a section like its `index.html` canvas (snippet below) | `yarn links` catches caption / title drift on round pages |
+| `<LAB>/scripts/links.mjs` | in `analyze`, check every `round-*.html` of a section like its `index.html`; in `readCanvas`, `src: frame?.attrs?.src ?? null` → `src: frame?.attrs?.src ?? frame?.attrs?.['data-src'] ?? null` (snippet below) | `yarn links` catches caption and title drift on round pages, and reads frames the loader has not filled yet |
 | `test/links.test.mjs` | a fixture `other/round-01.html` with a wrong caption, asserting `round-01.html: caption "…" ≠ <title> "…"` | keeps the check honest |
-| Docs (`CLAUDE.md`, `README.md`, `src/_lab/README.md`) | Explorations = rounds on sheets; the sheet row in the map; `lab:gallery` storage; "new round" recipe | the lab's docs must stay true |
+| Docs (`CLAUDE.md`, `README.md`, `src/_lab/README.md`) | explorations are rounds on sheets; the sheet row in the map; `lab:gallery` storage; the "new round" recipe | the lab's docs stay true |
 
 **sidebar.js**:
 
@@ -79,8 +83,7 @@ Then make these edits. The file names are the lab's; if a lab version differs, a
 .lab-seg > a[aria-current="page"] { background-color: var(--lab-strong); color: var(--lab-on-strong); }
 ```
 
-**viewer.js**: replace the entry block. "From a screen" now means a `screen-*` page, because a round page isn't a
-screen:
+**viewer.js**: replace the entry block. "From a screen" means a `screen-*` page, because a round page is not one:
 
 ```js
   const KEY = 'lab:entry';
@@ -112,101 +115,73 @@ screen:
       }
 ```
 
-**Content files** (`src/explorations/`):
-- `index.html` becomes `targets/design-lab/templates/index-redirect.html`, a meta refresh to the latest round.
-- `parts/rounds.html` is `targets/design-lab/templates/rounds.html`, the tabs `<nav data-lab-pages class="lab-seg">`.
+**Content files** (`src/explorations/`): `index.html` becomes `targets/design-lab/templates/index-redirect.html`
+(a meta refresh to the latest round); `parts/rounds.html` is `targets/design-lab/templates/rounds.html` (the tabs).
 
-**Verify the install:**
-- `yarn lint && yarn typecheck && yarn test && yarn links`.
-- A scratch build: `npx parcel build --public-url ./ --dist-dir <scratch>/dist --cache-dir <scratch>/cache-<fresh>`,
-  then `node scripts/fix-nested-urls.mjs <scratch>/dist`.
-- With a probe screen on a probe round page, drive it with `scripts/cdp.mjs` and check:
-  - `index.html` redirects to the round;
-  - the tab has `aria-current="page"`;
-  - the framed screen has `Lab.hosted === true`;
-  - a wheel over the screen scrolls the sheet, and a drag scrolls inside it;
-  - the caption opens the viewer, and ‹ Gallery returns to the round.
+**Verify the install:** `yarn lint && yarn typecheck && yarn test && yarn links`. Then a scratch build,
+`npx parcel build --public-url ./ --dist-dir <scratch>/dist --cache-dir <scratch>/cache-<fresh>` and
+`node scripts/fix-nested-urls.mjs <scratch>/dist`. With a probe screen on a probe round page, drive it with
+`scripts/cdp.mjs` and check: `index.html` redirects to the round; the tab has `aria-current="page"`; the framed
+screen has `Lab.hosted === true`; a wheel over the screen scrolls the sheet and a drag scrolls inside it; the
+caption opens the viewer and ‹ Gallery returns to the round; screens below the view have no `src` until scrolled
+to. Delete the probe.
 
-  Delete the probe.
-
-## 3. The variant file contract (round R, variant NN → prefix `rR-vNN`)
+## 3. The variant contract (round R, variant NN, prefix `rR-vNN`)
 
 | File | Rules |
 | --- | --- |
-| `src/explorations/parts/rR-vNN-head.html` | The variant stylesheet `<link rel="stylesheet" href="rR-vNN.css">`, plus font links only when the approved faces need them; system fonts need no external font link (`targets/design-lab/templates/head.html`). Screens, the preview and the round page all include it, so one file owns the variant's fonts. |
-| `src/explorations/rR-vNN.css` | Every selector under `.rR-vNN`. Custom properties go on `.rR-vNN`, keyframes are named `rR-vNN-*`. No `@import` (a production build may merge stylesheets and silently drop an `@import` that is no longer first), no `@font-face`, no `:root` / `html` / bare `body`. |
-| `src/explorations/screen-rR-vNN-<n>.html` | One per screen (`targets/design-lab/templates/screen.html`). `<title>R{R} V{NN} · <Screen name></title>`, and `yarn links` checks it against the round page's caption. `<body class="rR-vNN">`, status bar only for an applicable phone platform, no `<script>`. Use the declared product canvas. |
-| `src/explorations/parts/rR-vNN-board.html` | The style tile: ONE root `<div class="lab-board rR-vNN …">`, sized to the configured screen composition. The compatibility phone default is 1286 px for three 402 px frames and two 40 px gaps (1728 px for four). Desktop screens stack below the board at their declared viewport. No links or buttons inside. |
-| `src/explorations/round-preview-rR-vNN.html` | The builder's private preview (`targets/design-lab/templates/preview.html`), deleted by `scripts/design-lab/assemble-round.py`. |
-| `src/explorations/img/*` | The shared photo library (see `references/images.md`). |
+| `src/explorations/parts/rR-vNN-head.html` | `<link rel="stylesheet" href="rR-vNN.css">`, plus font links only when the faces need them (`templates/head.html`). Screens, the preview and the round page include it, so one file owns the variant's fonts. |
+| `src/explorations/rR-vNN.css` | Every selector under `.rR-vNN`; custom properties on `.rR-vNN`; keyframes named `rR-vNN-*`. No `@import` (a production build may merge stylesheets and drop an `@import` that is no longer first), no `@font-face`, no `:root`, `html` or bare `body`. |
+| `src/explorations/screen-rR-vNN-<n>.html` | One per declared screen (`templates/screen.html`). `<title>R{R} V{NN} · <Screen name></title>`, which `yarn links` checks against the caption. `<body class="rR-vNN">`, a status bar only on a phone platform, no `<script>`, the declared canvas. |
+| `src/explorations/parts/rR-vNN-board.html` | The tile, grown into the board at build: one root `<div class="lab-board rR-vNN …">`, 1286 px wide for three 402 px frames and two 40 px gaps. No links or buttons. Block order: [directions.md](../references/directions.md), The tile and the board. |
+| `src/explorations/round-preview-rR-vNN.html` | The builder's preview (`templates/preview.html`), deleted by the final assembly. |
+| `src/explorations/img/*` | The shared image library, with `CREDITS.json`. |
 
 **Screens:**
-- Tailwind v4 utilities work, including arbitrary values like `bg-(--ink)` and `text-[17px]`; Tailwind picks up
-  classes in new files.
-- Bespoke styling lives in the scoped CSS.
-- Links follow the round's FLOW. Everything else is `href="#"` or a toggle (`<button aria-pressed>`).
-- Icon-only controls get an `aria-label` and a size.
-- Icons are Lucide only: `<i data-lucide="name" class="h-5 w-5"></i>`, inlined at build. A wrong name fails the build
-  for everyone. Check first with `ls <LAB>/node_modules/lucide/dist/esm/icons/<name>.mjs` (the files are `.mjs`).
-  Lucide renames icons between versions (`history` became `rotate-ccw-clock`).
-- **Build traps** (each broke a round; `check-round.py` fails the first four):
-  - every `img/…` path must exist — survivors that copy a parent's files rename selectors, never image paths;
-  - no CSS mask from an image file (`mask-image: url(img/…)`): Chrome drops it on `file://`, where `yarn build` output
-    is meant to work — inline it as a data URI in a custom property;
-  - no `url()` inside a Tailwind class (`bg-[url(img/…)]`): Tailwind resolves it from `src/styles.css` and the whole
-    build fails; a running dev server keeps the stale class until restarted with a fresh cache;
-  - no SVG `id` containing "new": the minifier rewrites it to `new` and every `<use href="#…">` breaks;
-  - link to a screen only once its file exists: a missing target fails the shared build while builders work.
 
-**Round page:** `scripts/design-lab/assemble-round.py round.json` writes `round-RR.html`:
-- a head with every variant's head part;
-- the sidebar, and the header with the round tabs;
-- the cover board (`parts/rR-cover.html`, see `targets/design-lab/templates/cover.example.html`);
-- one `.lab-sheet-section#rR-vNN` per variant (board above a `.lab-row` of screens);
-- one compare strip per screen (`.lab-sheet-grid`).
+- Tailwind v4 utilities work, including arbitrary values like `bg-(--ink)` and `text-[17px]`. Bespoke styling
+  lives in the scoped CSS.
+- Links follow the round's flow. Everything else is `href="#"` or a toggle (`<button aria-pressed>`). Icon-only
+  controls get an `aria-label` and a size.
+- Icons are Lucide only: `<i data-lucide="name" class="h-5 w-5"></i>`, inlined at build. A wrong name fails the
+  build for everyone; check with `ls <LAB>/node_modules/lucide/dist/esm/icons/<name>.mjs`. Lucide renames icons
+  between versions (`history` became `rotate-ccw-clock`). Every direction then shares one icon family, so the
+  cover says so: icon style is not among the things the round varies.
+- **Build traps.** Each broke a round; `check-round.py` fails the first four.
+  - Every `img/…` path must exist ([next-round.md](../next-round.md), 2 Shape the round, on copying a parent).
+  - No CSS mask from an image file (`mask-image: url(img/…)`): Chrome drops it on `file://`. Inline it as a data
+    URI in a custom property.
+  - No `url()` inside a Tailwind class (`bg-[url(img/…)]`): Tailwind resolves it from `src/styles.css` and the
+    whole build fails. A running dev server keeps the stale class until restarted with a fresh cache.
+  - No SVG `id` containing "new": the minifier rewrites it to `new` and every `<use href="#…">` breaks.
+  - Link to a screen only once its file exists: a missing target fails the shared build while builders work.
 
-**Variant themes (optional).** A round can give each variant up to four palettes the user switches in the UI:
-`round.json` gets `"themes": {"01": ["Diena", "Vakaras", "Naktis"], "02": […], …}` (1–4 names per variant, theme 1
-first). The assembler then puts a theme switch at the top of each such variant's section and one round-wide switch
-(Tema 1…N) above the compare strips; without the key the page is exactly as before. The lab does the rest (its
-`sheet/sheet.js` and `screen/variant-theme.js`, from 2026-09-28 — a lab without them needs those files and the
-`variant:theme` message first). The CSS contract, no script: the variant's theme-1 tokens stay on `.rR-vNN`; themes 2
-and 3 override the same custom properties under `[data-vt="2"] .rR-vNN` and `[data-vt="3"] .rR-vNN`, which matches in
-the screens (`<html data-vt>`) and on the board (its section's `data-vt`), and passes `check-round.py`'s scoping. A
-screen opens in a theme with `#vt=N` in its URL (`screen-rR-vNN-1.html#vt=2`, also for `screen-shot.mjs`).
+## 4. The round page
 
-`scripts/design-lab/check-round.py round.json` is the mechanical gate.
+`scripts/design-lab/assemble-round.py <P>/round-R/round.json` writes `round-RR.html`: every variant's head part,
+the sidebar, the header with the round tabs, the cover (`"cover"`, from `templates/cover.example.html`), one
+section per variant (its board above a `.lab-row` of screens), one compare strip per screen, and a closing
+credits list for the images in use when `img/CREDITS.json` exists. Flags as in the standalone target:
+`--preview NN`, `--draft --ready 01,03`, `--final`, `--keep-previews`; `--dry [--print]` writes nothing.
+`scripts/design-lab/check-round.py <P>/round-R/round.json [--draft|--final]` is the mechanical gate, `yarn links`
+included. When to run each: [run.md](../run.md), Commands.
 
-## Progressive publication and strict completion
+**The concepts stage.** With `"stage": "concepts"`, `round.json` declares the eight candidates and the one hero
+screen. Each candidate has its head part, CSS, tile and that one screen under its final file name. The page opens
+with a line saying these are concepts, puts the "All concepts" hero strip right after the cover, and labels every
+section Concept. At build, `"stage": "build"` declares the survivors ([run.md](../run.md), 4 Build) and all
+screens. Example: `scripts/design-lab/round.example.json`; `"slots"` and `"probe"` take the shape in
+[standalone.md](standalone.md), The concepts stage. Assembly deletes the preview of a candidate moved to
+`P/round-R/cut/vNN/`, and `check-round.py` fails on any preview of an undeclared id: Parcel would fail on it.
 
-The lead is the single shared publisher. Initialize the declared round early, then assemble with `--draft
---keep-previews` after each ready variant. Every declared slot stays visible in stable order; missing slots remain
-pending and ready work is visibly draft. Optional `review_status` maps variant IDs to `reviewed` only after evidence.
-Use `--final --keep-previews` after every declared variant, stylesheet and screen exists; it rejects missing declared
-work. Explicit `--final` requires `content_specs`; point it to `strings.json` for static content completeness, and still run rendered content
-checks. Existing no-flag partial assembly remains compatible; it does not establish completion.
+**Credits.** [images.md](../references/images.md), Credits, enforced by `check-round.py` and `--final`.
 
-Builders may generate private `--preview NN` pages but never shared assets or the round page. The lead initializes
-missing shared assets; existing customized assets are preserved. Keep the user's server untouched. Only the lead may
-start and later clean up an owned scratch server. Follow [run.md](../run.md) for batched captures and one bounded
-repair pass. Figma uses [its native target guide](figma.md), not this HTML contract.
+**Variant themes (optional).** `"themes": {"01": ["Day", "Evening", "Night"], …}` (one to four names per variant,
+theme 1 first) puts a theme switch over each such variant's board and one round-wide switch above the compare
+strips. The lab drives them with its `sheet/sheet.js` and `screen/variant-theme.js`; a lab without those needs
+them and the `variant:theme` message first. CSS, no script: theme-1 tokens stay on `.rR-vNN`; later themes
+override the same custom properties under `[data-vt="2"] .rR-vNN`, `[data-vt="3"] .rR-vNN` and so on, which matches in the screens (`<html
+data-vt>`) and on the board. A screen opens in a theme with `#vt=N` in its URL, also for `screen-shot.mjs`.
 
-## Product canvas
-
-The HTML templates default to 390×844 for compatibility. For desktop or another product canvas, set
-`"viewport": {"width": 1366, "height": 900}` in `round.json` and pass the same viewport to the workflows. Owner
-platform constraints govern the screen layout and chrome. Screens wider than 600 px stack within each variant and use
-neutral frames, with paired comparisons; mobile defaults keep their existing rows. Capture desktop screens using
-`page-shot.mjs URL OUT.png 1366 900` and run checks at the actual viewport
-through the shared check exports or supplied adapter. Never treat mobile captures as desktop evidence.
-
-Font links are optional when the approved direction uses available system/installed faces. Do not add Google Fonts
-just to fill a head template; preserve the required variant stylesheet include.
-
-Desktop screen capture/checks use the same batch helper with `--width W --height H --desktop --dpr 1 --verify --audit --strings FILE`; per-job `width`/`height` can override batch dimensions. Defaults remain 390×844 mobile. Match the round config `viewport` and inspect actual top/scrolled renders.
-
-For progressive shared assembly, pass `--draft --ready 01,03 --keep-previews` with the lead's currently
-ready IDs (or `--ready ""` for the initial pending page). An active builder may already have partial files; their
-presence is not permission to publish that direction. The ready list controls visibility only; final assembly still
-checks every declared direction and does not accept `--ready`. Private `--preview NN` is independent of this list.
-Legacy draft calls without a ready list retain file-discovery behavior.
+**Canvas.** Phone screens default to 390 × 844. `"viewport": {"width": 1366, "height": 900}` in `round.json`
+sets another; screens wider than 600 px stack in each section and compare in pairs.

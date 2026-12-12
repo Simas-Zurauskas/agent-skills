@@ -4,6 +4,11 @@ above its screens), then one compare strip per screen (that screen across every 
 Optional "themes": {"01": ["Diena", "Vakaras", "Naktis"], …} (1–4 names per variant) adds a theme switch over each
 such variant's board and one round-wide switch above the compare strips (the lab's sheet.js drives them); without it
 the page is exactly as before.
+With "stage": "concepts" each section is a tile above its one hero screen, the status reads Concept, and the hero
+strip ("All concepts") follows the cover. When the lab's sheet.js has the screen loader and its scripts/links.mjs reads
+frames' data-src, screens are framed with data-src so they load near the view; otherwise with src. Every run but
+--preview deletes the preview of a candidate moved to the round's cut/ folder (beside round.json). When src/explorations/img/CREDITS.json
+exists, a credits list for the images in use closes the page.
 usage: python3 assemble-round.py round.json [--draft [--ready 01,03]|--final] [--preview NN] [--keep-previews] [--dry [--print]]
   --draft keeps every declared position visible; --final requires all files and supplied content_specs.
   --preview NN writes only round-preview-rR-vNN.html.
@@ -11,12 +16,17 @@ usage: python3 assemble-round.py round.json [--draft [--ready 01,03]|--final] [-
 import html, json, os, re, sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from round_support import atomic_write, content_issues, review_status, viewport_css, publication_ids
+from round_support import (atomic_write, content_issues, status_label, stage, viewport_css, publication_ids,
+                           credits_html, credit_issues, remove_cut_previews)
 if len(sys.argv) < 2 or sys.argv[1] in ('-h', '--help'): print(__doc__); sys.exit(2)
 if not os.path.isfile(sys.argv[1]): sys.exit(f'assemble-round.py: round.json not found: {sys.argv[1]}')
 cfg = json.load(open(sys.argv[1]))
 R = cfg['round']; EX = os.path.join(cfg['lab'], 'src/explorations'); P = f'r{R}-v'
 viewport_style = viewport_css(cfg, 'lab')
+concepts = stage(cfg) == 'concepts'
+reads_data_src = lambda f: f.is_file() and 'data-src' in f.read_text(encoding='utf-8')
+# lazy frames need both: the sheet's loader sets src, and `yarn links` must read data-src or every frame reads null
+SRC = 'data-src' if all(reads_data_src(Path(cfg['lab']) / f) for f in ('src/_lab/sheet/sheet.js', 'scripts/links.mjs')) else 'src'
 preview = sys.argv[sys.argv.index('--preview') + 1] if '--preview' in sys.argv else None
 if '--draft' in sys.argv and '--final' in sys.argv: sys.exit('--draft and --final are mutually exclusive')
 if preview and preview not in cfg['variants']: sys.exit(f'unknown preview variant: {preview}')
@@ -34,6 +44,8 @@ if '--final' in sys.argv:
     issues = [f'V{v}: incomplete file set' for v in missing]
     for v in present:
         issues += [f'V{v}: {issue}' for issue in content_issues(cfg, sys.argv[1], lambda n: f'{EX}/screen-{P}{v}-{n}.html', required=True)]
+        issues += [f'V{v}: {issue}' for issue in credit_issues(f'{EX}/img', [open(path, encoding='utf-8').read() for path in
+                   [f'{EX}/{P}{v}.css', f'{EX}/parts/{P}{v}-board.html', *(f'{EX}/screen-{P}{v}-{n}.html' for n, *_ in cfg['screens'])]])]
     if cfg.get('cover') and not (Path(cfg['lab']) / 'src' / cfg['cover']).is_file():
         issues.append('declared cover file missing')
     if issues: sys.exit('Final assembly refused:\n' + '\n'.join(issues))
@@ -59,14 +71,14 @@ def figure(v, n):
     t = m.group(1).strip()
     short = re.sub(r'^[^·]*·\s*', '', t)  # the frame title is the <title> after its first "·" (yarn links checks)
     return (f'<figure class="lab-screen"><figcaption><a href="{f}">{html.escape(t)}</a><button data-reset class="lab-btn" '
-            f'title="Reset this screen">↺</button></figcaption><div class="phone-frame"><iframe src="{f}" '
+            f'title="Reset this screen">↺</button></figcaption><div class="phone-frame"><iframe {SRC}="{f}" '
             f'title="{html.escape(short, quote=True)}" class="phone-screen" loading="lazy"></iframe></div></figure>')
 
 # The lab sheet's zoom steps are tuned for rows of three devices (1286 px). Any other screen count gets its own steps
 # here: a row is N × 402 + (N − 1) × 40 px, and each step is the largest zoom that still fits (sheet width − 80 padding).
 N = len(cfg['screens']); ROW = N * 402 + (N - 1) * 40
 fit = ''
-if N != 3:
+if N != 3 and not concepts:  # a concepts row is one screen under a full-width tile: the sheet's own steps fit it
     steps, prev = [], 1.0
     for z in (0.88, 0.78, 0.68, 0.58, 0.48, 0.4):
         steps.append(f'    @container lab-sheet (width < {int(ROW * prev + 80) + 1}px) {{ .lab-sheet .lab-sheet-fit {{ zoom: {z}; }} }}')
@@ -76,7 +88,7 @@ if N != 3:
            + '\n'.join(steps) + '\n  </style>\n')
 heads = '\n'.join(f'  <include src="explorations/parts/{P}{v}-head.html"></include>' for v in present)
 sections = [f'''          <section class="lab-sheet-section" id="{P}{v}">
-            <p>V{v} · {review_status(cfg, v).title()}</p>
+            <p>V{v} · {status_label(cfg, v)}</p>
 {switch(themes[v], "data-lab-themes", "Tema", " " * 12) if v in themes else ""}            <div class="lab-sheet-fit">
               <include src="explorations/parts/{P}{v}-board.html"></include>
               <div class="lab-row">
@@ -88,8 +100,8 @@ if '--draft' in sys.argv and not preview:
     built = dict(zip(present, sections))
     sections = [built[v] if v in built else f'<section class="lab-sheet-section" id="{P}{v}" data-status="pending"><h2>V{v} · {html.escape(str(cfg["variants"][v]))}</h2><p>Pending</p></section>' for v in want]
 compare = [f'''          <section class="lab-sheet-section" id="{cid}">
-            <h2 class="lab-sheet-title">Compare · {label}</h2>
-            <p>The same screen in all {len(present)} variants, at about half size. Click a name to open it full size.</p>
+            <h2 class="lab-sheet-title">{"All concepts" if concepts else "Compare"} · {label}</h2>
+            <p>The same screen in all {len(present)} {"concepts" if concepts else "variants"}, at about half size. Click a name to open it full size.</p>
             <div class="lab-sheet-grid">
 ''' + '\n'.join(f'              {figure(v, n)}' for v in present) + '''
             </div>
@@ -102,6 +114,13 @@ cover = f'''          <section class="lab-sheet-section" id="r{R}-cover">
             </div>
           </section>
 ''' if cfg.get('cover') else ''
+note = ('          <p class="lab-sheet-stage">Concepts: one hero screen and a style tile per direction. The other '
+        'screens are built for the directions you keep.</p>\n') if concepts and not preview else ''
+used = [open(path, encoding='utf-8').read() for v in present
+        for path in [f'{EX}/{P}{v}.css', f'{EX}/parts/{P}{v}-board.html', *(f'{EX}/screen-{P}{v}-{n}.html' for n, *_ in cfg['screens'])]]
+credits = '' if preview else credits_html(f'{EX}/img', used, 'lab-sheet-section', 'lab-sheet-title', f'r{R}-credits')
+order = [cover, themes_all + chr(10).join(compare), chr(10).join(sections)] if concepts else \
+        [cover, chr(10).join(sections), themes_all + chr(10).join(compare)]
 page = f'''<!doctype html>
 <html lang="en">
 <head>
@@ -130,9 +149,8 @@ page = f'''<!doctype html>
            screen compared across all the variants (.lab-sheet-grid). -->
       <div data-lab-sheet class="lab-sheet">
         <div class="lab-sheet-body">
-{cover}{chr(10).join(sections)}
-{themes_all}{chr(10).join(compare)}
-        </div>
+{note}{chr(10).join(part.rstrip(chr(10)) for part in order if part)}
+{credits}        </div>
         <include src="_lab/sheet/sheet.html"></include>
       </div>
     </main>
@@ -151,4 +169,6 @@ else:
 if not preview and '--draft' not in sys.argv and '--keep-previews' not in sys.argv and '--dry' not in sys.argv:
     for f in os.listdir(EX):
         if f in {f'round-preview-{P}{v}.html' for v in cfg['variants']}: os.remove(f'{EX}/{f}')
-print(f'round-{R:02d}.html: {len(present)} variants ({" ".join(present)}); missing: {" ".join(missing) or "none"}', file=sys.stderr)
+if not preview and '--dry' not in sys.argv:
+    remove_cut_previews(EX, rf'round-preview-r{R}-v(\d+)\.html', cfg, sys.argv[1])
+print(f'{os.path.basename(out)}: {len(present)} variants ({" ".join(present)}); missing: {" ".join(missing) or "none"}', file=sys.stderr)

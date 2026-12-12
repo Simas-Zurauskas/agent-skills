@@ -46,7 +46,7 @@
     },
     {
       "name": "mood-board-creator",
-      "description": "Explore distinct visual directions for a product as moodboards and realistic screens. Use for moodboards, visual directions, style tiles, art direction, design variants, or a next round from keep/push/kill feedback. Supports normal and thorough modes and lab, standalone or native editable Figma targets. Not production implementation or a design-system build.",
+      "description": "Explore distinct visual directions for a product as moodboards and realistic screens. Use for moodboards, visual directions, style tiles, art direction, design variants, or a next round from keep/push/kill feedback. Runs as cheap concepts first, then full screens, to a Design Lab, a standalone HTML folder or native editable Figma. Not production implementation or a design-system build.",
       "source": "./",
       "strict": false,
       "skills": [
