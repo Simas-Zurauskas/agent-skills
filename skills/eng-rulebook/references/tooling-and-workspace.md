@@ -2,63 +2,57 @@
 
 ## Applicability
 
-Project setup, dependency resolution, build/test commands, CI, generated artifacts and workspace
-boundaries. Preserve working conventions; identical configurations across unrelated repos are not
-a quality requirement.
+Project setup, dependency resolution, build and test commands, CI, generated artifacts, workspace
+boundaries and agent instruction files.
 
 ## Checks
 
 ### TOOL1 — Checks are discoverable and reproducible
 
-Use supported compatible runtimes/tools and appropriate committed lockfiles. Reproduce installs
-without silently resolving new versions. Keep commands discoverable and let CI exercise the
-meaningful checks from a clean checkout. A missing script name is not a defect when an equivalent
-working command exists. Missing protection is assessed against a concrete risk. Reuse the current
-formatter, linter and harness before introducing another.
+The exact commands for format, lint, type check, tests and a single test belong in the instruction
+file, pass from a clean checkout and run in CI, because agents guess at or skip checks nobody named.
+Report one that is missing or fails, and in development propose the line rather than add it. Use
+supported runtimes and committed lockfiles, and install without resolving new versions. Do not
+switch off a package manager's protections (release-age gate, build-script approval) to get an
+install through: [BUILD1](supply-chain-and-build-integrity.md). Reuse the current formatter, linter
+and test harness before adding another.
 
 ### TOOL2 — Tools check the code they claim to check
 
-Inspect checked-file scope, language strictness and tool compatibility; a green run that skips
-relevant files provides little evidence. Include applicable test/support code. Avoid speculative
-strictness migrations during unrelated work. Existing project gates remain in force until
-deliberately changed. [Type discipline / TypeScript](type-safety.md), [Python](python-typing.md) and [PHP](php-typing.md)
-cover shared type discipline and language-specific holes. Diagnose failed checks before
-changing expectations, fixtures, suppressions or configuration; separate a changed contract
-from a regression or environment failure. Do not make a check green by weakening its oracle.
-[Testing](testing.md) owns independent expected results and meaningful verification.
+ESLint 10 resolves `eslint.config.*` from each file's directory and ignores `.eslintrc*`: run
+`npx eslint --print-config <file>` per package. Next.js 16 `next build` no longer lints, and
+`typescript.ignoreBuildErrors` skips the type check. A type check from tsrs or Biome is not `tsc`,
+and `tsc` decides when they differ. Compare include and exclude globs with the diff. Stale
+suppressions must fail: mypy `warn_unused_ignores`, Ruff `RUF100`, PHPStan
+`reportUnmatchedIgnoredErrors`, `@ts-expect-error` with a description. Before reporting, scan the
+diff for added suppressions and casts ([review.md](../review.md) has the search). Diagnose a failing
+check before changing expectations, fixtures, suppressions or configuration, and tell a changed
+contract from a regression or an environment failure. Language holes: [type safety](type-safety.md),
+[Python](python-typing.md), [PHP](php-typing.md).
 
 ### TOOL3 — Sources and artifacts remain connected
 
-Edit generator inputs and regenerate affected outputs instead of patching generated code.
-Tracked outputs are valid when distribution/build needs them; verify freshness and exclude
-unwanted test/secrets assets from production. Check the installed/built artifact where source-only
-runs can hide missing files, dependencies or platform incompatibility.
+Edit generator inputs and regenerate the outputs instead of patching generated code. Tracked outputs
+stay fresh, and test or secret assets stay out of production. Check the installed or built artifact
+where source-only runs can hide missing files, dependencies or platform gaps.
 
 ### TOOL4 — Workspace ownership and hygiene are clear
 
-Distinguish maintained repos, generated/vendor code, sandboxes and legacy references. Include
-new untracked maintained files in reviews. Ignore transient outputs and protect secret paths;
-ignored does not mean harmless or authorized to expose. Avoid duplicate toolchains for the
-same concern without a reason. Preserve independent repos' legitimate version/config differences.
+Distinguish maintained repositories, generated or vendored code, sandboxes and legacy references.
+Ignore transient outputs and protect secret paths; ignored does not mean safe to expose. Keep
+independent repositories' legitimate version differences.
 
 ### TOOL5 — Agent context has one useful, maintained home
 
-Read context in proportion to the task; trace the affected behavior rather than loading a
-whole repository manual for a local edit. Verify remembered APIs against installed code or
-relevant official documentation. Treat comments/docs as evidence, not proof of current behavior.
-
-Keep repository-specific commands and non-obvious constraints in their existing authoritative
-home. Preserve shared references between Codex/Claude instructions instead of copying facts
-into competing files. Update only affected guidance within the authorized task; a coding change
-does not automatically require new AGENTS.md/CLAUDE.md files, maps or an agent framework.
-
-Instructions guide decisions; compilers, linters, tests and permission controls enforce their
-actual configured scope. Reuse those controls. Propose new automation for a concrete recurring
-failure when existing checks cannot protect it; do not install hooks or CI by default. Using
-a coding agent alone does not make [AI product checks](ai-features.md) applicable.
+Instruction files (AGENTS.md, CLAUDE.md, rules files) hold only what an agent cannot infer and would
+get wrong: exact commands, misleading places (live legacy code not to copy), decisions not visible
+in the repository, mistakes corrected more than once. Overviews, file tours and unedited generated
+files add cost without helping. Word rules as "use X for Y because Z", without capitals for
+emphasis, one home per rule. A change to a convention or command updates the file too. A rule that
+must always hold belongs in a lint rule, type, test, hook or CI step whose message states the
+remedy; prose rules are often not followed. When editing such a file, cut "always verify", "run
+everything" and "read all docs first" lines and keep the commands.
 
 ## Sources
 
-- [Scoped skills and context](https://developers.openai.com/blog/rethinking-skills-and-prompts-for-gpt-6-astra)
-- [Claude Code instructions and verification](https://code.claude.com/docs/en/best-practices)
-- [Consequential review rules and counterexamples](https://developers.openai.com/blog/custom-code-review-rules-for-codex)
+- [Claude Code best practices](https://code.claude.com/docs/en/best-practices)

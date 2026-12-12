@@ -1,10 +1,6 @@
-# Optional legacy detector; preserve project gates and triage matches using current guides.
+# Optional detector. A match is a lead: check reachability and upstream guards.
 # Semgrep rules for references/type-safety.md
-#
-# Each rule id is `eng-rulebook.<lane>.<slug>` and each message names the rule it enforces, so a CI
-# failure is traceable to a line of the standard rather than to an unexplained lint id.
-#
-# Tested against real repositories before shipping — see the archived pre-v10 checks/README.md validation notes.
+# Each message names the guide check it enforces. Tested against real repositories before shipping.
 
 rules:
   - id: eng-rulebook.type-safety.as-unknown-as

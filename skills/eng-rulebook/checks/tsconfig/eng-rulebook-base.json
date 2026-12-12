@@ -5,12 +5,14 @@
 //
 // It deliberately sets NO target/module/lib/paths/outDir: those are the repo's choice and differ
 // legitimately between an API, a worker and a bundled client. This file owns strictness only.
-// Preserve established project gates; changing one requires a deliberate project decision.
+// Under TypeScript 6 and later the extending repo also sets `types` (default []) and, with sources
+// under src/, `rootDir`. Code that Node runs directly adds eng-rulebook-node-erasable.json (TS5).
 //
 // NOTE: this file is JSONC. tsc accepts comments here but rejects unknown keys inside
 // `compilerOptions`, so rationale lives in comments and never as `$comment` keys.
 {
   "compilerOptions": {
+    // The compiler default from TypeScript 6.0; kept explicit for repos still on 5.x.
     "strict": true,
 
     // arr[i] and rec[k] are T | undefined, because they are. Without this the single most common
@@ -29,18 +31,17 @@
     // A branch that forgets to return yields undefined at runtime and passes the compiler.
     "noImplicitReturns": true,
 
-    // A caught value is unknown, not any — forcing the narrowing error handling needs anyway.
+    // Both already defaults (strict implies the first); listed so the intent survives a config edit.
+    // A caught value is unknown, not any; a case-only import mismatch builds on macOS, fails on Linux.
     "useUnknownInCatchVariables": true,
-
-    // A case-only import mismatch builds on macOS and fails on Linux CI.
     "forceConsistentCasingInFileNames": true,
 
     // Deliberate: checks YOUR types, not your dependencies' shipped .d.ts, which you cannot fix.
     // Projects validating dependency declarations may deliberately override this choice.
     "skipLibCheck": true,
 
-    // Keeps source compatible with single-file transpilers (bundlers, ts-node, test runners) so
-    // the type-check and the build cannot disagree.
+    // Keeps source compatible with single-file transpilers (bundlers, test runners and Node's type
+    // stripping) so the type-check and the build cannot disagree.
     "isolatedModules": true,
 
     // A transpiler alone does not typecheck. A repo emitting from tsc overrides noEmit

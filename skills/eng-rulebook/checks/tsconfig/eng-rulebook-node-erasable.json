@@ -1,0 +1,11 @@
+// Optional companion preset for TypeScript that Node runs directly (`node file.ts`):
+// references/type-safety.md TS5. Use it as a second entry:
+//   { "extends": [".../eng-rulebook-base.json", ".../eng-rulebook-node-erasable.json"] }
+// The repo sets its own Node options, typically "module": "nodenext" and
+// "rewriteRelativeImportExtensions": true. Not for a project that emits CommonJS from ESM syntax.
+{
+  "compilerOptions": {
+    "erasableSyntaxOnly": true,
+    "verbatimModuleSyntax": true
+  }
+}

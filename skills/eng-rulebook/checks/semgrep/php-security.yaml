@@ -1,9 +1,7 @@
-# Optional legacy detector; preserve project gates and triage matches using current guides.
+# Optional detector. A match is a lead: check reachability and upstream guards.
 # Semgrep rules for references/security.md (PHP).
-#
-# Rule ids are `eng-rulebook.<lane>.<slug>` and each message names the rule it enforces, so a CI
-# failure is traceable to a line of the standard rather than to an unexplained id.
-# Validated against 3,441 .php files from three mature projects — see the archived pre-v10 checks/README.md validation notes.
+# Each message names the guide check it enforces. Validated against 3,441 .php files from three
+# mature projects.
 
 rules:
   - id: eng-rulebook.security.php-unserialize-no-allowlist

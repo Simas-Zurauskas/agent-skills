@@ -1,19 +1,20 @@
 # Optional tool integrations
 
-These existing fragments remain available for projects that already consume them or deliberately
-choose them. They are examples of mechanical checks, not a mandatory adoption bundle. Preserve
-the project's established gates and verify compatibility with its installed tool versions.
+Opt-in presets that make some checks mechanical. Extend them from the project's own config, keep the
+project's established gates, and pin the skill version a gate depends on. They follow the documented
+behaviour of TypeScript 6 and 7, ESLint 10, Ruff 0.17, mypy 2.x, PHPStan 2.4 and Semgrep 1.189.
 
-- `eslint/eng-rulebook-base.mjs` and `tsconfig/eng-rulebook-base.json`: TypeScript presets.
-- `ruff/eng-rulebook-base.toml`, `mypy/eng-rulebook-base.toml`: Python analysis presets.
-- `phpstan/eng-rulebook-base.neon`: PHP analysis preset.
-- `semgrep/`: focused pattern checks for the languages and boundaries named in each file.
+- `tsconfig/eng-rulebook-base.json`: compiler strictness. `tsconfig/eng-rulebook-node-erasable.json`
+  is a second `extends` entry for code Node runs directly (TS5).
+- `eslint/eng-rulebook-base.mjs`: type-aware typescript-eslint rules for TS1 to TS3, RES1 and COM1.
+  With TypeScript 7 installed they need TypeScript 6 installed as `typescript`.
+- `ruff/eng-rulebook-base.toml`: adds measured rules to Ruff's defaults; needs Ruff 0.16 or later.
+- `mypy/eng-rulebook-base.toml`: strict mypy with error codes for PYTYPE3 and COM1.
+- `phpstan/eng-rulebook-base.neon`: level 10, with a reason required on every ignore.
+- `semgrep/`: pattern rules for the guides named in each file. Validate with
+  `semgrep --validate --config checks/semgrep/`.
 
-Run only integrations relevant to the project, using existing authorized installations. Treat
-pattern matches as leads: inspect input reachability, upstream guards and framework guarantees.
-Warnings are not automatically defects; zero hits are not evidence of complete semantic coverage.
-These snippets do not replace behavioral tests or the audit's independent verification.
-
-There is no universal CI template: reuse the project's own commands and add only checks that
-protect a concrete risk. No profiles or enforcement ledgers are required. Historical calibration
-notes and the retired CI template are preserved in the pre-v10 source snapshot/history.
+A match is a lead: check input reachability, upstream guards and framework guarantees before
+reporting it. Zero hits do not prove the check passes. Before writing a custom rule, prefer the tool
+that already covers the area: `zizmor` for GitHub workflows, `supabase test db` and the Security
+Advisor for Supabase policies, `squawk` for PostgreSQL migrations.

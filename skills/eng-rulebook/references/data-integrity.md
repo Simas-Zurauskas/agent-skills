@@ -3,53 +3,53 @@
 ## Applicability
 
 Persisted state, migrations, quotas, queues, jobs, paid operations, deletion and concurrent edits.
-Equivalent guarantees from transactions, store constraints or managed services are valid.
 
 ## Checks
 
 ### DATA1 — The store arbitrates competing decisions
 
-Enforce uniqueness, ownership/eligibility, quotas and legal state transitions atomically with
-constraints, conditional writes, transactions or locks appropriate to the store. Inspect affected
-rows/results before acting. Separate read-then-write checks can race. Version or lock concurrent
-edits when lost updates violate the contract; do not require optimistic locking for every field.
+Enforce uniqueness, ownership, eligibility, quotas and state transitions with constraints,
+transactions or locks, and re-check preconditions in the write itself (conditional `UPDATE`,
+compare-and-set), then check the affected-row count or `returning`: an earlier check goes stale, and
+under row-level security a write hitting no row is silent. Repeatable Read and Serializable code
+retries on SQLSTATE `40001`. Version or lock edits where a lost update breaks the contract.
 
 ### DATA2 — Claims prove current ownership
 
-For leased work, claiming combines eligibility, lease and attempt budget with a fresh ownership
-identity. Renew if needed and require current ownership on subsequent writes/finalization.
-Recovery issues a new identity. Stale workers and late callbacks cannot resurrect terminal work,
-overwrite winners or reapply effects. Capped-out jobs must reach a visible terminal/recovery
-state. A timer or lease expiry does not prove the old executor stopped; external effects need
-their own idempotency or fencing support.
+Claiming leased work combines eligibility, lease and attempt budget with a fresh ownership identity
+that later writes and finalization must still hold; recovery issues a new one. Stale workers and
+late callbacks cannot resurrect terminal work, overwrite winners or reapply effects, and capped-out
+jobs reach a visible terminal state. Lease expiry does not prove the old executor stopped, so
+external effects need idempotency or fencing. Cleanup never deletes the currently active record.
 
 ### DATA3 — Retryable effects have durable identity
 
-Scope deduplication to the principal and operation, persist it durably, and arbitrate simultaneous
-submissions using real constraints. Repeated keys return the existing outcome; conflicting
-payload reuse needs explicit rejection or defined semantics. Keyless retries must not silently
-claim deduplication. Apply this to paid calls and any repeatable effect where duplicates matter.
+Scope deduplication keys to the principal and operation, persist them, and arbitrate simultaneous
+submissions with real constraints. A repeated key returns the existing outcome; a key reused with
+another payload is rejected ([API2](api-contracts-and-codegen.md) has the statuses). Keyless retries
+do not claim deduplication.
 
 ### DATA4 — Partial work has a recovery path
 
-Persist remote handles/checkpoints so restart resumes rather than re-pays. A timeout after
-submission can mean success; use provider idempotency or reconciliation before retrying.
-Multi-store writes/deletes need transactions or durable recovery intent and reconciliation.
-Do not discard the last recovery pointer before work completes. Make partial failure visible;
-process-local callbacks alone cannot guarantee durable completion.
+Persist remote handles and checkpoints so a restart resumes instead of paying again. A timeout after
+submission can mean success: reconcile or use provider idempotency before retrying. A database write
+plus a message uses an outbox row in the same transaction; the relay can deliver twice, so consumers
+are idempotent. Other multi-store writes and deletes need a transaction or a durable recovery intent
+with reconciliation. Keep the last recovery pointer until work completes; show partial failure.
 
 ### DATA5 — Lifecycle and cleanup preserve invariants
 
-Define terminal transitions, cancellation and late completion behavior. Keep active work and
-recovery evidence safe from TTL cleanup. Guard empty/root/broad deletion scopes; account for
-late uploads, public/derived copies and orphan races. A deletion manifest can allow immediate
-access revocation while cleanup retries. Database driver unset/null semantics matter.
-[Privacy](data-protection.md) owns personal-data lifecycle obligations.
+Define terminal transitions, cancellation and late completion; keep active work and recovery
+evidence safe from TTL cleanup. Guard empty, root and broad deletion scopes; cover late uploads,
+public and derived copies and orphan races. Check driver null handling. Personal data:
+[Privacy](data-protection.md).
 
 ### DATA6 — Migrations preserve data and deployed compatibility
 
-Use versioned executable migrations and verify representative data. Reruns converge or fail
-clearly as an explicitly one-way operation. Imports preserve identity mapping and detect
-collisions. When mixed deployed versions require it, expand/backfill/contract with actual
-completion/rollback criteria; a small compatible migration need not become three releases.
-Check locking/duration and destructive changes against the real data and deployment model.
+Use versioned executable migrations verified on representative data; reruns converge or fail
+clearly, and imports keep identity mapping and detect collisions. When mixed versions run at once,
+expand, backfill and contract with real completion and rollback criteria. Check destructive changes
+on real data. On Postgres, `SET lock_timeout` before DDL; add foreign keys and CHECKs `NOT VALID`,
+then `VALIDATE` in a separate transaction; `CREATE INDEX CONCURRENTLY` outside a transaction; add
+NOT NULL through a validated CHECK. Migrate over a direct connection, not a transaction pooler. Run
+`squawk` where present.

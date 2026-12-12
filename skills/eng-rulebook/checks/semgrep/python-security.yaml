@@ -1,13 +1,11 @@
-# Optional legacy detector; preserve project gates and triage matches using current guides.
+# Optional detector. A match is a lead: check reachability and upstream guards.
 # Semgrep rules for references/security.md (Python) — the gaps ruff's `S` family does not cover.
 #
 # Scope discipline: ruff is the primary Python mechanism (checks/ruff/eng-rulebook-base.toml) and
 # already covers pickle (S301), tarfile extractall (S202), `requests` without timeout (S113),
-# shell=True (S602), unsafe YAML loaders (S506) and the XML family (S313-S320). Duplicating those
-# here would imply two mechanisms where there is one. These rules exist because ruff 0.16.6 has no
-# equivalent — verified by running ruff over the same fixture; see the archived pre-v10 checks/README.md validation notes.
-#
-# Rule ids are `eng-rulebook.<lane>.<slug>` and each message names the rule it enforces.
+# shell=True (S602), unsafe YAML loaders (S506) and the XML family (S313-S319). Duplicating those
+# here would imply two mechanisms where there is one. These rules exist because Ruff 0.17 has no
+# equivalent (a fixture run under 0.16.6 matched nothing; the 0.17 rule index lists none).
 
 rules:
   - id: eng-rulebook.security.python-zip-extract-unbounded

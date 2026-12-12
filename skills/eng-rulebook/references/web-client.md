@@ -2,39 +2,45 @@
 
 ## Applicability
 
-Browser sessions, interactive UI, client data, third-party scripts and web delivery.
-[Security](security.md) owns server authority; browser route guards are user experience only.
+Browser sessions, UI, third-party scripts and web delivery; browser route guards are UX only.
 
 ## Checks
 
 ### WEB1 — Identity changes clear the right state
 
-Keep credentials in storage appropriate to the session design. Clear identity, sensitive caches
-and obsolete in-flight work on sign-out/final rejection, including across tabs when shared.
-Local teardown must work even if the logout request fails. Distinguish a refreshable or transient
-failure from final rejection. Late responses cannot repopulate a previous account's state.
-With rotating refresh credentials, coordinate refresh/replay across the actual sharing scope,
-including bootstrap; bound waiting and replay. Follow the server's real concurrency semantics.
+Apps with personal or business data keep tokens server-side (backend-for-frontend) and give the
+browser only a session cookie set as [SEC7](security.md) says; rotation and DPoP do not stop in-page
+code. Sign-out or final rejection clears identity, caches and in-flight work in every tab, even if
+logout fails; a transient failure is not final. Late responses cannot restore a previous account.
+Coordinate browser-held token refresh across tabs and bootstrap, with bounded replay.
 
 ### WEB2 — Rendering and ambient credentials preserve boundaries
 
-Browser-visible values are public. Server authorization is required regardless of client claims.
-Escape by default; sanitize intentional rich HTML, constrain dangerous URL schemes/redirects,
-and prevent unsafe script/evaluation sinks. Apply effective CSRF protection to ambient-credential
-requests. Third-party scripts execute with origin authority: limit their access to sensitive
-flows and use trusted pinned/integrity-protected delivery where appropriate. Do not mistake
-hidden route names or UI prices for a security boundary.
+Browser-visible values are public, and only the server authorizes. Escape by default, sanitize
+intentional rich HTML, constrain URL schemes and redirects, and block unsafe script sinks; Trusted
+Types (`require-trusted-types-for 'script'`) enforces this, with React 19.3 or later. CSRF:
+[SEC7](security.md). Keep third-party scripts, which run with the origin's authority, out of
+sensitive flows, pinned or integrity-checked.
 
 ### WEB3 — Interaction works for the intended users
 
-Use semantic native controls, accessible names, keyboard operation, visible focus, sensible
-focus movement, contrast/targets and reduced motion where applicable. Allow password/OTP paste
-and assistive technology. Loading, empty, error and permission states must reflect real behavior.
-Exercise important user journeys in a browser when source/tests cannot establish the interaction.
+Use native controls, accessible names, keyboard use, visible focus, contrast, targets and reduced
+motion; allow password and OTP paste. Loading, empty, error and permission states are honest.
+Browser-test key journeys. Since 2025-06-28 the European Accessibility Act requires it for consumer
+e-commerce, banking, transport, e-books, electronic communications and access to audiovisual media,
+apps included; service microenterprises are exempt.
 
 ### WEB4 — Client delivery and failures are diagnosable
 
-Report consequential production failures with bounded, privacy-safe context and build identity.
-Separate expected user errors from operator failures. Bound stale-chunk reload recovery to avoid
-loops. Understand which configuration is inlined into the bundle: restarting a server does not
-change it. Do not ship server credentials through any build-inlining mechanism.
+Report consequential production failures with bounded, privacy-safe context and build identity,
+apart from expected user errors. Bound stale-chunk reload recovery. Bundle-inlined configuration is
+fixed at build time; never ship server credentials that way.
+
+### WEB5 — Write for the installed framework version
+
+Next.js 16: `middleware.ts` is `proxy.ts`; `params`, `searchParams`, `cookies()` and `headers()` are
+awaited; caching is opt-in through `"use cache"` and `revalidateTag` takes a profile; `next build`
+does not lint. With React Compiler on, add `useMemo` or `useCallback` in new code only for precise
+control (a stable effect dependency), test before removing existing ones, follow
+`eslint-plugin-react-hooks` `recommended`, and do not wrap code in `useEffectEvent` to silence the
+lint. Entry-point auth: [SEC1](security.md). Cache scope: [PERF4](performance-and-data-access.md).

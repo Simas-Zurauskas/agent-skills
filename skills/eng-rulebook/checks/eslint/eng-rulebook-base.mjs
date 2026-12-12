@@ -1,21 +1,24 @@
-// ESLint flat-config fragment for references/type-safety.md TS1/TS2.
-//
-// This is a FRAGMENT, not a config: spread it into the repo's own flat config so the repo keeps
-// ownership of files/ignores/parserOptions. Every rule below traces to a line of the standard;
-// where a rule is a judgement call rather than a mechanical one, it is set to "warn" and said so.
+// ESLint flat-config fragment for references/type-safety.md TS1 to TS3. A FRAGMENT, not a config:
+// add it to the repo's own config, which keeps files/ignores/parserOptions. Every rule traces to a
+// line of the standard; a judgement call is set to "warn" and says so.
 //
 // Usage (eslint.config.mjs):
+//   import { defineConfig } from 'eslint/config'
 //   import tseslint from 'typescript-eslint'
-//   import { engRulebookTypeSafety } from './.claude/skills/eng-rulebook/checks/eslint/eng-rulebook-base.mjs'
-//   export default [
-//     ...tseslint.configs.recommendedTypeChecked,   // one compatible project choice
+//   import { engRulebookTypeSafety, engRulebookLinterOptions } from './.claude/skills/eng-rulebook/checks/eslint/eng-rulebook-base.mjs'
+//   export default defineConfig([
+//     tseslint.configs.recommendedTypeChecked,   // one compatible project choice
 //     { languageOptions: { parserOptions: { projectService: true } } },
 //     engRulebookTypeSafety,
-//   ]
+//     engRulebookLinterOptions,
+//   ])
 //
-// This opt-in preset expects type-aware analysis. It does NOT select the project parser/config,
-// because doing so would silently pin a typescript-eslint version inside a library that is copied
-// between repos — version choice stays with the repo (tooling-and-workspace.md).
+// Type-aware analysis is required; the parser and typescript-eslint version stay the repo's choice.
+// ESLint 10 looks up eslint.config.* per linted file's directory: a package with its own config
+// does not inherit this fragment unless that config imports it. With TypeScript 7 installed, the
+// rules need TypeScript 6 as `typescript` ("npm:@typescript/typescript6@^6.0.2") until
+// typescript-eslint supports 7. arrayLiteralTypeAssertions is present in typescript-eslint 8.44; the
+// release that added it is unconfirmed, so delete that option if an older version rejects it.
 
 export const engRulebookTypeSafety = {
   name: 'eng-rulebook/type-safety',
@@ -36,6 +39,7 @@ export const engRulebookTypeSafety = {
     '@typescript-eslint/consistent-type-assertions': ['error', {
       assertionStyle: 'as',
       objectLiteralTypeAssertions: 'never',
+      arrayLiteralTypeAssertions: 'never',   // `[] as Item[]`, the same empty claim
     }],
 
     // comment-standard.md COM1: a bare suppression directive is a defect — the reason string is
@@ -48,11 +52,20 @@ export const engRulebookTypeSafety = {
       minimumDescriptionLength: 10,
     }],
 
-    // WARN, deliberately: a non-null assertion is sometimes the honest expression of an invariant
-    // the compiler cannot see. This preset warns; erroring indiscriminately can produce
-    // suppression comments rather than better types, which is a worse outcome.
+    // WARN, deliberately: a non-null assertion can honestly express an invariant the compiler
+    // cannot see; erroring on all of them breeds suppression comments instead of better types.
     '@typescript-eslint/no-non-null-assertion': 'warn',
+
+    // resilience.md RES1: an unhandled promise and a thrown non-Error both lose the failure.
+    '@typescript-eslint/no-floating-promises': 'error',
+    '@typescript-eslint/only-throw-error': 'error',
   },
+}
+
+// comment-standard.md COM1: a disable directive that suppresses nothing is an error (default: warn).
+export const engRulebookLinterOptions = {
+  name: 'eng-rulebook/linter-options',
+  linterOptions: { reportUnusedDisableDirectives: 'error' },
 }
 
 // Some negative tests deliberately construct invalid values; scope overrides to actual need. Spread this AFTER the

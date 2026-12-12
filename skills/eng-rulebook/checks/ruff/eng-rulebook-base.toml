@@ -1,30 +1,30 @@
 # Optional preset; rules/settings preserved, findings require contextual triage.
-# eng-rulebook — ruff baseline. EXTEND, don't copy.
+# eng-rulebook — ruff baseline. EXTEND, don't copy. Needs Ruff 0.16 or later: it adds to Ruff's
+# default rule set (extend-select) instead of replacing it.
 #
 #   # pyproject.toml
 #   [tool.ruff]
 #   extend = "path/to/eng-rulebook-base.toml"
-#   target-version = "py314"        # align with supported runtimes (PYPKG1)
+#   # leave target-version unset so Ruff reads requires-python (PYPKG1)
 #
-# Enforces: python-typing.md PYTYPE1/PYTYPE3 (typed ignores), PYTYPE3 (exception chaining), PYTYPE3 (mutable
-# defaults); security.md SEC4/SEC5 (deserialization, unsafe loaders), SEC4 (assert as a control);
-# resilience.md RES2 (explicit deadlines, via S113).
-#
-# security.md SEC4/SEC5 (assert as a control) is deliberately NOT enforced here — see the S101 note in
-# the exclusions block at the bottom. No pattern separates a security gate from an internal
-# invariant, so blocking on it would block on a judgement.
+# Enforces: python-typing.md PYTYPE1/PYTYPE3 (typed ignores), PYTYPE2 (TYPE_CHECKING imports used at
+# runtime), PYTYPE3 (exception chaining, mutable defaults); comment-standard.md COM1 (suppression
+# hygiene); security.md SEC4/SEC5 (deserialization, unsafe loaders); resilience.md RES1 (blind
+# except), RES2 (explicit deadlines, via S113). Not S101 (assert): see the exclusions block.
 #
 # SELECTED BY MEASUREMENT, NOT BY TASTE. Every rule below was run over 582 files from three
 # mature Python libraries (flask, httpx, pydantic); families that produced hundreds of findings
 # on idiomatic, correct code were excluded and are listed at the bottom with their counts.
-# See the archived pre-v10 checks/README.md validation notes. Ruff is pre-1.0 — pin the exact version you extend this with.
+# Ruff is pre-1.0 and changes defaults in minor releases — pin the exact version you extend this with.
 
 [lint]
-select = [
+extend-select = [
   # --- suppression hygiene: python-typing.md PYTYPE1/PYTYPE3 -------------------------------------------
   "PGH003",   # blanket `# type: ignore`      202 true positives in product source (validation)
   "PGH004",   # blanket `# noqa`
   "PGH005",   # invalid mock access
+  "RUF100",   # unused suppression (COM1, TOOL2); a Ruff default, listed for traceability
+  "RUF102", "RUF103",   # unknown rule / invalid `# ruff: ignore[...]` suppression comment
 
   # --- deserialization and dynamic execution: security.md SEC4/SEC5 ------------------------------
   "S102",     # exec
@@ -63,6 +63,8 @@ select = [
   "B006",     # mutable default argument — one object shared for the life of the process
   "B904",     # raise without `from` inside except   77 true positives in product source
   "B905",     # zip() without explicit strict=
+  "BLE001",   # blind `except Exception` — resilience.md RES1; a Ruff default, listed for traceability
+  "TC004",    # import used at runtime but only under TYPE_CHECKING — PYTYPE2; a Ruff default
 ]
 
 [lint.per-file-ignores]

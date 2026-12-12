@@ -2,30 +2,28 @@
 
 ## Applicability
 
-Python annotations, static checking, parsing and language traps. Use the project's supported
-interpreter and checker; annotations are not runtime enforcement.
-
-Use the shared TYP checks in [type discipline](type-safety.md) for model ownership, valid
-states and module contracts; the TS-specific checks there do not apply to this language.
+Python annotations, static checking, parsing and language traps. The shared TYP checks in [type
+discipline](type-safety.md) also apply; its TS checks do not.
 
 ## Checks
 
 ### PYTYPE1 — Check relevant bodies and contain Any
 
-A checker may skip unannotated function bodies. Inspect its settings and touched checked scope;
-use useful annotations/check-untyped-body equivalents where needed. Contain dependency Any and
-scoped suppressions, and preserve existing strictness. A checker passing a largely unchecked
-module does not establish correctness.
+mypy skips unannotated function bodies unless `check_untyped_defs` is on. Pyrefly with no
+type-checker configuration (its own, mypy's or pyright's) runs a basic preset that shows only
+high-confidence errors; `pyrefly init` writes one. Read the checker's settings and the touched scope
+before trusting a pass, keep dependency `Any` and suppressions scoped, and keep existing strictness.
 
 ### PYTYPE2 — Validate runtime input explicitly
 
-TypedDict, cast and annotations do not validate dictionaries or external data. Parse at trust
-boundaries. Never use assert for authorization/input validation: optimized execution can remove
-it. Framework-introspected annotations must resolve at runtime, not only behind TYPE_CHECKING.
+TypedDict, cast and annotations do not validate dictionaries or external data; parse at trust
+boundaries. Never use `assert` for authorization or input validation: `-O` removes it. Under Python
+3.14's lazy annotations an import kept under `TYPE_CHECKING` fails when the annotation is first
+evaluated, possibly in production, instead of at import. Do not move imports under `TYPE_CHECKING`
+in Pydantic, FastAPI, SQLAlchemy or dataclass modules; Ruff `TC004` detects the runtime use.
 
 ### PYTYPE3 — Model actual state and error behavior
 
-Use effective exhaustive handling for closed states; dict[Enum, Handler] alone does not prove
-all enum keys exist. Preserve exception causes and distinguish expected errors. Avoid mutable
-default arguments and unintended shared request state. Concurrency correctness cannot rely on
-annotations or assume the GIL provides general synchronization.
+Handle closed states exhaustively and turn on mypy's `exhaustive-match` error code to check it;
+`dict[Enum, Handler]` alone does not prove every member has a key. Avoid mutable default arguments
+and unintended shared request state. Error handling is [RES1](resilience.md)'s.

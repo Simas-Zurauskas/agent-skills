@@ -18,6 +18,8 @@ test('current library is discoverable and malformed references are rejected', as
       const path = join(root, 'references/README.md');
       writeFileSync(path, readFileSync(path, 'utf8').replace('security, sec, auth', 'security, sec, simplicity'));
     }, /Duplicate or reserved alias/],
+    ['long SKILL.md', root => appendFileSync(join(root, 'SKILL.md'), '\n'.repeat(81)), /SKILL\.md has \d+ lines/],
+    ['too many words', root => appendFileSync(join(root, 'README.md'), ' word'.repeat(13001)), /Markdown files total \d+ words/],
   ];
   for (const [name, mutate, expected] of cases) await t.test(name, () => {
     const root = mkdtempSync(join(tmpdir(), 'rulebook-check-'));

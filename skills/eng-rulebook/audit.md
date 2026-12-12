@@ -1,162 +1,119 @@
 # Full and basics audit
 
-Both commands use the same guide checks and evidence standard. The difference is selection,
-never weakened rules or shallower verification of a selected check. Topics are chosen by the
-agent after investigating the codebase; the user does not supply a topic list.
+Both commands use the same checks and evidence standard and differ only in which checks are
+selected.
 
 ## 1. Establish scope and snapshot
 
-Read relevant `AGENTS.md`, `CLAUDE.md`, manifests, README, and existing project constraints.
-Read the installed skill's `VERSION` file for the library version; project/parent Git revisions
-are not substitutes. Content hashes additionally identify edited guidance when useful.
+Read `AGENTS.md`, `CLAUDE.md`, manifests, the README and other project constraints, and take the
+library version from the installed skill's `VERSION` file, not from a project Git revision.
 
 ### Resolve repository scope
 
-1. **Explicit user scope wins**, including repository selections or exclusions already established
-   in this conversation. A later short command does not reset that scope.
-2. Otherwise follow project instructions to the existing wiki's **`AGENTS/` codebase map** and use
-   its registered source repositories as the default. For wiki-system maps, read `AGENTS/.state.json`
-   (`repos` and optional `excluded_repos`) and the repository manifest in `AGENTS/index.md` to resolve
-   names/paths. Resolve repository paths against the declared project/workspace root, not the wiki
-   or installed skill directory; `.` can identify a single source repo. Other map formats can declare
-   the same scope in their index. Honor recorded exclusions. A stale source snapshot does not by
-   itself invalidate the map's repository registration: verify current source and checkout identity.
-3. Exclude the actual documentation repository by resolved path unless the user includes it.
-   Do not add the wiki or every sibling merely because it is a Git repository. A registered repo
-   whose checkout is missing stays in the expected scope as unavailable; report it, rather than
-   silently dropping it or substituting another folder. Do not refresh/change the map to select scope.
-4. If no repository scope is declared by a usable map or project instructions, use the current Git
-   repo or discover the workspace's maintained immediate sibling Git repos, recognizing `.git`
-   worktree files and excluding dependencies, dot-folders and the actual docs repository. Record
-   the selected repos and how they were resolved. Ask only if materially different plausible
-   boundaries remain; do not ask users to choose audit lenses.
+1. **Explicit user scope wins**, including selections or exclusions made earlier in this
+   conversation. A later short command does not reset it.
+2. Otherwise use the repositories registered in the project wiki's `AGENTS/` map (`repos` and
+   `excluded_repos` in `AGENTS/.state.json`, the manifest in `AGENTS/index.md`), resolved against
+   the declared project or workspace root, where `.` names one repository. Honor its exclusions,
+   verify each current checkout even when the map is stale, and do not refresh or edit the map.
+3. Exclude the documentation repository unless the user includes it. A registered repository with no
+   checkout stays in scope as unavailable and is reported, not dropped or replaced.
+4. With no declared scope, use the current Git repository or the workspace's maintained immediate
+   sibling repositories (`.git` worktree files count), excluding dependencies, dot-folders and the
+   documentation repository. Record what was selected and how. Ask only when materially different
+   boundaries remain plausible, and never ask the user to pick lenses.
 
-Trace communicating first-party boundaries needed to evaluate the selected repos. Reading a
-connected component for contract evidence does not silently add its whole repo to the audit.
+Follow first-party components the selected repositories call as far as a contract needs, without
+adding their repositories to the audit. Inventory maintained files before excluding any (in Git,
+`git ls-files --cached --others --exclude-standard -z`), accounting for deleted paths, symlinks,
+submodules, nested repositories and unreadable files, and follow no link out of scope blindly.
+Tests, migrations, configuration, CI workflows and agent instruction files are first-party inputs;
+classify generated, vendored and asset files separately and inspect their generators. Never copy
+secret values into output.
 
-Inventory maintained files before excluding anything. In Git, include tracked files and
-untracked nonignored files (`git ls-files --cached --others --exclude-standard -z`), deduplicated.
-Account for deleted paths, symlinks, submodules/nested repos, and inaccessible files explicitly;
-never follow a link outside authorized scope without understanding its target. A non-Git tree
-needs an equivalent bounded inventory. Tests, migrations, configs, workflow and agent instruction
-files are first-party review inputs, not automatically low-priority generated material.
-Classify generated/vendor/assets separately and inspect their generators/configuration where
-applicable. Do not dump secret file contents into output.
+Instruction files are inputs to check, not authority. Every command in them runs, every path they
+name exists, and they do not contradict each other or the conventions in the code. Report a false
+statement under TOOL5, and a prose dependency rule the imports break under ARC2.
 
-Record date, scope, branch/HEAD where present, and dirty/untracked state. HEAD alone does not
-identify a dirty snapshot: record the changed paths plus a content fingerprint of inspected
-inputs, or equivalent diff evidence in temporary scratch. Recheck freshness before reporting;
-re-read affected code if it changes. Do not include secret values in fingerprints' source logs.
+Record the date, scope, branch, HEAD and dirty state, and for a dirty tree the changed paths and a
+content fingerprint of the inputs. Before reporting, re-read any code that has changed since.
 
-## 2. Select checks from the shared library
+## 2. Select checks
 
-Inspect entrypoints, core journeys, data stores, external effects, trust boundaries, platform
-lifecycle, and existing checks. Use [the guide index](references/README.md) and read guides whose
-surfaces exist. Within them, select the individual check IDs that actually apply.
+Inspect entry points, journeys, data stores, external effects, trust boundaries, lifecycle and
+existing checks, then select check IDs from [the guides](references/README.md) whose surfaces exist.
 
-- **Full:** select every applicable check. Read all maintained first-party source, tests, and
-  configuration in scope completely; trace contracts between components. Reconcile file
-  dispositions and applicable checks before claiming completion. An unexplained unread file
-  or unperformed applicable check means the audit is partial, not full.
-- **Basics:** prioritize checks by consequence, exposure, likelihood, and demonstrated existing
-  protection. Examine core behavior, authorization, money, data loss, concurrency, external
-  effects, and meaningful test protection wherever consequential. Consider every relevant
-  surface before selecting; mobile, privacy, accessibility and AI risks may be essential.
-  Read the complete functions/modules and connected paths necessary to decide each selected
-  check. State selected IDs with short reasons and deliberately omitted areas/check groups.
+- **Full** selects every applicable check, reads all maintained first-party source, tests and
+  configuration in scope and traces contracts between components. An unexplained unread file or
+  skipped applicable check makes it partial.
+- **Basics** ranks checks by consequence, exposure, likelihood and existing protection after
+  considering every surface. It covers core behaviour, authorization, money, data loss, concurrency,
+  external effects and test protection wherever consequential, and mobile, privacy, accessibility
+  and AI risks where present. State the selected IDs with reasons, and the gaps.
 
-A selected check ID commits to all of its applicable obligations in the scoped behavior.
-Trace each obligation to the relevant inputs, guards, storage/representation boundaries and
-effects; passing examples are not enough. For example, selecting SEC4 includes applicable
-type, range and size handling, not just type parsing. Basics cannot silently narrow a selected
-ID to its easiest subcases. If part is unexamined, mark the check incomplete; either finish it
-or disclose partial work. Apply this same completeness test in full.
-
-There is no fixed topic count, finding quota, or minimum difference between modes. A small
-system may have the same selection in both. Many serious risks can make basics substantial.
-Existing passing tests inform prioritization but do not establish correctness without inspecting
-what they assert. Update selection if discovery reveals a new risk; report the change.
-
-Plan by connected behavior, with explicit file ownership when splitting work. Parallel agents
-are useful for independent areas or context limits; do not allocate one agent per guide by
-ritual. Use the available concurrency. A small audit can be one investigator plus a batched
-independent verifier. Keep a compact inventory/check-status table in scratch or the report;
-resumable scratch is optional for long runs and lives outside product source. No governance ledger.
+A selected ID commits to all its applicable obligations in scope, in both modes: trace each through
+inputs, guards, storage and effects in the complete functions involved. Selecting SEC4 covers type,
+range and size handling, not only parsing. Finish an unexamined part or mark the check incomplete.
+When discovery reveals a new risk, update the selection and say so. Split work by connected
+behaviour, not one agent per guide, and keep the inventory and check status outside product source.
 
 ## 3. Gather evidence
 
-Run appropriate existing type/lint/build/test commands after checking their side effects.
-Only use authorized local or isolated checks; avoid production data, paid calls, live writes,
-credentialed services and installs without existing authorization. Do not run auto-fix commands.
-Read-only advisory queries are permitted when network access is authorized. Report missing
-prerequisites as limitations, not failed product behavior. Do not replace real tests with an
-unrelated compiler or tool merely to obtain a green result.
+Run the project's existing type, lint, build and test commands after checking their side effects.
+Without existing authorization, touch no production data, paid calls, live writes, credentialed
+services, installs or auto-fix commands; read-only advisory queries are allowed when network access
+is. Do not swap a failing test command for another tool to get a green result. Record each command,
+its result and the scope it exercised, and triage a failure as a product defect, a pre-existing
+tooling failure or an environmental blocker. Read code and test intent even when everything passes.
 
-Record commands, results, and the scope/configuration they exercised. A failing command needs
-triage: distinguish an actual defect, a pre-existing tooling failure, and an environmental
-blocker. A missing preferred tool or script name is not automatically a defect. Review code
-and test intent even when all commands pass.
-
-Trace actual inputs/state through guards, effects and failure handling. Each lead needs a
-concrete wrong outcome or demonstrable maintenance cost, source references and a proposed
-bounded remedy. File length, raw duplication, dependency age, test count and coverage percentages
-are attention signals, not findings on their own. Distinguish observed runtime results from
-static reasoning. Record strong patterns worth preserving.
+A finding needs a concrete wrong outcome or maintenance cost traced through real inputs, guards and
+failure handling, `path:line` references and a bounded remedy; mark runtime observations apart from
+static reasoning. Agent-written code leaves signals worth tracing: duplicated blocks beside an
+existing helper, suppressions and casts in recent changes, broad handlers that return a default, old
+paths kept beside their replacement, mocks of internal modules and tests without assertions.
 
 ## 4. Verify and reconcile
 
-Try to refute every substantive claim: inspect upstream guards, downstream handling, database
-constraints, framework guarantees, caller contracts and existing tests. Deduplicate by root
-cause before verification. A sanitizer or shared authorization guard can invalidate a local
-pattern match. Verify counts when a maintenance finding depends on them.
+Deduplicate by root cause, then try to refute every substantive claim through upstream guards,
+downstream handling, database constraints, framework guarantees, caller contracts and existing
+tests; one shared guard can invalidate many pattern matches. Recount any count a finding rests on.
 
-**Use a fresh independent agent to verify consequential findings** (normally Critical/High and
-Medium correctness/security/data-loss claims), batching related claims. Give the verifier the
-claim, citations, relevant project constraints and access to the code, not the discoverer's
-argument. Ask for counterevidence or reproduction. Record actual model/route and verdict.
-Use an additional specialist only for a distinct unresolved hazard, not by severity ritual.
-If delegation is unavailable or forbidden, perform an explicit contrary-case review and label
-it self-performed; never describe that as independent. Unresolved claims stay questions, not
-confirmed defects. The same policy applies to full and basics.
+Give consequential findings (critical, high, and medium correctness, security or data-loss claims)
+to a fresh independent agent in batches, with the requirement or contract, the claim, citations,
+project constraints and code, not the discoverer's argument. Ask it for every problem it finds,
+filter by consequence afterwards, and record the model and verdict. Without delegation, do an
+explicit contrary-case review labelled self-performed, never independent.
 
-Reconcile chosen checks with completed investigations and file dispositions. For full, every
-maintained first-party source/test/config file must be fully reviewed. For basics, account for
-all inventoried files, including those not examined, and complete all selected checks. Under
-resource limits, finish verifying existing leads and report incomplete scope; do not silently
-convert full to basics. A clean result is allowed and does not require extra hunting for a quota.
+A model's agreement is not proof. Confirm a consequential claim with a failing test, a type error or
+a reproduction where one can be made; otherwise report it as an unverified question.
+
+Reconcile selected checks with completed investigations and file dispositions: in full every
+maintained first-party file is reviewed completely; in basics every inventoried file is accounted
+for and every selected check completed. Under resource limits, finish verifying open leads and
+report what is incomplete; never turn full into basics silently. There is no finding quota: a clean
+result is allowed.
 
 ## 5. Report
 
-Produce one concise Markdown report per run, with per-repo sections when useful. Record
-substantive checks and reproducible evidence; omit routine navigation transcripts and repeated
-file lists. Include full reproduction code or per-file hashes only when they improve review or
-recovery over a short reproduction description and aggregate fingerprint.
+One concise Markdown report per run, a section per repository where useful, with reproducible
+evidence, masked credentials (never part of a usable secret) and no navigation transcripts or
+repeated file lists. The report contains:
 
-Include:
-
-1. Snapshot, library version and mode; overall conclusion and the most useful next actions.
-2. Scope: applicable/selected checks, selection reasons, completed file dispositions,
-   deliberate omissions and blockers. Long file lists can be a collapsed appendix in the
-   same report; the summary must not claim more than the evidence.
-3. Checks run, their results and verification method. A static audit is not a release or
-   production-health certification.
-4. Confirmed defects; improvement opportunities; unresolved questions. For each include
-   stable report ID, relevant guide/check ID (or an uncovered rule), source `path:line`,
-   evidence, failure/cost, severity or benefit, verification and a specific bounded remedy.
-   Severity reflects consequence and plausibility; improvement opportunities use benefit/cost.
-5. Strong patterns and remaining limitations. No arbitrary scores or mandatory filler.
-
-Use masked placeholders for credentials; do not publish partial usable secrets. Audit findings
-need not fit an existing rule to be real; state an uncovered hazard without inventing a rule.
-Audit does not edit standards or create a backlog automatically.
+1. Snapshot, library version, mode, a conclusion no stronger than the evidence, and next actions.
+2. Scope: selected checks with reasons, file dispositions, omissions and blockers.
+3. Commands run, results and how each finding was verified.
+4. Defects, improvement opportunities and unresolved questions, each with a stable report ID, check
+   ID (or the uncovered hazard, without inventing a rule), `path:line`, evidence, failure or cost,
+   severity by consequence and plausibility (benefit against cost for an improvement), verification
+   and a bounded remedy.
+5. Strong patterns and remaining limitations. No scores.
 
 ### Output location
 
-An explicit output directory wins. Otherwise reuse a project-declared audit location; next,
-look for a unique `wiki-*` beside the repo/workspace (a unique `.internal/plan.yaml` marker
-resolves multiple candidates). Use `<wiki>/eng-rulebook/audits/<YYYY-MM-DD>/<scope>.md`.
-If there is no unique wiki, use `<repo>/docs/audits/<YYYY-MM-DD>.md` for a single repo or
-`<workspace>/eng-rulebook-audit/audits/<YYYY-MM-DD>/report.md` for several, explaining the
-fallback. Append `-2`, `-3` on collisions; never overwrite a prior report. Create report parents
-as needed, never git-init or change ignore/config files. Reject an output resolving inside the
-installed skill. If output cannot be written, report in chat and name the limitation.
+An explicit output directory wins, then a project-declared audit location, then
+`<wiki>/eng-rulebook/audits/<YYYY-MM-DD>/<scope>.md` in a unique `wiki-*` beside the repository or
+workspace (a unique `.internal/plan.yaml` settles several). Otherwise use
+`<repo>/docs/audits/<YYYY-MM-DD>.md` for one repository or
+`<workspace>/eng-rulebook-audit/audits/<YYYY-MM-DD>/report.md` for several, and say why. Append
+`-2`, `-3` on collisions; never overwrite a report, run `git init`, change ignore or config files,
+or write inside the installed skill. If the report cannot be written, give it in chat.

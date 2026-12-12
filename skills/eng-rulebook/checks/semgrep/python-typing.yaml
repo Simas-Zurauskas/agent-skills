@@ -1,4 +1,4 @@
-# Optional legacy detector; preserve project gates and triage matches using current guides.
+# Optional detector. A match is a lead: check reachability and upstream guards.
 # Semgrep rules for references/python-typing.md — the gaps ruff does not cover.
 #
 # ruff PGH003/PGH004 already reject bare `# type: ignore` and `# noqa` (python-typing.md checks) and

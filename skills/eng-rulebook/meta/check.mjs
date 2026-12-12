@@ -4,6 +4,10 @@ import { readFileSync, readdirSync, existsSync, statSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+// The library may not grow (references/_authoring.md). v14 had 83 SKILL.md lines and 12,849 words.
+const MAX_SKILL_LINES = 80;
+const MAX_DOC_WORDS = 13000;
+
 export function validate(root) {
   const errors = [];
   const read = p => readFileSync(join(root, p), 'utf8');
@@ -31,11 +35,15 @@ export function validate(root) {
   }
   const skill = read('SKILL.md');
   if (!/^---\nname: eng-rulebook\ndescription: '[^\n]+'\n---\n/.test(skill)) errors.push('SKILL.md needs valid quoted name/description frontmatter');
+  const skillLines = (skill.match(/\n/g) || []).length;
+  if (skillLines > MAX_SKILL_LINES) errors.push(`SKILL.md has ${skillLines} lines; the cap is ${MAX_SKILL_LINES}`);
   if (!/^[1-9][0-9]*\n?$/.test(read('VERSION'))) errors.push('VERSION must be a positive integer');
   const docs = ['SKILL.md', 'README.md', 'audit.md', 'review.md', 'MIGRATION.md', 'checks/README.md', ...readdirSync(join(root, 'references')).filter(f => f.endsWith('.md')).map(f => `references/${f}`)];
+  let words = 0;
   const slug = s => s.toLowerCase().replace(/[^\p{L}\p{N}_\-\s]/gu, '').trim().replace(/\s/g, '-');
   for (const file of docs) {
     const src = read(file);
+    words += src.split(/\s+/).filter(Boolean).length;
     for (const [, link] of src.matchAll(/\[[^\]\n]+\]\(([^)\s]+)\)/g)) {
       if (/^[a-z]+:|^\/\//i.test(link)) continue;
       const [path, anchor] = link.split('#');
@@ -47,12 +55,13 @@ export function validate(root) {
       }
     }
   }
-  return { errors, guides: guides.length, checks: ids.size };
+  if (words > MAX_DOC_WORDS) errors.push(`Markdown files total ${words} words; the cap is ${MAX_DOC_WORDS}`);
+  return { errors, guides: guides.length, checks: ids.size, words };
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const result = validate(resolve(dirname(fileURLToPath(import.meta.url)), '..'));
   for (const error of result.errors) console.error(error);
-  console.log(`${result.errors.length ? 'FAIL' : 'OK'}: ${result.guides} guides, ${result.checks} checks; ${result.errors.length} structural errors. Semantic preservation needs behavioral review.`);
+  console.log(`${result.errors.length ? 'FAIL' : 'OK'}: ${result.guides} guides, ${result.checks} checks, ${result.words} words; ${result.errors.length} structural errors. Semantic preservation needs behavioral review.`);
   process.exitCode = result.errors.length ? 1 : 0;
 }

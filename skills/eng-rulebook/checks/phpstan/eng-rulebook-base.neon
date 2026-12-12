@@ -1,9 +1,13 @@
-# Optional strict preset for PHPTYPE1/PHPTYPE2; existing settings preserved.
-# Include from the project config and set paths there. Align phpVersion with deployed runtimes.
+# Optional strict preset for PHPTYPE1/PHPTYPE2 and COM1; existing settings preserved.
+# Include from the project config and set paths there. phpVersion is left unset so PHPStan reads
+# config.platform.php from composer.json; a project deploying several versions sets a min/max range.
 # Level 10 is this preset choice, not a universal requirement or required profile declaration.
-# Do not regenerate a baseline merely to conceal new failures.
+# reportIgnoresWithoutComments (PHPStan 2.1.41+) requires a reason in parentheses on every
+# @phpstan-ignore and rejects @phpstan-ignore-line and @phpstan-ignore-next-line outright.
+# Applications may add `projectType: closed` (PHPStan 2.4). Bleeding edge changes results in minor
+# versions; enabling it is the project's choice. Do not regenerate a baseline to hide new failures.
 parameters:
     level: 10
-    phpVersion: 80400
     reportUnmatchedIgnoredErrors: true
+    reportIgnoresWithoutComments: true
     treatPhpDocTypesAsCertain: false

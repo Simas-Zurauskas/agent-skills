@@ -1,22 +1,26 @@
-# v10 consolidation
+# Migration notes
 
-v10 replaces eng-rulebook v9 and eng-rulebook-lean v3 with one discoverable `eng-rulebook`.
-There is no second lean skill or redirect. `audit` selects all applicable checks; `audit basics`
-selects priority checks from the same guides. Explicit topics belong to `guide`, not audit.
-`profile` and governance bookkeeping are retired. Existing project decisions/gates are still
-inputs; never delete project profiles, reports, or CI configuration as an adoption step.
+## v15
 
-Old source versions must be preserved before migration (Git history or an external snapshot).
-v10 intentionally changes the guide structure: old numeric section references are not current
-check IDs. Rechecks use the original claim/evidence and recorded version; a removed obligation
-is `rule-changed`, not proof of a code fix. Historical reports are not
-rewritten to appear current. A missing old version is a verification limitation.
+- No ID is retired or renumbered. Gained obligations: SIM1–SIM5, SIM7, TEST1, TEST3, TEST4, TEST6,
+  TEST7, ARC1, ARC2, COM1–COM3, TOOL1, TOOL2, TOOL5, TS1–TS3, SEC1–SEC7, BUILD1–BUILD4, CFG2, CFG3,
+  PRIV1, PRIV3, DATA1, DATA2, DATA4, DATA6, PERF1, PERF2, PERF4, PERF5, RES1–RES5, API2, API3, OBS2,
+  WEB1–WEB3, MOB1, MOB3, MOB5, AI1–AI3, AI5, PYTYPE1–3, PYPKG1–3, PHPTYPE3, PHPPKG1, PHPRUN2–3; a
+  failure of a new obligation is a new finding, never `regressed`.
+- Moved (cite both IDs, keep the report ID): weakened gates TEST7 to TEST9, CSRF WEB2 to SEC7, mass
+  assignment API2 to SEC4, timing-safe comparison PHPTYPE3 to SEC3, installed-client contracts MOB3
+  to API3, billable timeouts RES3 and AI4 to DATA4.
+- Removed or relaxed, so a finding resting on one is `rule-changed`: SIM2 saying research was
+  unavailable; COM1 a reason per suppression (now the error it silences); TEST4 diagnostic names and
+  messages; TEST6 documented service or device prerequisites; TEST7 measured test-speed claims;
+  TEST8 the meta-test ban; CFG2 the list of exposure channels; BUILD3 keeping the authorized release
+  process; WEB1 server refresh semantics; WEB3 focus movement and assistive technology; AI5 recorded limits.
+- Opt-in presets report more after updating: Ruff extends its defaults (0.16 or later), mypy adds
+  four error codes, PHPStan wants a comment on every ignore and rejects `@phpstan-ignore-line` and
+  `-next-line`, ESLint flags floating promises and thrown non-errors.
 
-Merge useful lean code-quality/architecture guidance into simplicity and architecture, error
-semantics into resilience, and lean testing into the shared testing guide. Keep substantive
-security, integrity, client lifecycle, platform, privacy and build protections. Existing optional
-`checks/` exports remain available; they are not automatically imposed on projects.
+## v10
 
-Remove obsolete lean discovery links only after the combined skill and behavioral trials pass.
-Update active callers that depend on the retired skill; preserve unrelated changes and history.
-The common YAML frontmatter remains compatible with both Claude and Codex.
+v10 merged eng-rulebook v9 and eng-rulebook-lean v3 into this skill, with no lean skill or redirect,
+and renumbered the guides: old numeric section references are not check IDs. `profile` is retired:
+use existing project facts and ask only for consequential information the code cannot establish.

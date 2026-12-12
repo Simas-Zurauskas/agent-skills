@@ -2,49 +2,40 @@
 
 ## Applicability
 
-Module responsibilities, new feature areas, client state, services and cross-repo seams.
-Work with the existing architecture unless a concrete failure or change cost warrants revision.
+Module responsibilities, new feature areas, client state, services and cross-repository seams.
 
 ## Checks
 
 ### ARC1 — Make responsibilities findable
 
-Locate a behavior and its authoritative rules without searching competing implementations.
-Use coherent domain/module boundaries as the system grows; a small program may stay flat.
-Entrypoints can implement simple behavior directly. Extract domain logic or data access when
-it reduces coupling or allows actual reuse/testing, not to satisfy a layer-count convention.
-Before copying a pattern, inspect a representative maintained implementation and its callers;
-the first search match may be legacy code still in use but unsuitable for new work. Place new
-behavior with its owning feature/module under current conventions, with related contracts and
-tests easy to locate. No universal folder tree or physical test colocation is required.
+A reader finds a behaviour and its authoritative rules without searching competing implementations.
+Before copying a pattern, inspect a maintained implementation and its callers: the first search
+match may be legacy code still in use but unsuitable for new work. Place new behaviour with the
+module that owns it. A new module passes [SIM3](simplicity.md)'s interface test and has tests at
+that interface.
 
 ### ARC2 — Bound coupling and effects
 
-Avoid accidental dependency cycles, imports through another package's private internals, and
-shared modules that mix unrelated policies. Keep significant external effects and domain rules
-understandable. SDK wrappers are useful for shared policy or replacement boundaries, but are
-not compulsory for every call. Existing framework-native patterns are valid architecture.
-Extract shared modules for actual shared ownership; avoid unrelated utility collections,
-speculative layers and one-function files that force readers to reconstruct a simple flow.
-File splitting should improve cohesion or safe change, not merely fit an agent context window.
+Avoid dependency cycles, imports of another package's internals, and shared modules mixing unrelated
+policies. Where the repository has `.dependency-cruiser.*`, `.importlinter` or a Deptrac config
+(`deptrac.php` by default), run it on the change (`npx dependency-cruiser <dirs>`, `lint-imports`,
+`vendor/bin/deptrac analyse`). Check a dependency rule stated only in prose (AGENTS.md, README)
+against the imports before relying on it.
 
 ### ARC3 — State has a real lifetime and owner
 
-Anything that must survive restart, concurrent requests, account switches or multiple instances
-needs appropriate ownership and storage. Process memory is fine for explicitly ephemeral state,
-not durable jobs, global quotas or authoritative sessions. Separate server data from editable
-UI drafts; use the framework/query layer's cache behavior rather than creating competing copies.
+State that must survive restarts, concurrent requests, account switches or multiple instances needs
+an owner and storage to match; process memory holds only explicitly ephemeral state. Keep server
+data apart from editable UI drafts, and use the query layer's cache, not a competing copy.
 
 ### ARC4 — Growth mechanisms solve observed needs
 
-A queue, service split, cache, event bus or generalized workflow must address a real constraint
-or required guarantee. Prefer existing platform support and a cohesive application until the
-need is established. Slow work can stay on a request path when bounded and compatible with the
-user's latency contract; important work that outlives the request needs durable ownership.
+A queue, service split, cache, event bus or generic workflow answers a real constraint or required
+guarantee; until then prefer platform support and one cohesive application. Work that outlives the
+request needs durable ownership.
 
 ### ARC5 — Boundaries permit safe evolution
 
-Identify callers and independently deployed consumers before changing schemas or interfaces.
-Review failure propagation and state handoffs across modules/repos. Keep deployment and recovery
-compatible with the actual rollout; a temporary dual path can be intentional. Use [contracts](api-contracts-and-codegen.md)
-and [integrity](data-integrity.md) for the concrete guarantees.
+Identify callers and independently deployed consumers before changing schemas or interfaces, and
+keep failure propagation, deployment and recovery compatible with the actual rollout. Concrete
+guarantees are in [contracts](api-contracts-and-codegen.md) and [integrity](data-integrity.md).

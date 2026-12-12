@@ -5,79 +5,74 @@ description: 'Apply engineering guidance before nontrivial development or refact
 
 # Engineering rulebook
 
-One shared library for development and review. Start from the user's requested outcome,
-existing project instructions, and actual code. This skill does not assume a particular
-team size, framework, repo layout, wiki, or compliance regime.
+Engineering checks for writing and reviewing code. The user's request, the project's own
+instructions and the code as it stands come first; this skill covers what they leave open.
 
 ## Commands
 
 | Invocation | Action |
 | --- | --- |
-| Automatic during development, or bare `eng-rulebook` with a development task | Apply the common principles below; select guides from [the index](references/README.md) before implementing. |
-| `guide <topic> [topic…]`, or `<topic> [topic…]` | Read the requested guides. Guidance alone does not authorize implementation. |
-| `check [ref]` | Follow [change review](review.md#check). |
-| `audit` | Follow [the audit procedure](audit.md); select every applicable check. |
-| `audit basics` | Same procedure and checks; select the most consequential applicable checks. |
-| `recheck <report>` | Follow [report verification](review.md#recheck). |
+| Automatic during development, or bare `eng-rulebook` with a task | Apply the principles and workflow below. |
+| `guide <topic> [topic…]`, or `<topic> [topic…]` | Read those guides from [the index](references/README.md). Reading one does not authorize a change. |
+| `check [ref]` | [Review a change](review.md#check). |
+| `audit` | [Audit](audit.md) against every applicable check. |
+| `audit basics` | Same procedure and evidence standard, for the most consequential applicable checks. |
+| `recheck <report>` | [Verify an earlier report](review.md#recheck). |
 
-Use `$eng-rulebook …` in Codex or `/eng-rulebook …` in Claude. Both load this same source.
-**Audits take no topic arguments.** If an old `audit security`-style invocation is supplied,
-explain the supported commands and ask which audit mode is intended; do not silently broaden
-or narrow the request. `all` remains a full-audit alias. `profile` is retired: use existing
-project facts and ask only for consequential information the code cannot establish.
+`$eng-rulebook …` in Codex, `/eng-rulebook …` in Claude. Audits take no topic arguments: for an
+`audit security`-style request, name the commands and ask which is meant (`all` is an alias of
+`audit`). [audit.md](audit.md#resolve-repository-scope) decides which repositories an audit covers.
 
-For audits without an explicit repository selection, use the source repositories registered in
-the project's wiki `AGENTS/` map before discovering siblings. Existing user scope takes precedence;
-the [audit scope resolution](audit.md#resolve-repository-scope) defines the fallback and exclusions.
+## Principles
 
-## Common principles — apply on every development task
+- **Change what the request needs and nothing else.** No unrequested features, options,
+  abstractions, refactors, documentation, type annotations or error handling, and no edits to files
+  the task does not need. A test of the behaviour you changed is in scope; its expected values come
+  from the requirement, not from running the code.
+- **Reuse before you write.** Before adding a helper, hook, endpoint, type or dependency, search the
+  repository for code that already does the job, including code you wrote earlier in this session,
+  and check the framework and installed packages. Read a candidate to confirm it fits. When you
+  write a second implementation anyway, say why. An API or package name recalled from memory is a
+  guess: read the installed version (the guides' version facts date from 2026-12), and confirm a
+  new dependency in its registry.
+- **Prefer plain code that keeps the guarantees.** Direct code and a little repetition cost less
+  than a wrapper, option or layer with no present use. Plain never means dropping authorization,
+  boundary validation, data integrity, compatibility or recovery.
+- **When documents and code disagree, follow the code and report it.** Where an instruction file,
+  comment or doc states one convention and the existing code uses another, follow the existing
+  code, and in your final report point out each inconsistency you found. Where they disagree about
+  a requirement (security, money, data handling), raise it before building on either.
+- **Make the code right, not the check green.** Do not special-case tests or the test environment.
+  Do not delete, skip or loosen a test, regenerate expected output, add a suppression or cast, or
+  catch an error and return a default, to make a check pass. When a test and the requirement
+  disagree, stop and report the conflict.
 
-- Build the smallest understandable solution satisfying the requested behavior. Preserve
-  authorization, data integrity, compatibility, and necessary recovery; fewer lines alone
-  do not demonstrate simplicity.
-- Inspect existing code, framework/platform features, and installed packages before adding
-  mechanisms. Research credible packages before building substantial commodity functionality;
-  compare their ownership cost with a small custom solution. See [simplicity](references/simplicity.md).
-- Add an abstraction, wrapper, dependency, configuration option, or service when it solves a
-  present problem. Moderate duplication and direct code can be cheaper than indirection.
-- Identify the changed behavior and inspect existing tests first. Reuse or strengthen useful
-  protection; add cases for meaningful gaps. No new test is needed when existing checks
-  already demonstrate the required behavior. See [testing](references/testing.md).
-- Select verification by consequence, reachability, and blast radius. Do not add unrelated
-  safeguards or refactors to make a small task satisfy a universal template.
-- Follow project requirements and conventions. Surface a consequential conflict; do not
-  silently weaken an existing gate or migrate an entire repo to a preferred idiom.
+## Workflow
 
-## Development workflow
+1. **Look first.** Read the entry points, callers and existing tests of the behaviour you will
+   change, and a current example of the pattern you will follow (the first search hit may be
+   legacy). Pick guides from [the index](references/README.md) by what the change touches, usually
+   one to three, and read the checks that apply; pass their paths to any agent you delegate the
+   change to. For a change to authorization, money, stored data, a public contract or recovery,
+   note what must stay true and what must be rejected, and settle a consequential ambiguity with
+   the user first.
+2. **Build in small steps.** When a check first passes, commit or save the diff so a working state
+   is not overwritten. After two failed attempts at the same failure, stop editing, re-read the
+   requirement and the failing check, then change approach or report the conflict.
+3. **Read your diff.** Every changed file and hunk traces to the request; revert the rest or name
+   it in the report.
+4. **Report.** What changed. The commands you ran and their results. What you did not run or could
+   not verify. Every shortcut and deviation: special cases, suppressions, casts, skipped or edited
+   tests, new dependencies, instructions you did not follow and why. Each mismatch between
+   documents and code. Improvements you saw and did not make.
 
-1. Inspect the task's entrypoints, callers, boundaries, and existing checks. Verify which nearby
-   implementation reflects current conventions before copying it. Use the
-   [single guide index](references/README.md) to choose relevant guides and read their
-   applicable checks before writing. Explicit guide requests use the index's topic resolution.
-   For consequential changes, identify what must remain true, what must be rejected, and which
-   interactions could break those guarantees. Use existing requirements/contracts; resolve
-   consequential ambiguity before implementing. Brief working notes suffice; no new spec is required.
-2. Load as much as the real risk requires, without a fixed guide cap. Cross-references are
-   invitations to inspect a relevant boundary, not instructions to load the whole library.
-   Pass applicable guide paths to implementation agents when delegation is warranted.
-3. Implement within the authorized scope. Review the result against the selected checks,
-   exercise the meaningful behavior, and inspect the diff for unnecessary mechanisms/tests.
-   When the change could materially affect authorization, money, data integrity, compatibility
-   or recovery, use a fresh independent verifier where available and permitted. Have it derive
-   expected behavior from requirements, inspect affected callers/boundaries, and attempt to
-   refute findings with concrete evidence. Scale verification to the actual reachable risk;
-   a different model is not required. Disclose when verification is self-performed.
-4. Report what changed, actual verification, and material limitations. No per-rule receipt,
-   profile, ledger, or automatic audit. Revisit relevant checks when scope changes.
+## Review commands
 
-## Review discipline
+`check` answers in chat; `audit` and `recheck` write one report. None authorizes fixes, deployment,
+new CI gates or installs. A missing tool, a file size, a count or a preferred idiom is not a finding
+without a concrete wrong outcome or maintenance cost.
 
-Audits and rechecks write reports only; `check` responds in chat unless a report is requested.
-None authorizes fixes, deployment, new CI gates, or package installation. Use the project's
-existing tools and honor its execution permissions. A skill is guidance, not a claim of
-mechanically enforced compliance.
+## Maintaining this skill
 
-Keep the shared installation unchanged while using it on a project. An explicit request to
-maintain this skill authorizes editing its source: read [authoring](references/_authoring.md),
-then run `node meta/check.mjs` and the relevant behavioral checks. Preserve Claude and Codex
-compatibility and any pre-existing work.
+Do not edit the installed skill while using it on a project. To change the skill itself, read
+[authoring](references/_authoring.md) and run `node meta/check.mjs`.

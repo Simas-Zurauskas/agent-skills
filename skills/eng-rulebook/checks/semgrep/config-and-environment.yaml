@@ -1,11 +1,7 @@
-# Optional legacy detector; preserve project gates and triage matches using current guides.
+# Optional detector. A match is a lead: check reachability and upstream guards.
 # Semgrep rules for references/config-and-environment.md
-#
-# Each rule id is `eng-rulebook.<lane>.<slug>` and each message names the rule it enforces, so a CI
-# failure is traceable to a line of the standard rather than to an unexplained lint id.
-#
-# Tested against a labelled fixture and real repositories before shipping — see
-# the archived pre-v10 checks/README.md validation notes.
+# Each message names the guide check it enforces. env-number-fail-open was tested against a
+# labelled fixture and real repositories; secret-with-public-prefix only against a labelled fixture.
 
 rules:
   - id: eng-rulebook.config-and-environment.env-number-fail-open
@@ -35,3 +31,10 @@ rules:
       - pattern: parseInt(process.env.$V)
       - pattern: parseInt(process.env.$V, $RADIX)
       - pattern: parseFloat(process.env.$V)
+
+  - id: eng-rulebook.config-and-environment.secret-with-public-prefix
+    languages: [generic]
+    severity: WARNING
+    message: >-
+      config-and-environment.md CFG2, security.md SEC3: A variable with a client-exposed prefix (NEXT_PUBLIC_, EXPO_PUBLIC_, VITE_, REACT_APP_) is inlined into the shipped bundle, so a secret, service-role, private or password value under that prefix is public. Move it to a server-only variable and rotate it.
+    pattern-regex: '\b(NEXT_PUBLIC|EXPO_PUBLIC|VITE|REACT_APP)_[A-Z0-9_]*(SECRET|SERVICE_ROLE|PRIVATE_KEY|PASSWORD)(_KEY|_TOKEN)?\b'

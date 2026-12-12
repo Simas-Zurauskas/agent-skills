@@ -2,46 +2,55 @@
 
 ## Applicability
 
-Adding/updating dependencies, CI/release code, install hooks, artifact delivery and build identity.
-Existing controls remain authoritative. New controls follow the actual trust boundary, not
-mandatory profiles, attestations or a compliance score.
+Adding or updating dependencies, CI and release code, install hooks, artifacts and build identity.
 
 ## Checks
 
 ### BUILD1 — Admit authentic, suitable dependencies
 
-Apply [simplicity](simplicity.md) before adding a dependency. Verify its real package/source,
-version/API, maintenance, relevant advisories and transitive footprint using current primary
-sources. AI-suggested names may be nonexistent or malicious. Use locked/frozen resolution and
-appropriate integrity checks; reproducibility alone does not establish trust. Private namespaces
-must not resolve unexpectedly to public packages. Review install-time code/plugins and allow
-needed execution deliberately. Release cooldowns may help but are not universal or a reason to
-blindly delay necessary security fixes.
+Confirm a new dependency in its registry (`npm view <pkg> name version time repository`,
+`pip index versions <pkg>`, `composer show -a <pkg>`): real history, matching repository, no
+near-name of a popular package, and the import name maps to it. Check maintenance, advisories and
+transitive footprint. Install from a lockfile; private namespaces never resolve to public packages.
+Keep a release-age window of at least one day in the manager's unit and file: npm `min-release-age`
+(days, `.npmrc`), pnpm `minimumReleaseAge` (minutes, default 1440, `pnpm-workspace.yaml`), Bun
+`minimumReleaseAge` (seconds, `bunfig.toml`), uv `exclude-newer` (duration), Composer
+`config.policy.cooldown.period`. Urgent fixes use a per-package exclusion with a comment giving the
+reason and date, never a disabled window: npm `min-release-age-exclude`, pnpm
+`minimumReleaseAgeExclude`, Bun `minimumReleaseAgeExcludes`, uv `exclude-newer-package`
+(`<pkg> = false`), `composer update --no-cooldown <vendor/pkg>`. Install-time code is default-deny:
+npm `allowScripts`, pnpm `allowBuilds`, Bun `trustedDependencies`, Composer `allow-plugins`; no git,
+URL or tarball dependency without a reason. Do not write pnpm's removed `onlyBuiltDependencies` or
+disable Composer's policy.
 
 ### BUILD2 — Build inputs and credentials have controlled authority
 
-Treat workflows and agent/build instructions as privileged inputs. Use immutable identities for
-consequential third-party actions/images/tools; runtime downloads need comparable trust/integrity.
-Scope workflow tokens/secrets to the jobs that need them. Do not interpolate untrusted event
-strings into shell code. Outside-contributor code must not run with privileged credentials/write
-scope; check checkout refs, approval boundaries and caches/artifacts crossing trust levels.
+Workflows and agent or build instructions are privileged inputs; scope tokens and secrets per job.
+In GitHub Actions, no `pull_request_target`, `workflow_run` or `issue_comment` job checks out or
+builds pull-request code; `${{ github.event.* }}` text never goes into `run:`; release workflows
+restore no cache and untrusted triggers write none; a privileged job never executes an artifact from
+an untrusted run; checkout sets `persist-credentials: false`. Pin third-party actions to a 40-hex
+SHA from the upstream's own history, or a committed workflow lockfile, kept current by an update
+bot. Pin images and downloaded tools too. Run `zizmor`.
 
 ### BUILD3 — Release identity is constrained
 
-Prefer supported short-lived workload identity to broad static keys. Bind federation to the
-intended repository and ref/environment, not only the organization. Scope/rotate unavoidable
-static credentials. Review who can publish and what code they cause to run. Do not silently
-replace the project's authorized release process with a preferred platform architecture.
+Prefer short-lived workload identity bound to the repository and ref or environment; scope and
+rotate any static keys. `id-token: write` sits only on a minimal publish job that installs nothing,
+restores no cache and runs no tests. Review who can publish. Provenance shows which workflow
+published, not that the code is safe; for npm prefer staged publishing with a stage-only trusted
+publisher and tokens disallowed.
 
 ### BUILD4 — Verify artifacts when trust depends on provenance
 
-Where consumers rely on signatures/provenance, bind verification to the artifact digest and
-expected signer/issuer, and reject missing required evidence or mismatches. Dependency inventories, if required, derive
-from the resolved artifact. Do not impose an SBOM/signing program on every small app merely to
-satisfy this guide. On a build compromise, assess affected published artifacts and all credentials
-reachable by the compromised runner, not only the ones known to have been used. Treat those
-credentials as exposed and revoke/rotate them; rebuild affected artifacts from trusted inputs.
+Where consumers rely on signatures or provenance, verify against the artifact digest and expected
+signer and issuer, rejecting gaps and mismatches; derive inventories from the resolved artifact.
+After a compromise, deprecate or yank versions published during it, rebuild affected artifacts from
+trusted inputs and rotate every credential the runner or machine could read or mint (environment,
+files, cloud metadata, OIDC audiences) in one pass, then verify the old ones are rejected.
 
-## Source
+### BUILD5 — Runtimes and frameworks still receive security fixes
 
-[OpenSSF dependency evaluation](https://best.openssf.org/Concise-Guide-for-Evaluating-Open-Source-Software.html)
+Deployed runtimes (Node, PHP, Python) and internet-facing frameworks are on a supported line at or
+above the latest security release. Read the installed version and the current advisory, not memory.
+Unused Server Actions do not make a React Server Components flaw unreachable.

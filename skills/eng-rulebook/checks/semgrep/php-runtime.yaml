@@ -1,4 +1,4 @@
-# Optional legacy detector; preserve project gates and triage matches using current guides.
+# Optional detector. A match is a lead: check reachability and upstream guards.
 # Semgrep rules for references/php-runtime.md PHPRUN4 and resilience.md RES2.
 
 rules:

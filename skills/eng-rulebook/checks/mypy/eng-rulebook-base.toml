@@ -1,11 +1,13 @@
-# Optional strict preset for PYTYPE1/PYTYPE2, not a required adoption bundle.
-# Existing settings are preserved; align python_version with supported project runtimes.
+# Optional strict preset for PYTYPE1/PYTYPE3 and COM1, not a required adoption bundle.
+# Existing settings are preserved. Set python_version in the project to the lowest supported runtime.
 # Scope untyped dependency exceptions rather than disabling import checking globally.
 # check_untyped_defs includes bodies that an annotated-functions-only setup misses.
 # Explicit Any restrictions may need bounded exceptions; do not manufacture wrapper layers.
+# Checked against mypy 2.x; mypy 1.13 rejects "exhaustive-match" (it checks match statements only).
+# Further codes to consider per project: "truthy-bool", "redundant-expr", "deprecated".
 [tool.mypy]
-python_version = "3.14"
 strict = true
+enable_error_code = ["ignore-without-code", "exhaustive-match", "possibly-undefined", "unused-awaitable"]
 warn_unreachable      = true
 disallow_any_explicit = true
 check_untyped_defs    = true

@@ -2,33 +2,32 @@
 
 ## Applicability
 
-Comments, suppression directives, generated contracts and non-obvious code constraints.
-Formatting and comment length alone are not audit findings.
+Comments, docstrings, suppression directives, generated contracts and non-obvious constraints.
 
 ## Checks
 
 ### COM1 — Preserve machine-consumed meaning
 
-Do not remove license/tool markers, annotations, codegen contracts or suppression directives as
-"noise" without checking their consumers. Contract comment changes may require regeneration.
-Keep suppressions specific with a real reason; an explanation does not make unsafe code correct.
+Check consumers before removing license or tool markers, annotations, codegen contracts or
+suppression directives; a changed contract comment may need regeneration. A new suppression names
+the checker error it silences, found by removing it and running the checker; delete one for an error
+the checker does not raise. [TOOL2](tooling-and-workspace.md) has the settings that make stale
+suppressions fail.
 
 ### COM2 — Explain what the code cannot express
 
-Record surprising invariants, units, ordering/race/platform and lifecycle constraints, and
-deliberate tradeoffs near the edit point. Explain why seemingly unnecessary code must remain
-when its protection is not evident. Prefer useful names to narrating obvious code. Establish
-rationale from code, tests or maintained decisions; do not invent a plausible story.
-
-Link to maintained project authority rather than copying a specification into multiple comments.
-Keep current intent, not change-history essays or a transcript of the agent's work. No mandatory
-wiki, external-link ban or comment quota. TODOs explain actual missing work or its trigger,
-without inventing a tracking ritual for every note.
+Record surprising invariants, units, ordering, race, platform and lifecycle constraints, and
+deliberate tradeoffs at the code they govern, including why code that looks unnecessary must stay.
+Prefer a clear name to a comment that narrates the code. Take the rationale from code, tests or
+maintained decisions; do not invent one. Link to the maintained source instead of copying a
+specification into comments. A documented contract (a docstring's "raises", `@throws`, PHPDoc, a
+spec comment) is an obligation the change keeps or updates.  Write current intent: no change history
+and no comments about the edit itself ("updated to use X as requested"). A TODO names the missing
+work or what triggers it.
 
 ### COM3 — Changed code and comments remain consistent
 
-Treat existing comments as claims to verify against code, callers, tests and project authority.
-Resolve meaningful contradictions before copying a pattern or removing a protection. Update
-or remove affected stale comments/docs when behavior or instructions change. A false
-load-bearing comment can cause a defect; demonstrate that scenario. Harmless prose polish is an opportunity, not a security
-finding. Do not demand unrelated documentation edits as part of a small change.
+Read each comment in the region you change and update or delete what no longer matches. Treat
+existing comments as claims to check against code, callers and tests before copying a pattern or
+removing a protection. Report a stale comment as a defect only with the wrong change it would cause.
+Instruction files are [TOOL5](tooling-and-workspace.md)'s.
