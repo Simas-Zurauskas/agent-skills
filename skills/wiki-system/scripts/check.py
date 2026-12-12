@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""Check a wiki-system map structurally, not semantically (stdlib, no network).
+"""Check a wiki-system map's structure and whether its source moved. It does not check that claims are true.
 
-usage: check.py AGENTS_DIR [--root WORKSPACE] [--coverage]
-Errors exit 1; malformed state and missing repos cannot pass as a clean map.
+Exit 0: structure valid and the source is as the map last recorded it.
+Exit 1: invalid structure or state. Exit 2: structure valid, but the map is stale, partial or a
+repo is unavailable. Uses the standard library and Git only; no network.
 """
 
 import argparse
@@ -151,12 +152,13 @@ def spec_warnings(wiki):
 
 
 def main():
-    ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("agents_dir")
-    ap.add_argument("--root")
-    ap.add_argument("--coverage", action="store_true")
-    ap.add_argument("--json", action="store_true")
-    ap.add_argument("--structure-only", action="store_true", help=argparse.SUPPRESS)
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("agents_dir", help="the map's folder, <WIKI>/AGENTS")
+    ap.add_argument("--root", help="the workspace root: the repo itself, or the folder that holds the sibling repos")
+    ap.add_argument("--coverage", action="store_true", help="also list source folders no area owns (advisory)")
+    ap.add_argument("--json", action="store_true", help="print the report as JSON")
+    ap.add_argument("--structure-only", action="store_true",
+                    help="skip the freshness check; used while a refresh is still being written")
     args = ap.parse_args()
     agents = os.path.abspath(args.agents_dir)
     root = os.path.abspath(args.root) if args.root else workspace_root(agents)

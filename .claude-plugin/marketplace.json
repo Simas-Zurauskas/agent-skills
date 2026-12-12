@@ -9,6 +9,15 @@
   },
   "plugins": [
     {
+      "name": "agent-craft",
+      "description": "Confirmed practice for building AI systems, so an agent building one adds less and checks more. Use whenever a task designs, changes, reviews or debugs an agent, subagent or multi-agent workflow; a prompt, brief, CLAUDE.md, AGENTS.md or memory file; a skill; a tool or MCP server; an eval or LLM judge; or how a product uses a model: retrieval or RAG, memory, model choice, cost, latency, reliability, approvals, guardrails, prompt injection, tracing, chat UX, voice, browser or computer use, which framework or runtime. Applies to a one-line change to a live prompt, and when nobody says \"agent\": \"add a reviewer step\", \"is the new prompt better\", \"run it overnight\", \"should this be several agents\", \"our LLM bill doubled\", \"do we need a vector database\", \"let it send emails for users\". Rules are marked measured, converged, vendor, spec or field. Command - review (audit an existing system). Not for API or SDK syntax (claude-api and vercel skills), code that only sits near AI code, or packaging one skill.",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./skills/agent-craft"
+      ]
+    },
+    {
       "name": "blueprint",
       "description": "Define a whole product before development from supplied ideas, notes and source material. Create or update a Blueprint, review requirement gaps, answer delegated questions, apply answers, inspect status or set project depth. Supports Notion and Markdown. Records product intent; does not inspect code or plan implementation. Use blueprint-feature for one change against an existing app.",
       "source": "./",
@@ -60,6 +69,15 @@
       "strict": false,
       "skills": [
         "./skills/wiki-system"
+      ]
+    },
+    {
+      "name": "writing-craft",
+      "description": "Writing judgement for any text an agent writes or edits for someone to read, so it is short, specific, accurate and plain instead of padded, generic AI prose. Use whenever a task produces or changes prose another person will read - documents, reports, handovers, specs and PRDs, task cards and tickets, README, wiki and Notion pages, emails, messages and comments, UI copy and error messages, store listings, CVs and posts, commit messages and PR descriptions - in English or Lithuanian, even when nobody says \"writing\". Also for \"make it shorter\", \"too verbose\", \"sounds like AI\", \"plain and to the point\", \"review this text\". Commands - review (critique text, change nothing), check (run the text checks on a file). Visual design is ui-craft; this skill covers the words.",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./skills/writing-craft"
       ]
     }
   ]

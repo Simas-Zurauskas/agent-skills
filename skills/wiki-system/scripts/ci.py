@@ -18,9 +18,6 @@ from common import KEEP, load_state, validate_state, workspace_root
 from snapshot import atomic_json, file_fingerprint, git
 
 SCRIPTS = Path(__file__).resolve().parent
-PROMPT = "TASK-WORKFLOW-PROMPT.md"
-# Installed once, with the task prompt, by init.md's procedure.
-INSTALLED = (PROMPT, "tasks/.gitignore", "specs/README.md", "specs/.gitattributes")
 OUTCOMES = ("updated", "no_change", "failed")
 DIFF_LIMIT = 400_000  # bytes of diff handed to the model per repo; it reads files for the rest
 
@@ -189,7 +186,6 @@ def prepare(agents, root, work, full):
         "current": not needs and bool(ranges) and all(r["from"] == r["to"] for r in ranges.values()),
         "mode": "full" if full or report["fallback_repos"] else "incremental",
         "agents": str(agents), "root": str(root), "wiki": str(top),
-        "prompt_existed": (agents.parent / PROMPT).exists(),
         "wiki_pending": {p: file_fingerprint(top / p) for p in pending},
         "ranges": ranges, "diffs": diffs, "diffs_cut": diffs_cut, "repos": repo_state(root, state["repos"]),
         "structure_errors": errors, "changes": report,
@@ -232,13 +228,21 @@ def model_report(work):
             data = next((m for m in reversed(data) if isinstance(m, dict) and m.get("type") == "result"), {})
         if not isinstance(data, dict):
             continue
+        # A pass that ended in an error or at a turn or spend cap stopped partway through its edits.
+        cut_short = bool(data.get("is_error")) or data.get("subtype") not in (None, "success")
         if report is None:
             report = {key: data.get(key) for key in ("subtype", "is_error", "num_turns", "total_cost_usd")}
+            report["cut_short"] = cut_short
             if data.get("is_error"):
                 report["error"] = " ".join(str(data.get("result") or data.get("api_error_status") or "").split())[:200]
             continue
         report["repair_pass"] = True
-        report["subtype"], report["is_error"] = data.get("subtype"), data.get("is_error")
+        report["cut_short"] = report["cut_short"] or cut_short
+        # Keep the first stop reason: a later pass that ended well does not undo an earlier cut.
+        if report.get("subtype") in (None, "success") and not report.get("is_error"):
+            report["subtype"], report["is_error"] = data.get("subtype"), data.get("is_error")
+            if data.get("is_error"):
+                report["error"] = " ".join(str(data.get("result") or data.get("api_error_status") or "").split())[:200]
         for key in ("num_turns", "total_cost_usd"):
             report[key] = (report.get(key) or 0) + (data.get(key) or 0)
     return report
@@ -273,6 +277,8 @@ def conclude(agents, root, work):
         status["limitations"] = [str(x)[:300] for x in result.get("limitations", [])][:10]
         if result["outcome"] == "failed":
             return fail(status["summary"] or "the model reported a failure")
+        if model and model.get("cut_short"):
+            return fail("the model did not finish its edits, so nothing is published")
     if repo_state(root, plan["repos"]) != plan["repos"]:
         return fail("a source checkout changed during the run; source repos are read-only")
     if plan.get("current"):
@@ -283,14 +289,26 @@ def conclude(agents, root, work):
         return status
     top = Path(plan["wiki"])
     map_dir = in_top(agents, top).as_posix() + "/"
-    # A first run may install the task prompt and, with it, the ignore file for task folders and the specs standard.
-    installed = set() if plan["prompt_existed"] else {
-        in_top(agents.parent, top).joinpath(name).as_posix() for name in INSTALLED}
     pending = plan["wiki_pending"]
-    outside = [p for p in wiki_changes(top) if not p.startswith(map_dir) and p not in installed
+    outside = [p for p in wiki_changes(top) if not p.startswith(map_dir)
                and pending.get(p) != file_fingerprint(top / p)]
     if outside:
         return fail("edits outside the map: " + ", ".join(outside[:5]))
+    # Inside the map, a run may change the state file and the pages the state lists, and remove a page
+    # it has taken off the list. Any other file there would be published with the map, and an agent
+    # loads some file names (CLAUDE.md, AGENTS.md) as instructions wherever it finds them.
+    # prepare refuses a map with uncommitted changes, so the last commit holds the state the run started from.
+    try:
+        listed = set(load_state(str(agents)).get("managed_pages") or [])
+        before = set(json.loads(git(top, "show", f"HEAD:{map_dir}.state.json")).get("managed_pages") or [])
+    except (OSError, ValueError, AttributeError, TypeError):
+        return fail("the map's state could not be read after the run")
+    allowed = {map_dir + name for name in listed | {".state.json", ".state.lock"}}
+    removed = {map_dir + name for name in before - listed if not (agents / name).exists()}
+    stray = [p for p in wiki_changes(top) if p.startswith(map_dir) and p not in allowed | removed
+             and pending.get(p) != file_fingerprint(top / p)]
+    if stray:
+        return fail("files in the map that are not managed pages: " + ", ".join(stray[:5]))
     if plan["decision"] != "update":
         # The plan needed no model step, so nothing may have edited the map (the baseline advances alone).
         edited = [p for p in wiki_changes(top) if p.startswith(map_dir) and pending.get(p) != file_fingerprint(top / p)]

@@ -1,0 +1,4 @@
+Limit uploads per user to 5 per day
+
+The "daily" bucket was never reset, so a user who hit the cap once
+stayed blocked. Reset the bucket at midnight UTC.

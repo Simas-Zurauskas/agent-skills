@@ -3,8 +3,9 @@
 
 Fails (exit 1) on: missing SKILL.md, bad or mismatched name, missing or over-long
 description, a skill missing from .claude-plugin/marketplace.json (or listed but
-absent), or a hard-coded home-directory path. Warns on frontmatter fields outside
-the spec, which claude.ai and the Skills API reject on upload.
+absent), a marketplace description that differs from the skill's own, or a
+hard-coded home-directory path. Warns on frontmatter fields outside the spec, which
+claude.ai and the Skills API reject on upload.
 
 Standard library only, so it runs anywhere: python3 scripts/validate.py
 """
@@ -77,6 +78,11 @@ mkt = ROOT / ".claude-plugin" / "marketplace.json"
 for p in json.loads(mkt.read_text())["plugins"]:
     for s in p.get("skills", []):
         listed.add(Path(s).name)
+        # A plugin that holds one skill repeats that skill's description: the two must not drift apart.
+        md = ROOT / s / "SKILL.md"
+        own = (frontmatter(md.read_text()) or {}).get("description") if md.is_file() else None
+        if len(p.get("skills", [])) == 1 and own and p.get("description") != own:
+            errors.append(f"marketplace.json: description of '{p['name']}' differs from {Path(s).name}/SKILL.md")
 present = {s.name for s in skills}
 for missing in sorted(present - listed):
     errors.append(f"skills/{missing}: not listed in marketplace.json")

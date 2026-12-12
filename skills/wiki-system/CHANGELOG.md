@@ -10,7 +10,7 @@ Introduced at v10; earlier versions are not chronicled here (see git history).
 ## v51 — 2026-12-07
 
 **A map read from other branches, a task prompt that keeps the wiki small, feature pages that list each
-ticket, and a tighter CI run.** In one project the map tracks the shared test branch and feature branches
+ticket, and an unattended run that publishes only finished work on managed pages.** In one project the map tracks the shared test branch and feature branches
 are cut from production. From a feature branch, `check` reported 18 cited paths as missing that exist in the
 code the map describes. The same project's task folders had reached 401 MB, 352 MB of it binary, because the
 prompt asked for screenshots. Nothing in its wiki said which tickets had changed a feature.
@@ -92,6 +92,58 @@ prompt asked for screenshots. Nothing in its wiki said which tickets had changed
 - `.github/workflows/wiki-system-update.yml`: the docs repo's name comes from `GITHUB_REPOSITORY`, and its
   default branch from the API when the event carries no repository object. Not yet tried on a run started
   by a schedule.
+
+The unattended run was then reviewed against a copy of this skill made for another project. Each gap
+below was reproduced on this skill before it was closed.
+
+- `scripts/ci.py`: an unattended run publishes managed pages and nothing else. `conclude` fails a run that
+  leaves any other file in the map, and state validation refuses a managed page named `AGENTS.md` or
+  `CLAUDE.md`, in any letter case, or kept under `.claude/`: agents load those names as instructions
+  wherever they find them. Before, a `CLAUDE.md`, a nested `AGENTS.md` and an unlisted page written into the
+  map each ended `updated` and were published. A map that already has a page with such a name fails `check`
+  until the page is renamed.
+- `scripts/ci.py`: a run whose model pass ended in an error, or at its turn or spend cap, publishes
+  nothing, even when `result.json` exists. Before, such a run concluded, and the baseline moved past changes
+  the model had not finished.
+- `scripts/ci.py`: an unattended run may no longer add the task prompt and the files installed with it.
+  The CI model could not write them and the cloud route did not publish them. `init` and `update` in a
+  session install them as before.
+- `scripts/ci_run.sh`: Claude Code starts with `--setting-sources user --strict-mcp-config`. Without them, a
+  hook in `.claude/settings.json` and a server in `.mcp.json` at the workspace root both ran, with no prompt;
+  that root is a repo in a single-repo workspace. With them neither runs. Tried with Claude Code 2.1.332
+  and 2.1.336.
+- `scripts/ci_run.sh`: a missing API key, a missing CLI and a failed CLI install each stop the run with
+  their own reason in `status.json`, which keeps the run's ranges. Before, all three read "the model wrote
+  no result.json".
+- `scripts/ci_run.sh`: the model's input is closed (`< /dev/null`), and the `Write(...)` permission rules
+  are gone, because an `Edit(...)` rule covers Write. Tried with Claude Code 2.1.332: Write created
+  `result.json` and a map page, and was refused on another file in the work directory.
+- `ci.md`: the unattended model reads `brief.md` and `reference/pages.md`, and nothing else from the skill.
+  Before, it was sent to SKILL.md's preflight and to `update.md`, whose first step installs the task prompt,
+  which a CI run cannot do. The steps it needs from `update.md` are now in `ci.md`. On the seven simulated cases below with
+  `claude-sonnet-5-5`, the new text passed 14 of 14 runs and read only `ci.md` and `reference/pages.md`;
+  the old text passed 6 of 7, failing only the case where the workspace's hook and MCP server ran, and read
+  `ci.md` and `update.md`, sometimes SKILL.md. Cost per run was about the same (USD 0.06 to 0.18). One new
+  run needed a repair pass, for a path written without its repo folder, and then concluded.
+- `reference/pages.md`: a new section, "Page size", is the one home of the size rule; `ci.md` and
+  `update.md` point to it. In every kind of refresh a page past 2,000 words does not get longer, and a full
+  refresh brings it back under.
+- `update.md`: the capture, structure-check and finalize commands are written out, so a refresh does not
+  open `init.md` to find them.
+- `scripts/check.py`: `--help` gives the three exit codes and says what each option does, `--structure-only`
+  included.
+- `.github/workflows/wiki-system-update.yml`: the run log no longer holds the source diffs. Everyone who can
+  read the docs repo can read the log, and the ranges in `status.json` are enough to produce a diff again.
+- `TASK-WORKFLOW-PROMPT.md`, for new installs: the top of `NOTES.md` is a status of at most five lines that
+  is replaced (what is done, the exact next step, what the session waits for and from whom), and everything
+  below it is a log that is only added to, so a later session or another agent can rely on an entry it read
+  earlier. A plan given in the task is copied in as given, marked as the developer's.
+- `tests/sim/sim.py`, new: seven cases that run the real `ci_run.sh` with a real model on a made-up
+  workspace, through the developer's Claude sign-in. Run by hand, because each run costs model spend.
+  `tests/test_ci_run.py`, new: the three paths of `ci_run.sh` that need no model.
+
+Considered and left as it was: the line budgets in `check.py`. For an area page they repeat the word
+budget, but they are the only size warning the index and the other pages have.
 
 ## v50 — 2026-12-07
 

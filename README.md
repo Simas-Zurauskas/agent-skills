@@ -6,12 +6,14 @@ an `npx skills` source for every other tool, and a claude.ai organization sync s
 
 | Skill | What it does |
 |---|---|
+| [agent-craft](skills/agent-craft) | Confirmed practice for building AI systems: agents, prompts, skills, tools, MCP, evals and model-backed features |
 | [blueprint](skills/blueprint) | Define a whole product before development |
 | [blueprint-feature](skills/blueprint-feature) | Define one feature or change for an existing app |
 | [eng-rulebook](skills/eng-rulebook) | Engineering guidance, change checks and codebase audits |
 | [mood-board-creator](skills/mood-board-creator) | Visual directions as moodboards and realistic screens |
 | [ui-craft](skills/ui-craft) | Design judgement for anything a person sees |
 | [wiki-system](skills/wiki-system) | Source-backed codebase maps for coding agents |
+| [writing-craft](skills/writing-craft) | Writing judgement for any text people read, English and Lithuanian |
 
 Each skill is its own plugin, so it can be installed or shared on its own.
 
@@ -64,9 +66,11 @@ It links every skill into `~/.agents/skills` (Codex, Cursor, Gemini and the rest
   `allowed-tools`). Other fields work in Claude Code but are rejected by claude.ai and the API.
 - Paths inside a skill are relative to the skill folder. No `/Users/...` or `~/.claude/skills/...`.
 - No secrets in the repo. Skills read keys from the environment or 1Password.
-- A new skill goes in `skills/<name>/` and gets an entry in `.claude-plugin/marketplace.json`.
+- A new skill goes in `skills/<name>/` and gets an entry in `.claude-plugin/marketplace.json`, with the
+  skill's own description.
 
-`python3 scripts/validate.py` checks all of this, and CI runs it with a secret scan on every pull request.
+`python3 scripts/validate.py` checks all of this, and CI runs it with the skills' Python tests and a secret
+scan on every pull request.
 
 ## Releasing
 

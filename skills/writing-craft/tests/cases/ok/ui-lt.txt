@@ -1,0 +1,8 @@
+Projektas sukurtas
+Paskyra ištrinta
+Data netinkama
+Klientas pridėtas
+Išsaugoti
+Atšaukti
+Liko {{count}} dokumentai
+Atjungti įrenginį

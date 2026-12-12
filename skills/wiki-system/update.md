@@ -30,17 +30,23 @@ the affected lookup, then repair supported gaps within the requested scope.
 
 1. If the task prompt is missing, install it using init's install-once procedure **before capture**.
    Existing prompts never change. Save pre-edit map/state in scratch. Update page ownership only as needed while preserving old
-   repo baselines. Capture with snapshot.py as in [init](init.md) before editing prose.
+   repo baselines. Capture source before editing prose:
+   `python3 <skill>/scripts/snapshot.py capture <WIKI>/AGENTS --root <workspace> --out <scratch>/snapshot.json`
 2. Read affected source and selected existing pages. Keep true prose unchanged, except detail that
-   belongs in the source ([pages](reference/pages.md)), which may be cut to a pointer in a section you
-   touch. Update only the affected facts/links; remove obsolete generated claims when their removal is established. Preserve
+   belongs in the source, which may be cut to a pointer in a section you touch, and a page over the
+   size budget, which must not grow ("Page size" in [pages](reference/pages.md)). Update only the
+   affected facts/links; remove obsolete generated claims when their removal is established. Preserve
    unowned material and all keep/AUTOREGEN_SKIP blocks. A source change may need no prose change.
-3. Use the same economical writer policy and structural check as init. Review changed consequential
-   contracts/constraints and rotate an ordinary area using the [review brief](specialists/verifier.md).
-   Retain unresolved limitations, clearing them only with evidence. Record the actual `review_summary`.
-4. Finalize against the captured snapshot, then run public check. If source moved, review the affected
-   changes and repeat; do not advance state to make the map look current. For unavailable repos,
-   only available snapshots advance and the result remains partial.
+3. Use the same economical writer policy as init. Run the structural check and resolve its errors:
+   `python3 <skill>/scripts/check.py <WIKI>/AGENTS --root <workspace> --structure-only`
+   Review changed consequential contracts/constraints and rotate an ordinary area using the
+   [review brief](specialists/verifier.md). Retain unresolved limitations, clearing them only with
+   evidence. Record the actual `review_summary`.
+4. Finalize against the captured snapshot:
+   `python3 <skill>/scripts/snapshot.py finalize <WIKI>/AGENTS --root <workspace> --snapshot <scratch>/snapshot.json`
+   Then run `check`. If finalize refuses because source moved, review the affected changes and
+   repeat; do not advance state to make the map look current. For unavailable repos, only available
+   snapshots advance and the result remains partial.
 
 A genuine no-op requires no relevant source/topology changes, no unresolved actionable review work,
 and passing structural checks. Capture/finalize may confirm source stability without rewriting pages;

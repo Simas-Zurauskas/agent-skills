@@ -8,11 +8,22 @@ permissions:
 jobs:
   skills:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
+          persist-credentials: false
       - name: Skills follow the spec and are listed in the marketplace
         run: python3 scripts/validate.py
+      # Only skills with Python tests: unittest exits with an error when it finds none.
+      - name: Tests
+        run: |
+          for tests in skills/*/tests; do
+            ls "$tests"/test_*.py >/dev/null 2>&1 || continue
+            echo "::group::$tests"
+            (cd "$(dirname "$tests")" && python3 -B -m unittest discover -s tests)
+            echo "::endgroup::"
+          done
       - name: No secrets committed
         run: docker run --rm -v "$PWD:/repo" zricethezav/gitleaks:v8.28.0 git /repo --redact

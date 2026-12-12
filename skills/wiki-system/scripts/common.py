@@ -268,6 +268,12 @@ def safe_relative(path):
     return isinstance(path, str) and bool(path) and not PurePosixPath(path).is_absolute() and ".." not in PurePosixPath(path).parts and "\\" not in path
 
 
+def is_instruction_file(rel):
+    """A path agents load as instructions wherever it sits: a generated page must never have one."""
+    parts = [p.lower() for p in PurePosixPath(rel).parts]
+    return bool(parts) and (parts[-1] in {"agents.md", "claude.md"} or ".claude" in parts)
+
+
 def validate_state(state):
     """Validate v3 state; legacy adoption requires an explicit source review."""
     errors = []
@@ -309,6 +315,9 @@ def validate_state(state):
             or len(set(managed)) != len(managed) or "index.md" not in managed):
         errors.append("managed_pages must be unique relative Markdown paths including index.md")
         managed = []
+    for page in managed:
+        if is_instruction_file(page):
+            errors.append(f"managed_pages: {page} is a name agents load as instructions; give the page another name")
     areas = state.get("areas")
     if not isinstance(areas, list):
         errors.append("areas must be a list (may be empty)")

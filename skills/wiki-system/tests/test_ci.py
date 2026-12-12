@@ -154,15 +154,13 @@ class CiTests(MapFixture):
         self.ci("conclude", expected=1)
         self.assertIn("notes.md", self.status()["reason"])
 
-    def test_first_install_of_the_task_prompt_and_the_files_that_come_with_it_is_tolerated(self):
+    def test_task_prompt_written_during_the_run_fails(self):
         self.change_source()
         self.ci("prepare")
         self.write(self.wiki / "TASK-WORKFLOW-PROMPT.md", "prompt\n")
-        self.write(self.wiki / "tasks/.gitignore", "*.png\n")
-        self.write(self.wiki / "specs/README.md", "# Specs\n")
-        self.write(self.wiki / "specs/.gitattributes", "*.md merge=union\n")
         self.result()
-        self.ci("conclude")
+        self.ci("conclude", expected=1)
+        self.assertIn("TASK-WORKFLOW-PROMPT.md", self.status()["reason"])
 
     def test_feature_page_written_during_the_run_fails(self):
         self.change_source()
@@ -172,6 +170,48 @@ class CiTests(MapFixture):
         self.result()
         self.ci("conclude", expected=1)
         self.assertIn("specs/saved-searches.md", self.status()["reason"])
+
+    def test_file_in_the_map_that_is_not_a_managed_page_fails(self):
+        # A name an agent loads as instructions, the same name deeper in, and an ordinary unlisted page.
+        self.change_source()
+        self.ci("prepare")
+        before = (self.agents / ".state.json").read_bytes()
+        for name in ["CLAUDE.md", "areas/AGENTS.md", "areas/extra.md"]:
+            with self.subTest(name=name):
+                self.write(self.agents / name, MARKER + "# Extra\n")
+                self.result()
+                self.ci("conclude", expected=1)
+                self.assertIn("AGENTS/" + name, self.status()["reason"])
+                self.assertEqual((self.agents / ".state.json").read_bytes(), before)
+                (self.agents / name).unlink()
+
+    def test_instruction_file_name_listed_as_a_managed_page_fails(self):
+        self.change_source()
+        self.ci("prepare")
+        self.write(self.agents / "CLAUDE.md", MARKER + "# Extra\n")
+        self.state["managed_pages"].append("CLAUDE.md")
+        self.save_state()
+        index = self.agents / "index.md"
+        self.write(index, index.read_text() + "- [CLAUDE.md](CLAUDE.md)\n")
+        self.result(pages=["CLAUDE.md"])
+        self.ci("conclude", expected=1)
+        self.assertEqual(self.status()["status"], "failed")
+
+    def test_new_page_added_to_the_list_and_old_page_removed_from_it_conclude_updated(self):
+        self.change_source()
+        self.ci("prepare")
+        self.write(self.agents / "areas/billing.md", MARKER + "# Billing\n")
+        (self.agents / "catches.md").unlink()
+        pages = self.state["managed_pages"]
+        pages.remove("catches.md")
+        pages.append("areas/billing.md")
+        self.save_state()
+        self.write(self.agents / "index.md", MARKER + "# Map\n" + "\n".join(
+            f"- [{page}]({page})" for page in pages if page != "index.md") + "\n")
+        self.result(pages=["areas/billing.md"])
+        self.ci("conclude")
+        self.assertEqual(self.status()["status"], "updated")
+
 
     def adopt_specs_with_a_ticket_on_no_page(self):
         self.write(self.wiki / "specs/README.md", "# Specs\n")
@@ -246,6 +286,23 @@ class CiTests(MapFixture):
         self.result(pages=["areas/old.md"])
         self.ci("conclude")
         self.assertEqual(self.status()["status"], "updated")
+
+    def cut_short(self, name, subtype):
+        self.change_source()
+        self.ci("prepare")
+        self.write(self.agents / "areas/old.md", MARKER + "# Old\nHalf an edit.\n")
+        self.result()
+        (self.work / "claude.json").write_text(json.dumps({"subtype": "success"}))
+        (self.work / name).write_text(json.dumps({"subtype": subtype}))
+        self.ci("conclude", expected=1)
+        self.assertIn(subtype, self.status()["reason"])
+        self.assertEqual(json.loads((self.agents / ".state.json").read_text())["repos"]["app"]["sha"], self.sha)
+
+    def test_update_cut_short_after_writing_its_result_publishes_nothing(self):
+        self.cut_short("claude.json", "error_max_turns")
+
+    def test_repair_pass_cut_short_publishes_nothing(self):
+        self.cut_short("claude-repair-1.json", "error_max_budget_usd")
 
     def test_prepare_writes_the_diff_for_the_model(self):
         self.change_source()

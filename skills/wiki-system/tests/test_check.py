@@ -91,6 +91,14 @@ class CheckTests(MapFixture):
         (self.agents / "catches.md").unlink()
         self.assertIn("required map page missing", self.check(1))
 
+    def test_managed_page_named_like_an_instruction_file_fails(self):
+        for name in ["CLAUDE.md", "areas/agents.md", ".claude/notes.md"]:
+            with self.subTest(name=name):
+                self.write(self.agents / name, MARKER + "# Map\n")
+                self.write(self.agents / ".state.json", json.dumps(
+                    {**self.state, "managed_pages": self.state["managed_pages"] + [name]}))
+                self.assertIn("a name agents load as instructions", self.check(1))
+
     def test_malformed_state_fails_without_traceback(self):
         states = [None, [], {"skill": "wiki-system", "version": 3},
                   {**self.state, "areas": [None]},

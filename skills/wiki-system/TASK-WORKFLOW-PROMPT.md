@@ -118,9 +118,12 @@ this change before you plan; do not use its audit. If it is not available, work 
    read it, and add the ticket to it.
 
    **Notes.** Keep `NOTES.md` in the folder: your plan, your decisions as you make them, and my answers as you
-   receive them. Link to project rules rather than copying them. Keep its top lines current (status and the exact
-   next step), including before every report, so that a new session could continue from it and the working tree
-   alone.
+   receive them. Where the task gives a plan, copy it in as given, marked as mine, before your own. Link to
+   project rules rather than copying them. Its top is a status of at most five lines, which you replace each time
+   and keep current, including before every report: what is done, the exact next step, and what you are waiting
+   for and from whom. A new session should be able to continue from it and the working tree alone. Everything
+   below the status is a log: add each entry under its date, and do not rewrite or remove an earlier one. Where an
+   earlier entry no longer holds, say so in a new entry.
 
    **Proof.** Save the proof of your checks in a `qa/` subfolder as you run them, so anyone can see what was
    verified: the relevant failing and final check output (without colour codes, showing each command's own exit

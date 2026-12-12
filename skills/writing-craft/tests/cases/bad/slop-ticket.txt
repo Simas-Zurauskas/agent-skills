@@ -1,0 +1,10 @@
+CSV export broken for Northwind
+
+SUMMARY
+The export returns only the header row for a large workspace.
+
+WHAT WE KNOW
+The customer reported it yesterday through customer success.
+
+NEXT STEPS
+Someone should try to reproduce it with a large workspace.

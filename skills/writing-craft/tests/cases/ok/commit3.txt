@@ -1,0 +1,5 @@
+Fix invoice export totals
+
+Data from the Stripe webhook arrives late
+for accounts created before March 2024
+and the totals were computed too early

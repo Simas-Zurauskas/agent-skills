@@ -139,9 +139,12 @@ name differs), then give it the signal caller and the app key. The update workfl
 from state, and every run fails while the map names a repo the app cannot read.
 
 Safety comes from the wrapper, not the prompt: Claude runs in a scrubbed environment with only the API
-key and an empty home, CLAUDE.md files and auto-memory turned off, `dontAsk` permissions, reads limited to the workspace, the skill and the work directory, edits limited to the map, no shell, no network tools or
-subagents, and turn and spend caps (the spend cap covers the update and its repair passes). `conclude` then refuses edits outside the map, any change
-to a source checkout, a failed structure check, or a missing or failed `result.json`. A failed run
+key and an empty home, CLAUDE.md files and auto-memory turned off, no settings, hooks or MCP servers
+from the workspace, `dontAsk` permissions, reads limited to the workspace, the skill and the work
+directory, edits limited to the map, no shell, no network tools or subagents, and turn and spend caps
+(the spend cap covers the update and its repair passes). `conclude` then refuses edits outside the map,
+a file in the map that is not a managed page, any change to a source checkout, a failed structure
+check, a missing or failed `result.json`, and a run the model did not finish. A failed run
 publishes nothing and leaves the baseline in place, so the next run covers the same range.
 `scripts/ci_run.sh` is the same path for a local dry run. To move a project to the cloud task, keep the docs
 repo's update caller for runs by hand and remove the source repos' signal callers.
@@ -191,6 +194,12 @@ Run:
 ```sh
 python3 -B -m unittest discover -s tests -v
 ```
+
+For a change to what an unattended run reads or to its wrapper (`ci.md`, `reference/pages.md`,
+`scripts/ci_run.sh`, `scripts/ci.py`), also run the simulated runs: `python3 -B tests/sim/sim.py`.
+Each of its seven cases runs the real `ci_run.sh` with a real model on a made-up workspace, through
+this machine's Claude sign-in, so it costs model spend and is run by hand. `--skill` points it at an
+older copy, to compare two versions on the same cases. The cloud route is not simulated.
 
 Also run the skill-creator validator when available, inspect local Markdown links, and perform a
 bounded independent forward trial for substantial workflow changes. Tests should protect concrete

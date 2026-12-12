@@ -171,13 +171,17 @@ jobs:
           max-budget-usd: ${{ inputs.max-budget-usd }}
           max-turns: ${{ inputs.max-turns }}
 
+      # Without the source diffs: the log is readable by everyone who can read the docs repo, and
+      # the ranges in status.json are enough to produce a diff again.
       - name: Keep the run log
         if: always() && steps.wiki.outcome != 'skipped'
         continue-on-error: true
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: wiki-update-${{ github.run_id }}
-          path: ${{ runner.temp }}/wiki-ci/
+          path: |
+            ${{ runner.temp }}/wiki-ci/
+            !${{ runner.temp }}/wiki-ci/*.diff
           retention-days: 7
           if-no-files-found: ignore
 

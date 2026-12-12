@@ -1,0 +1,9 @@
+Hi Tom,
+
+Yes to both. Moving the launch from 8 December to 15 January is fine with us, and it costs nothing extra.
+
+Apple Pay can be ready for 15 January if we have your merchant ID by 20 December. For that, your company creates the ID in your Apple Developer account and sends us the certificate signing request.
+
+Who on your side will create the merchant ID?
+
+Jonas

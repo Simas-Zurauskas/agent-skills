@@ -1,0 +1,4 @@
+Reports CSV export returns only the header row for Northwind Logistics
+Northwind Logistics reports that the CSV export on the Reports page has returned only the header row since yesterday, for a workspace of about 14,000 rows.
+
+Nobody has reproduced it yet. Smaller customers seem unaffected, but nobody has checked.
