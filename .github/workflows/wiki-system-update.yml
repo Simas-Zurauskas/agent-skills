@@ -158,7 +158,7 @@ jobs:
 
       - name: Refresh the map
         id: wiki
-        uses: Simas-Zurauskas/agent-skills/skills/wiki-system@wiki-system/v50
+        uses: Simas-Zurauskas/agent-skills/skills/wiki-system@wiki-system/v51
         with:
           map: ${{ steps.docs.outputs.name }}/${{ inputs.map }}
           anthropic-api-key: ${{ secrets.anthropic-api-key }}
