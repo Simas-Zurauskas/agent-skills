@@ -1,7 +1,7 @@
 # Lessons
 
 What this skill's owner has corrected, stated as rules with the reason, so the same class of mistake is not made
-twice. Evidence and quotes are in [research/06-owner-corpus.md](research/06-owner-corpus.md). Add a line when a
+twice. Add a line when a
 new correction teaches something general; keep it to the class of thing, not the instance.
 
 ## The owner's rules

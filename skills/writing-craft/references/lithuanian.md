@@ -2,8 +2,7 @@
 
 Lithuanian text must read as written by a careful native writer: not translated, not templated, not chancery
 style. Draft in Lithuanian from the facts; never translate an English draft sentence by sentence. A project's
-own style guide wins over this file. Sources: [research/05-lithuanian.md](research/05-lithuanian.md) and
-[research/06-owner-corpus.md](research/06-owner-corpus.md). Rules marked *unverified* come from practice, not a
+own style guide wins over this file. Source: [research/05-lithuanian.md](research/05-lithuanian.md). Rules marked *unverified* come from practice, not a
 VLKK source; apply them with judgement.
 
 ## Typography (VLKK norms; `check.mjs --lang lt` catches most)
