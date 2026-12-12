@@ -7,7 +7,7 @@ file is what tells the operator *what* changed between those versions.
 
 Introduced at v10; earlier versions are not chronicled here (see git history).
 
-## v51 — 2026-12-07
+## v51 — 2026-12-12
 
 **A map read from other branches, a task prompt that keeps the wiki small, feature pages that list each
 ticket, and an unattended run that publishes only finished work on managed pages.** In one project the map tracks the shared test branch and feature branches
