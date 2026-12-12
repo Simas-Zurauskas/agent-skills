@@ -74,7 +74,7 @@ scan on every pull request.
 
 ## Releasing
 
-- Bump the skill's `VERSION` and its changelog in the same commit as the change.
+- Bump the skill's `VERSION` in the same commit as the change, and say why in the commit message.
 - `master` is what people get: claude.ai sync reads it, and unpinned installs follow it. Work on a branch
   and merge when ready.
 - Tag releases per skill: `ui-craft/v4`. Older tags were imported the same way (`wiki-system/v43`).

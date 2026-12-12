@@ -11,8 +11,8 @@ The index in README.md is the only topic catalog and routing authority.
   compliance maps, arbitrary coverage targets or missing-tool findings.
 - Prefer one owner for a rule and a link to it from related guides. Keep runtime-specific
   traps when they matter; remove copied manuals, version catalogs and repeated examples.
-- Read relevant original material before consolidating it. Keep evidence for material rule
-  relaxations in the changelog. Published reports keep their historical meaning.
+- Read relevant original material before consolidating it. Give the evidence for a material rule
+  relaxation in its commit message. Published reports keep their historical meaning.
 - Check IDs are stable within a guide: append new IDs, never reuse a retired ID for a different
   obligation. Cite guide, ID and library version in reports. Breaking migrations explicitly
   distinguish old identifiers; never automatically mark old findings fixed after a rule change.

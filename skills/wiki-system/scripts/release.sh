@@ -1,15 +1,14 @@
 #!/usr/bin/env bash
 # Release wiki-system version N from the agent-skills repo: set VERSION, pin the update workflow to
 # action tag wiki-system/vN, commit, tag wiki-system/vN, move wiki-system/stable and push.
-# Update CHANGELOG.md first. Usage: skills/wiki-system/scripts/release.sh 44
+# Commit the change first. Usage: skills/wiki-system/scripts/release.sh 44
 set -euo pipefail
 N="${1:?usage: scripts/release.sh <version number>}"
 skill="$(cd "$(dirname "$0")/.." && pwd)"
 root="$(git -C "$skill" rev-parse --show-toplevel)"
 workflow="$root/.github/workflows/wiki-system-update.yml"
 cd "$skill"
-[ -z "$(git status --porcelain)" ] || { echo "commit or stash your changes first (CHANGELOG included)"; exit 1; }
-grep -q "^## v$N " CHANGELOG.md || { echo "CHANGELOG.md has no '## v$N' entry"; exit 1; }
+[ -z "$(git status --porcelain)" ] || { echo "commit or stash your changes first"; exit 1; }
 printf '%s\n' "$N" > VERSION
 python3 -B scripts/manifest.py > MANIFEST  # the file list cloud_fetch.sh downloads
 python3 -B -m unittest discover -s tests >/dev/null 2>&1 || { git checkout -q -- VERSION MANIFEST 2>/dev/null || true; echo "tests fail; not releasing"; exit 1; }

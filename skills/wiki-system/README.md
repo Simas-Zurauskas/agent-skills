@@ -149,7 +149,7 @@ publishes nothing and leaves the baseline in place, so the next run covers the s
 `scripts/ci_run.sh` is the same path for a local dry run. To move a project to the cloud task, keep the docs
 repo's update caller for runs by hand and remove the source repos' signal callers.
 
-Releasing: update CHANGELOG, then `scripts/release.sh <N>`. It sets VERSION, points the update
+Releasing: commit the change with its reason in the message, then `scripts/release.sh <N>`. It sets VERSION, points the update
 workflow at action tag `vN`, commits, tags `vN`, moves `stable` and pushes. Callers on `@stable` get
 the release on their next run.
 
@@ -187,7 +187,7 @@ extensions cannot silently become clean; generated ownership does not include ha
 
 Read SKILL.md and the affected command/reference. Keep the entrypoint short; avoid copying a rule
 into several procedures. VERSION is one integer for the library; state has a separate schema version.
-Update CHANGELOG for meaningful behavior changes and preserve uncommitted work before consolidation.
+Give the reason for a behavior change in its commit message, and preserve uncommitted work before consolidation.
 
 Run:
 

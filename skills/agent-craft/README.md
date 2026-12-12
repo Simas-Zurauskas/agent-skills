@@ -16,7 +16,7 @@ The agent entrypoint is [SKILL.md](SKILL.md). It sizes the task and reads only t
 ## Why it is built this way
 
 Run without the skill, a current frontier model already gives good general advice about agents. On this
-skill's own eval cases it passed six of the eight that ask for advice unaided ([CHANGELOG.md](CHANGELOG.md)). It goes wrong when it is asked to do something and the right
+skill's own eval cases it passed six of the eight that ask for advice unaided ([evals/RESULTS.md](evals/RESULTS.md)). It goes wrong when it is asked to do something and the right
 move runs against the request: it adds the blocking gate, pads the instruction file, writes the eval with no
 baseline, builds the reviewer agent without asking what it will catch. So the skill's working rules are about
 restraint and checking, and the general knowledge sits in the reference files with its sources.
@@ -47,4 +47,4 @@ Before designing, changing or reviewing an agent, a prompt or instruction file, 
   to its own loop.
 - `evals/run.sh` runs the cases with and without the skill ([evals/README.md](evals/README.md)). Decide a
   change on the held-out cases and read the transcripts.
-- `VERSION` holds one integer; add a `CHANGELOG.md` entry per change with the evidence.
+- `VERSION` holds one integer; bump it with each change and give the reason in the commit message.

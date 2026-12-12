@@ -15,6 +15,6 @@ Rules for changing them:
 - The graders judge what a careful practitioner would accept, not whether the reply repeats the skill. Do not
   write a rubric from the skill's own wording.
 - Do not move a held-out case into the tuning set to fix a result. Add a new held-out case when one is used up.
-- Record each run's result and what was read in the skill's `CHANGELOG.md`.
+- Record each run's result and what was read in [RESULTS.md](RESULTS.md).
 
 `results/` is written by each run and is not kept in the repo.

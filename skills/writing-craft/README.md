@@ -42,4 +42,4 @@ Node 22+ for `scripts/check.mjs`. No packages.
 - `node tests/run.mjs` runs the script over `tests/cases/bad` (each file must trip the checks listed for it) and
   `tests/cases/ok` (good text of many kinds, which must come out clear). When the script gets something wrong on
   a real text, add that text as a case before fixing it.
-- `VERSION` holds one integer; add a `CHANGELOG.md` entry per change with the reason.
+- `VERSION` holds one integer; bump it with each change and give the reason in the commit message.

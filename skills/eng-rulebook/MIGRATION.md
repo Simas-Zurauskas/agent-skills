@@ -9,7 +9,7 @@ inputs; never delete project profiles, reports, or CI configuration as an adopti
 Old source versions must be preserved before migration (Git history or an external snapshot).
 v10 intentionally changes the guide structure: old numeric section references are not current
 check IDs. Rechecks use the original claim/evidence and recorded version; a removed obligation
-is `rule-changed`, not proof of a code fix. Historical reports and changelog entries are not
+is `rule-changed`, not proof of a code fix. Historical reports are not
 rewritten to appear current. A missing old version is a verification limitation.
 
 Merge useful lean code-quality/architecture guidance into simplicity and architecture, error

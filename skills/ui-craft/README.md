@@ -50,4 +50,4 @@ close the browser they started.
   keeping existing terminology and behavior. Run `node tests/preservation.mjs <edited-directory>` from the skill
   folder. It checks live status, localized form behavior, accessible names and the untouched clean page.
   This fixture design draws on [unslop-ui's preservation tests](https://github.com/felipebasurto/unslop-ui/blob/main/evals/expect.json).
-- `VERSION` holds one integer; add a `CHANGELOG.md` entry per change with the reason.
+- `VERSION` holds one integer; bump it with each change and give the reason in the commit message.
