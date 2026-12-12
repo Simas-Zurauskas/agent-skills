@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Forced colours fixture</title>
+<!-- Trips: forced-edge on #bare (a field with a shadow and no border: FAIL) and .card-bare (a box with a shadow only:
+     warn); forced-focus on .ring (focus shown only by a box shadow). Must stay silent: #kept and .card-kept, which keep
+     a 1px transparent border, and #plain, which keeps its default focus outline. -->
+<style>
+  body { margin: 0; font: 17px/1.5 Verdana, sans-serif; color: #1c2321; background: #fff; }
+  main { max-width: 60ch; margin: 0 auto; padding: 24px 20px; }
+  label { display: block; margin-top: 16px; font-weight: 700; }
+  input { font: inherit; width: 100%; box-sizing: border-box; padding: 10px 12px; border-radius: 4px; }
+  #bare { border: 0; box-shadow: 0 0 0 1px #6b7672; }
+  #kept { border: 1px solid transparent; box-shadow: 0 0 0 1px #6b7672; }
+  .card-bare, .card-kept { margin: 24px 0; padding: 16px 20px; min-height: 64px; border-radius: 6px; box-shadow: 0 1px 4px rgba(0, 0, 0, .25); }
+  .card-bare { border: 0; }
+  .card-kept { border: 1px solid transparent; }
+  button { font: inherit; min-height: 48px; padding: 10px 20px; margin-right: 12px; border: 1px solid #0b6e4f; background: #fff; color: #0b6e4f; }
+  .ring:focus-visible { outline: none; box-shadow: 0 0 0 3px #0b6e4f; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Stall booking</h1>
+  <label for="bare">Stall name</label><input id="bare" name="stall" autocomplete="off">
+  <label for="kept">Row</label><input id="kept" name="row" autocomplete="off">
+  <div class="card-bare"><p>Corner stalls are booked for June.</p></div>
+  <div class="card-kept"><p>Row stalls are open for June.</p></div>
+  <button class="ring" type="button">Book a row stall</button><button id="plain" type="button">Ask a question</button>
+</main>
+</body>
+</html>

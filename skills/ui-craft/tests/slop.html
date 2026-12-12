@@ -30,9 +30,22 @@
   button.icon { width: 18px; height: 18px; padding: 0; border: 0; outline: none; }
   a.cta { outline: none; }
   p, h2, h3 { text-align: center; }
+  .phone { width: 375px; margin: 24px auto; border: 1px solid #ddd; border-radius: 32px; padding: 12px 20px; background: #fff; }
+  .phone .status { font-size: 14px; font-weight: 600; }
+  .phone h3 { font-family: Figtree, sans-serif; }
+  .hard { box-shadow: 4px 4px 0 #111; border: 2px solid #111; padding: 16px; margin: 16px 48px; }
+  .tiles { list-style: none; padding: 0 48px; }
+  .tiles li { display: flex; gap: 12px; align-items: center; margin: 8px 0; }
+  .tile { display: inline-flex; width: 40px; height: 40px; align-items: center; justify-content: center; border-radius: 10px; background: #eef2ff; }
+  .blurin { animation: blurin .8s ease-out both; }
+  @keyframes blurin { from { opacity: 0; filter: blur(12px); } to { opacity: 1; filter: blur(0); } }
+  .bouncy { display: inline-block; min-height: 32px; padding: 4px 12px; background: #111; color: #fff; border: 0; transition: background-color .3s cubic-bezier(.34, 1.56, .64, 1); }
+  body::after { content: ''; position: fixed; inset: 0; pointer-events: none; opacity: .08; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)'/%3E%3C/svg%3E"); }
+  canvas.confetti-canvas { width: 10px; height: 10px; }
 </style>
 </head>
 <body>
+<div class="phone"><div class="status">9:41</div><h3>Good morning, Priya</h3><p>Your Northwind workspace is ready.</p></div>
 <section class="hero">
   <span class="pill">✨ New: AI-powered</span>
   <h1>Elevate your <em>workflow</em></h1>
@@ -53,6 +66,18 @@
 <div class="glass"><span class="dot"></span> Live <span class="tiny">tiny legal text here</span></div>
 <p class="reveal">Hidden one never shown</p>
 <form><input type="email" placeholder="Email"><button class="icon"><svg width="12" height="12"></svg></button></form>
+<h2>Pricing</h2>
+<div class="hard"><p>Starter</p></div><div class="hard"><p>Team</p></div><div class="hard"><p>Scale</p></div>
+<h2>How it works in 3 simple steps</h2>
+<ul class="tiles">
+  <li><span class="tile"><svg width="20" height="20" viewBox="0 0 20 20"><circle cx="10" cy="10" r="8" fill="#6366f1"/></svg></span><span>Connect your tools</span></li>
+  <li><span class="tile"><svg width="20" height="20" viewBox="0 0 20 20"><circle cx="10" cy="10" r="8" fill="#6366f1"/></svg></span><span>Invite the team</span></li>
+  <li><span class="tile"><svg width="20" height="20" viewBox="0 0 20 20"><circle cx="10" cy="10" r="8" fill="#6366f1"/></svg></span><span>Ship faster</span></li>
+</ul>
+<h2>FAQ</h2>
+<p class="blurin">Questions answered in seconds.</p>
+<button class="bouncy" type="button">Start free trial</button>
+<canvas class="confetti-canvas"></canvas>
 <img src="missing.png">
 <div class="wide"></div>
 </body>

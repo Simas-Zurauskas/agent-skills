@@ -1,71 +1,103 @@
-<!--
-Template for a project's DESIGN.md. Keep it short and true: prose that explains intent first, tokens second.
-Written before the build as the direction contract, then rewritten from what was actually built.
-Delete these comments and any section the project does not need.
--->
+---
+version: alpha
+name: <product>
+description: <the central idea in one line>
+omitted: [] # sections left out on purpose: - section: <name> / reason: "<why>"
+colors:
+  primary: "<value>"
+  on-primary: "<value>"
+  error: "<value>"
+  light: { surface: "<value>", on-surface: "<value>" }
+  dark: { surface: "<value>", on-surface: "<value>" }
+typography:
+  headline-display: { fontFamily: <face>, fontSize: <px>, fontWeight: <n>, lineHeight: <n>, letterSpacing: <em> }
+  body-md: { fontFamily: <face>, fontSize: <px>, fontWeight: <n>, lineHeight: <n> }
+  label-md: { fontFamily: <face>, fontSize: <px>, fontWeight: <n>, lineHeight: <n> }
+rounded: { sm: <size>, md: <size> }
+spacing: { xs: <size>, md: <size> }
+motion:
+  state-change: { duration: <ms>, delay: <ms>, timingFunction: <easing> }
+  surface-enter: { duration: <ms>, delay: <ms>, timingFunction: <easing> }
+  surface-exit: { duration: <ms>, delay: <ms>, timingFunction: <easing> }
+components:
+  button-primary: { backgroundColor: "{colors.primary}", textColor: "{colors.on-primary}", rounded: "{rounded.md}" }
+---
 
-# Design: <product>
+<!-- Google's DESIGN.md format, so other tools can read, lint and export it. Write the prose first: it holds the
+intent and the reasons; then fill the front matter from it with exact values. Replace every <placeholder>; copy
+no example values. Keep the sections in this order; list any you drop in `omitted`. Point outward (`@tokens.json`)
+instead of long tables. Written before the build, then corrected to what was built. Delete these comments. -->
 
-## Direction
+## Overview
 
-<!-- 150–250 words. Who this is for and the moment they use it. The source in the subject's world and what was
-taken from it. The thesis in one sentence, and the default arrangement it refuses. Use one specific reference,
-not a list of adjectives. -->
+### Direction
 
-**Signature:** <!-- the one memorable thing, where it lives, where it must not spread -->
+<!-- 150 to 250 words. Who it is for and the moment they use it. The source in the subject's world and what was
+taken from it. The central idea in one sentence, and the default arrangement it refuses. The scene. The imagery
+logic. One specific reference, not a list of adjectives. -->
 
-**Surfaces:** <!-- which screens are expressive, which are working -->
+### Signature
 
-## Colour
-
-<!-- The strategy (restrained / committed / full / drenched) and why. -->
-
-| Role | Value | Used for |
+| Strength | What it looks like | Where it appears |
 | --- | --- | --- |
-| page | | |
-| surface | | |
-| border | | |
-| text | | |
-| text-quiet | | |
-| accent | | the only place it appears: |
-| danger / success / warning | | meaning only |
+| Hero | <form> | <first screen of high pages> |
+| Supporting | <layout device, frame around the primary action, divider> | <screens> |
+| Quiet | <texture at low contrast> | <screens; where it must not spread> |
+
+### Expression range
+
+| Dial | Low | Mid | High |
+| --- | --- | --- | --- |
+| Signature | <how much shows> | <…> | <…> |
+| Colour intensity | <share of the screen the accent may take; background treatment> | <…> | <…> |
+| Type contrast | <display-to-body size ratio; display face used or not> | <…> | <…> |
+| Motion budget | <what moves> | <…> | <…> |
+| Voice register | <register> | <…> | <…> |
+
+Reference screens: quietest <screen>, loudest <screen>. Expressive moments: <milestones, first run, completion>.
+
+## Colors
+
+<!-- The strategy and why. Each role and what it is for; where the accent may appear. Semantic colours for
+meaning only. -->
 
 ## Typography
 
-<!-- Faces, why these, what each is for. Language coverage checked: yes/no. -->
+<!-- Faces, why these, what each role is for. Languages whose letters were checked in every weight used. -->
 
-| Role | Face | Size / line-height / weight |
-| --- | --- | --- |
-| display | | |
-| heading | | |
-| body | | |
-| label | | |
+## Layout
 
-## Shape, depth and spacing
+<!-- Spacing scale and how it was derived. Density. Container width and measure. Grid. -->
 
-<!-- Radius family. Borders or shadows, and the elevation steps. Spacing scale. Density. Container width and
-measure. -->
+## Elevation & Depth
 
-## Motion
+<!-- Borders or shadows, and the elevation steps. For a flat design, how hierarchy is shown instead. -->
 
-<!-- Stance (still / one authored moment / expressive). Durations and easing. What never moves. -->
+## Shapes
 
-## Voice
+<!-- Radius family and where each step is used. -->
 
-<!-- Who is speaking, to whom. Language and its typographic conventions. Names of key actions, used
-consistently. -->
+## Motion & Micro-interaction
 
-## Do / Don't
+<!-- How the product moves, in three words. What moves, what never moves. Reduced-motion behaviour. -->
 
-<!-- Few lines, each specific to this direction, each with its reason. -->
+## Voice & Content Strategy
 
-- Do:
-- Don't:
+<!-- The voice as a persona with a job. Case rule. Names of key actions, the same everywhere. Language rules. -->
+
+## Components
+
+<!-- Only what the tokens do not say, with references to the component files. -->
+
+## Do's and Don'ts
+
+- Do <a rule specific to this direction that a reviewer can pass or fail>, because <reason>.
+- Don't <rule>, because <reason>.
 
 ## Decisions
 
-<!-- Corrections from the owner, turned into rules. Date, the rule at the level of the class of thing, the
-reason in their words. -->
+<!-- A correction from the person becomes a rule: the date, the rule at the level of the class of thing, the
+reason in their words. Remove rules that came from one-off chat decisions. -->
 
 | Date | Rule | Why |
 | --- | --- | --- |

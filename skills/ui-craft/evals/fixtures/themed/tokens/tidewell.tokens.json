@@ -1,0 +1,46 @@
+{
+  "$description": "Tidewell Deck design tokens (DTCG 2025.10). styles/tokens.css mirrors these values; change both together.",
+  "color": {
+    "$type": "color",
+    "ground": { "$value": { "colorSpace": "srgb", "components": [0.933, 0.949, 0.945], "hex": "#EEF2F1" }, "$description": "Sea-mist page ground" },
+    "surface": { "$value": { "colorSpace": "srgb", "components": [1, 1, 1], "hex": "#FFFFFF" }, "$description": "Panels and tables" },
+    "surface-sunk": { "$value": { "colorSpace": "srgb", "components": [0.886, 0.914, 0.906], "hex": "#E2E9E7" }, "$description": "Table header, inactive tabs" },
+    "ink": { "$value": { "colorSpace": "srgb", "components": [0.078, 0.129, 0.122], "hex": "#14211F" }, "$description": "Body text and headings" },
+    "ink-muted": { "$value": { "colorSpace": "srgb", "components": [0.282, 0.349, 0.337], "hex": "#485956" }, "$description": "Secondary text; 6.9:1 on ground" },
+    "rule": { "$value": { "colorSpace": "srgb", "components": [0.725, 0.776, 0.765], "hex": "#B9C6C3" }, "$description": "Hairlines and field borders" },
+    "rule-strong": { "$value": { "colorSpace": "srgb", "components": [0.427, 0.494, 0.482], "hex": "#6D7E7B" }, "$description": "Field borders (3:1 against surface)" },
+    "signal": { "$value": { "colorSpace": "srgb", "components": [0.690, 0.231, 0.075], "hex": "#B03B13" }, "$description": "Buoy orange: primary action, the manifest rule, focus" },
+    "signal-ink": { "$value": { "colorSpace": "srgb", "components": [1, 1, 1], "hex": "#FFFFFF" } },
+    "harbour": { "$value": { "colorSpace": "srgb", "components": [0.090, 0.231, 0.290], "hex": "#173B4A" }, "$description": "Navigation rail" },
+    "harbour-ink": { "$value": { "colorSpace": "srgb", "components": [0.878, 0.922, 0.918], "hex": "#E0EBEA" } },
+    "status-ok": { "$value": { "colorSpace": "srgb", "components": [0.137, 0.408, 0.290], "hex": "#23684A" }, "$description": "On time, boarded, complete" },
+    "status-warn": { "$value": { "colorSpace": "srgb", "components": [0.557, 0.369, 0], "hex": "#8E5E00" }, "$description": "Delayed, weather watch" },
+    "status-stop": { "$value": { "colorSpace": "srgb", "components": [0.667, 0.118, 0.161], "hex": "#AA1E29" }, "$description": "Cancelled, errors" }
+  },
+  "font": {
+    "$type": "fontFamily",
+    "label": { "$value": ["IBM Plex Sans Condensed", "Arial Narrow", "sans-serif"], "$description": "Headings, column heads, times, vessel names" },
+    "text": { "$value": ["Atkinson Hyperlegible Next", "Verdana", "sans-serif"], "$description": "Body, fields, buttons" }
+  },
+  "size": {
+    "$type": "dimension",
+    "text-sm": { "$value": { "value": 13, "unit": "px" } },
+    "text-md": { "$value": { "value": 15, "unit": "px" } },
+    "text-lg": { "$value": { "value": 18, "unit": "px" } },
+    "title": { "$value": { "value": 26, "unit": "px" } },
+    "space-1": { "$value": { "value": 4, "unit": "px" } },
+    "space-2": { "$value": { "value": 8, "unit": "px" } },
+    "space-3": { "$value": { "value": 12, "unit": "px" } },
+    "space-4": { "$value": { "value": 16, "unit": "px" } },
+    "space-6": { "$value": { "value": 24, "unit": "px" } },
+    "space-8": { "$value": { "value": 32, "unit": "px" } },
+    "radius-control": { "$value": { "value": 3, "unit": "px" } },
+    "radius-panel": { "$value": { "value": 2, "unit": "px" } },
+    "control-height": { "$value": { "value": 40, "unit": "px" } }
+  },
+  "duration": {
+    "$type": "duration",
+    "state-change": { "$value": { "value": 120, "unit": "ms" } },
+    "surface-enter": { "$value": { "value": 180, "unit": "ms" } }
+  }
+}

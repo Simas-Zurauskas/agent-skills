@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Layout shift fixture</title>
+<!-- A banner inserted above the content 600ms after load pushes everything down (layout-shift FAIL).
+     shift.html?reserved keeps the banner's space from the start (clean). -->
+<style>
+  body { margin: 0; font: 17px/1.5 Verdana, sans-serif; color: #1c2321; background: #fff; }
+  main { max-width: 60ch; margin: 0 auto; padding: 0 20px; }
+  .slot { min-height: 0; }
+  .reserved .slot { min-height: 320px; }
+  .banner { height: 320px; background: #e6efe9; display: flex; align-items: center; justify-content: center; }
+  section { min-height: 1200px; }
+</style>
+</head>
+<body>
+<main>
+  <div class="slot"></div>
+  <h1>Market news</h1>
+  <section><p>Strawberries are back this Saturday. The bakery stall moves to the north entrance for the summer.</p><p>Opening hours stay the same: eight to one.</p></section>
+</main>
+<script>
+  if (location.search.includes('reserved')) document.body.classList.add('reserved');
+  setTimeout(() => { const b = document.createElement('div'); b.className = 'banner'; b.textContent = 'Summer opening hours'; document.querySelector('.slot').append(b); }, 600);
+</script>
+</body>
+</html>

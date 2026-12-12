@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Crossing log · Tidewell Deck</title>
+  <link rel="stylesheet" href="../styles/tokens.css">
+  <link rel="stylesheet" href="../styles/components.css">
+</head>
+<body>
+<div class="tw-app">
+  <nav class="tw-nav" aria-label="Main">
+    <a class="tw-nav__brand" href="../index.html"><img src="../assets/mark.svg" width="28" height="28" alt=""> Tidewell Deck</a>
+    <ul class="tw-nav__list">
+      <li><a class="tw-nav__link" href="sailings.html">Sailings</a></li>
+      <li><a class="tw-nav__link" href="crossing-log.html" aria-current="page">Crossing log</a></li>
+      <li><a class="tw-nav__link" href="../components.html">Components</a></li>
+    </ul>
+    <p class="tw-nav__foot">Harrow Quay office, shift 06:00 to 14:00</p>
+  </nav>
+  <main class="tw-main">
+    <header class="tw-page-header">
+      <div>
+        <h1 class="tw-page-header__title">Crossing log</h1>
+        <p class="tw-page-header__meta">MV Saltmarsh, 09:50 Harrow Quay to Oxholm via Skerra</p>
+      </div>
+    </header>
+
+    <section class="tw-panel" aria-labelledby="add">
+      <div class="tw-panel__head"><h2 class="tw-panel__title" id="add">Add an entry</h2></div>
+      <form class="tw-panel__body tw-form" novalidate>
+        <div class="tw-row">
+          <div class="tw-field">
+            <label class="tw-field__label" for="time">Time</label>
+            <input class="tw-input" id="time" name="time" inputmode="numeric" value="09:58" aria-describedby="time-hint">
+            <span class="tw-field__hint" id="time-hint">24-hour clock, ship's time.</span>
+          </div>
+          <div class="tw-field">
+            <label class="tw-field__label" for="kind">Entry</label>
+            <select class="tw-select" id="kind" name="kind">
+              <option>Departure</option><option>Arrival</option><option>Passenger count</option><option>Incident</option><option>Weather note</option>
+            </select>
+          </div>
+        </div>
+        <div class="tw-field">
+          <label class="tw-field__label" for="note">Note</label>
+          <textarea class="tw-textarea" id="note" name="note" aria-describedby="note-error" aria-invalid="true"></textarea>
+          <span class="tw-field__error" id="note-error">Write what happened, or choose another entry type.</span>
+        </div>
+        <div><button class="tw-button tw-button--primary" type="submit">Add to log</button></div>
+      </form>
+    </section>
+
+    <section class="tw-panel" aria-labelledby="entries">
+      <div class="tw-panel__head"><h2 class="tw-panel__title" id="entries">Entries</h2><span class="tw-page-header__meta" style="margin:0">4 today</span></div>
+      <ol class="tw-log">
+        <li class="tw-log__item"><span class="tw-log__time">09:52</span><div><div>Departed Harrow Quay, 112 passengers and 18 vehicles on board.</div><div class="tw-log__who">Ines Varga, mate</div></div></li>
+        <li class="tw-log__item"><span class="tw-log__time">09:44</span><div><div>Ramp raised. Two foot passengers turned back: no booking for Oxholm.</div><div class="tw-log__who">Callum Rees, deckhand</div></div></li>
+        <li class="tw-log__item"><span class="tw-log__time">09:31</span><div><div>Passenger count at gate: 112.</div><div class="tw-log__who">Mirela Stoica, purser</div></div></li>
+        <li class="tw-log__item"><span class="tw-log__time">09:05</span><div><div>Swell 1.5 m outside the breakwater. Sailing as planned; reassess at Skerra.</div><div class="tw-log__who">Tobias Lund, master</div></div></li>
+      </ol>
+    </section>
+  </main>
+</div>
+</body>
+</html>

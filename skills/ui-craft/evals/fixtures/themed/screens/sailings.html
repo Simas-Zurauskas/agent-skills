@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Today's sailings · Tidewell Deck</title>
+  <link rel="stylesheet" href="../styles/tokens.css">
+  <link rel="stylesheet" href="../styles/components.css">
+</head>
+<body>
+<div class="tw-app">
+  <nav class="tw-nav" aria-label="Main">
+    <a class="tw-nav__brand" href="../index.html"><img src="../assets/mark.svg" width="28" height="28" alt=""> Tidewell Deck</a>
+    <ul class="tw-nav__list">
+      <li><a class="tw-nav__link" href="sailings.html" aria-current="page">Sailings</a></li>
+      <li><a class="tw-nav__link" href="crossing-log.html">Crossing log</a></li>
+      <li><a class="tw-nav__link" href="../components.html">Components</a></li>
+    </ul>
+    <p class="tw-nav__foot">Harrow Quay office, shift 06:00 to 14:00</p>
+  </nav>
+  <main class="tw-main">
+    <header class="tw-page-header">
+      <div>
+        <h1 class="tw-page-header__title">Today's sailings</h1>
+        <p class="tw-page-header__meta">Thursday 14 May, Harrow Quay</p>
+      </div>
+      <div class="tw-page-header__actions">
+        <a class="tw-button tw-button--secondary" href="#">Print manifest</a>
+        <a class="tw-button tw-button--primary" href="#">Hold a sailing</a>
+      </div>
+    </header>
+
+    <div class="tw-banner" role="note">
+      <div>
+        <p class="tw-banner__title" style="margin:0">Weather watch from 15:00</p>
+        <p style="margin:0">South-westerly 6 to 7 forecast. Afternoon sailings to Oxholm may be held; the master decides at 14:30.</p>
+      </div>
+    </div>
+
+    <section class="tw-figures" aria-label="Today in figures">
+      <div class="tw-figure"><div class="tw-figure__label">Sailings</div><div class="tw-figure__value">12</div></div>
+      <div class="tw-figure"><div class="tw-figure__label">Passengers booked</div><div class="tw-figure__value">486</div></div>
+      <div class="tw-figure"><div class="tw-figure__label">Vehicles booked</div><div class="tw-figure__value">71</div></div>
+      <div class="tw-figure"><div class="tw-figure__label">Held or cancelled</div><div class="tw-figure__value">1</div></div>
+    </section>
+
+    <section class="tw-panel" aria-labelledby="board">
+      <div class="tw-panel__head"><h2 class="tw-panel__title" id="board">Departures</h2><span class="tw-page-header__meta" style="margin:0">Updated 09:42</span></div>
+      <div class="tw-table-wrap">
+        <table class="tw-table">
+          <thead><tr><th scope="col">Departs</th><th scope="col">Route</th><th scope="col">Vessel</th><th scope="col">Status</th><th scope="col">Passengers</th><th scope="col" class="tw-num">Vehicles</th></tr></thead>
+          <tbody>
+            <tr><td class="tw-time">07:10</td><td>Harrow Quay to Skerra</td><td>MV Saltmarsh</td><td><span class="tw-status tw-status--ok">Arrived</span></td><td><div class="tw-meter"><div class="tw-meter__bar"><div class="tw-meter__fill" style="width:38%"></div></div><span class="tw-meter__text">46 of 120</span></div></td><td class="tw-num">9 of 18</td></tr>
+            <tr><td class="tw-time">08:30</td><td>Harrow Quay to Little Fenn</td><td>MV Corran Bell</td><td><span class="tw-status tw-status--ok">Arrived</span></td><td><div class="tw-meter"><div class="tw-meter__bar"><div class="tw-meter__fill" style="width:51%"></div></div><span class="tw-meter__text">41 of 80</span></div></td><td class="tw-num">4 of 10</td></tr>
+            <tr aria-current="true"><td class="tw-time">09:50</td><td>Harrow Quay to Oxholm via Skerra</td><td>MV Saltmarsh</td><td><span class="tw-status tw-status--ok">Boarding</span></td><td><div class="tw-meter"><div class="tw-meter__bar"><div class="tw-meter__fill tw-meter__fill--full" style="width:93%"></div></div><span class="tw-meter__text">112 of 120</span></div></td><td class="tw-num">18 of 18</td></tr>
+            <tr><td class="tw-time">11:15</td><td>Harrow Quay to Little Fenn</td><td>MV Corran Bell</td><td><span class="tw-status tw-status--warn">Delayed 20 min</span></td><td><div class="tw-meter"><div class="tw-meter__bar"><div class="tw-meter__fill" style="width:30%"></div></div><span class="tw-meter__text">24 of 80</span></div></td><td class="tw-num">2 of 10</td></tr>
+            <tr><td class="tw-time">12:40</td><td>Harrow Quay to Skerra</td><td>MV Saltmarsh</td><td><span class="tw-status tw-status--idle">Scheduled</span></td><td><div class="tw-meter"><div class="tw-meter__bar"><div class="tw-meter__fill" style="width:55%"></div></div><span class="tw-meter__text">66 of 120</span></div></td><td class="tw-num">11 of 18</td></tr>
+            <tr><td class="tw-time">15:20</td><td>Harrow Quay to Oxholm</td><td>MV Saltmarsh</td><td><span class="tw-status tw-status--stop">Held: weather</span></td><td><div class="tw-meter"><div class="tw-meter__bar"><div class="tw-meter__fill" style="width:72%"></div></div><span class="tw-meter__text">86 of 120</span></div></td><td class="tw-num">14 of 18</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+</div>
+</body>
+</html>

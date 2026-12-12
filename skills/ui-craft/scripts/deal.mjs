@@ -1,18 +1,20 @@
-// node deal.mjs [--kind expressive|working] [--hands 3] [--seed WORD]
-// Deals starting constraints for visual directions, so their spread comes from outside the model.
-// A model asked for "three different directions" proposes the same three every time; a dealt hand does not.
-// Each direction honours one hand. See references/direction.md step 5.
+// node deal.mjs [--kind expressive|working] [--hands 3] [--seed WORD] [--hand N]
+// Deals starting constraints for visual directions a person will choose between, so their spread comes from outside
+// the model (references/direction.md, How many directions). Deal once, then give each direction's context only its
+// own hand: `--hand 2 --seed WORD` prints hand 2 of the same deal, so no context sees another's hand.
+// Working alone with nobody to choose, do not deal: make one direction.
+import { seeded } from './lib/seeded.mjs';
+
+const usage = 'usage: node deal.mjs [--kind expressive|working] [--hands 3] [--seed WORD] [--hand N]';
 const args = process.argv.slice(2);
 const opt = (k, d) => (args.includes(k) ? args[args.indexOf(k) + 1] : d);
-const kind = opt('--kind', 'expressive'), hands = Math.max(1, Math.min(6, Number(opt('--hands', 3)) || 3));
+const kind = opt('--kind', 'expressive'), only = args.includes('--hand') ? Number(opt('--hand')) : null;
+const hands = Math.max(1, Math.min(6, Number(opt('--hands', 3)) || 3, 6), only || 0);
 const seed = opt('--seed', Math.random().toString(36).slice(2, 8));
-if (!['expressive', 'working'].includes(kind)) { console.error('usage: node deal.mjs [--kind expressive|working] [--hands 3] [--seed WORD]'); process.exit(2); }
+if (!['expressive', 'working'].includes(kind) || (only !== null && !(Number.isInteger(only) && only >= 1 && only <= 6))) { console.error(usage); process.exit(2); }
+if (only !== null && !args.includes('--seed')) console.error(`note: no --seed given, so this hand comes from a new deal (seed ${seed}). Deal once and pass the same --seed to every --hand.`);
 
-// small seeded generator (mulberry32 over a string hash) so a deal can be repeated with --seed
-let h = 1779033703 ^ seed.length; for (const c of seed) { h = Math.imul(h ^ c.charCodeAt(0), 3432918353); h = (h << 13) | (h >>> 19); }
-const rnd = () => { h = (h + 0x6d2b79f5) | 0; let t = Math.imul(h ^ (h >>> 15), 1 | h); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
-const shuffle = (a) => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-
+const { shuffle } = seeded(seed);
 const AXES = {
   lens: [
     'Places: where the activity happens and where it is talked about afterwards',
@@ -22,6 +24,9 @@ const AXES = {
     'Media: how it is shown to others (signage, print, packaging, broadcast)',
     'Systems: a current civic or commercial system that organises similar information well',
     'Before the web: what this looked like on paper, on a wall or over a counter',
+    'Community: who already uses it, and the groups they gather in; take one ordinary member as your eyes',
+    'Shared story: a belief or phrase those people use about it, said in their words',
+    'Familiar element: an interface or object its users already recognise and operate without thinking',
   ],
   composition: kind === 'working' ? [
     'table first: comparable rows, the columns do the work',
@@ -48,13 +53,15 @@ const AXES = {
   density: ['airy', 'medium', 'dense'],
 };
 const decks = Object.fromEntries(Object.entries(AXES).map(([k, v]) => [k, shuffle(v)]));
-console.log(`ui-craft deal · ${kind} · seed ${seed}\n`);
-for (let i = 0; i < hands; i++) {
+const print = (i) => {
   console.log(`Hand ${i + 1}`);
   for (const [k, deck] of Object.entries(decks)) console.log(`  ${k.padEnd(12)} ${deck[i % deck.length]}`);
   console.log('');
-}
-console.log(`Each direction honours one hand: find its source through the hand's lens, then let the other lines shape it.
+};
+console.log(`ui-craft deal · ${kind} · seed ${seed}${only ? ` · hand ${only} of the deal` : ''}\n`);
+if (only) print(only - 1); else for (let i = 0; i < hands; i++) print(i);
+console.log(`${only ? 'Build this direction from the hand above' : 'Each direction is built from one hand'}: find its source through the lens, then let the other lines shape it.
 Light or dark, the typefaces and the signature are not dealt; they come from the scene and the source.
-A hand that cannot serve the job may be swapped for the next one (--hands ${hands + 1} --seed ${seed}); say why in one line.
-Working alone, build the direction from Hand 1 unless it is struck, then Hand 2, and so on. The deal decides, not your preference.`);
+${only ? 'Other directions are built in their own contexts; do not look at their hands or drafts.'
+    : `Give each direction its own context and only its own hand: node deal.mjs --kind ${kind} --seed ${seed} --hand N.`}
+A hand that cannot serve the job may be swapped for hand ${hands + 1} of the same seed; say why in one line.`);

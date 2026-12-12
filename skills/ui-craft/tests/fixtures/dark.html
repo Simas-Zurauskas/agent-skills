@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Dark mode fixture</title>
+<!-- Passes in light. In dark, body text is #626262 on #1a1a1a, about 2.9:1 (contrast FAIL in mode dark). -->
+<style>
+  body { margin: 0; font: 17px/1.5 Verdana, sans-serif; color: #1c2321; background: #fff; }
+  main { max-width: 60ch; margin: 0 auto; padding: 24px 20px; }
+  h1 { color: inherit; }
+  @media (prefers-color-scheme: dark) { body { background: #1a1a1a; color: #626262; } h1 { color: #f2f2f2; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>Market news</h1>
+  <p>Strawberries are back this Saturday. The bakery stall moves to the north entrance for the summer.</p>
+</main>
+</body>
+</html>

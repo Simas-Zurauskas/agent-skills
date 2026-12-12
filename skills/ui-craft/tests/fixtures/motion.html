@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Motion fixture</title>
+<!-- Trips: motion-not-reduced (.marquee keeps moving), hidden-when-reduced (.reveal is never shown when motion is
+     reduced), parallax-reduced (.layer follows the scroll by script), auto-motion and loops (.marquee runs forever).
+     Must stay silent: .spinner (under 48px) and .panel (its reduced-motion form is an opacity-only crossfade). -->
+<style>
+  body { margin: 0; font: 17px/1.5 Verdana, sans-serif; color: #1c2321; background: #fff; }
+  main { max-width: 60ch; margin: 0 auto; padding: 24px 20px 1400px; }
+  .marquee { overflow: hidden; white-space: nowrap; border: 1px solid #ccd; padding: 12px 0; }
+  .marquee span { display: inline-block; padding-left: 100%; animation: crawl 12s linear infinite; }
+  @keyframes crawl { to { transform: translateX(-100%); } }
+  .spinner { display: inline-block; width: 16px; height: 16px; border: 2px solid #ccd; border-top-color: #0b6e4f; border-radius: 50%; animation: spin .8s linear infinite; vertical-align: middle; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .panel { margin: 24px 0; padding: 16px; border: 1px solid #ccd; animation: slide .6s ease-out both; }
+  @keyframes slide { from { transform: translateY(24px); opacity: 0; } }
+  @keyframes breathe { from { opacity: 1; } to { opacity: .6; } }
+  @media (prefers-reduced-motion: reduce) { .panel { animation: breathe 2s ease-in-out infinite alternate; } }
+  .reveal { opacity: 0; }
+  .reveal.in { animation: show .5s ease-out forwards; }
+  @keyframes show { to { opacity: 1; } }
+  .stage { position: relative; height: 320px; overflow: hidden; margin: 24px 0; border: 1px solid #ccd; }
+  .layer { position: absolute; inset: 0 0 auto; height: 200px; background: #e6efe9; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Market news</h1>
+  <div class="marquee"><span>Strawberries are back this Saturday. The bakery stall moves to the north entrance.</span></div>
+  <p><span class="spinner" role="progressbar" aria-label="Loading prices"></span> Loading today's prices.</p>
+  <div class="panel"><p>Opening hours: eight to one, every Saturday.</p></div>
+  <p class="reveal">Bring your own bags; we have run out of paper ones.</p>
+  <div class="stage"><div class="layer"></div></div>
+</main>
+<script>
+  // a reveal that is skipped, not finished, when motion is reduced: the bug hidden-when-reduced exists for
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.querySelector('.reveal').classList.add('in');
+  // parallax by script, with no reduced-motion branch
+  const layer = document.querySelector('.layer');
+  addEventListener('scroll', () => { layer.style.transform = `translateY(${scrollY * 0.4}px)`; }, { passive: true });
+</script>
+</body>
+</html>

@@ -241,7 +241,7 @@ Motion and interaction
 14. Motion budget by frequency of use (Emil's table) with a stated purpose for each animation (spatial consistency, state, feedback, explanation); zero animation on keyboard-driven, high-frequency actions. `[VISUAL]` (Emil, Rauno, NN/G)
 15. Signature micro-details: press feedback (`scale(0.97)`), origin-aware popovers, stagger 30–80 ms, enter slower than exit, asymmetric deliberate-press vs snappy-release, tooltip delay then instant, custom ease-out curve rather than CSS defaults. `[BOTH]` (Emil)
 16. Interruptible, gesture-honest interactions: action fires on swipe distance only if non-destructive; destructive triggers on release; apply scale delta immediately; velocity-based dismissal; friction at boundaries. `[VISUAL]` (Rauno, Emil)
-17. Match motion personality to the product's mood (a wedding invitation can be softer and slower than a dashboard, still under NN/G's 100–500 ms envelope). `[VISUAL]` (Emil "cohesion", Comeau)
+17. Match motion personality to the product's mood (an invitation can be softer and slower than a dashboard, still under NN/G's 100–500 ms envelope). `[VISUAL]` (Emil "cohesion", Comeau)
 
 Process
 18. Critique loop with fresh eyes and a different reviewer: score hierarchy / clarity / craft, rank issues P0–P3, output a Before | After | Why table; run the deterministic detectors first, then judgement review; look at it in slow motion and next day; test at 375 px, laptop, ultra-wide, on a real phone. Don't trust fidelity as quality. `[BOTH]` (Impeccable, Emil, Vercel, NN/G)

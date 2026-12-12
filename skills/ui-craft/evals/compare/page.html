@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Blind comparison</title>
+<!-- Template for evals/compare/build.mjs, which replaces the DATA line below with one sitting's pairs.
+     Nothing on this page may name an arm: sides are Left and Right, builds are blind ids. -->
+<style>
+  :root {
+    --ground: #f4f4f2; --panel: #ffffff; --ink: #1b1c1a; --muted: #5b5e58; --rule: #d6d7d2; --rule-strong: #8b8e86;
+    --accent: #1f4fbf; --accent-soft: #e6ecfa; --done: #2c6a3f; --warn: #8a5a00;
+    --bar: 0px; font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--ink); background: var(--ground);
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; }
+  button, input, textarea { font: inherit; color: inherit; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+  .top { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px; padding: 8px 24px; background: var(--panel); border-bottom: 1px solid var(--rule); }
+  .top__title { margin: 0; font-size: 15px; font-weight: 600; }
+  .top__title span { font-weight: 400; color: var(--muted); }
+  .pills { display: flex; flex-wrap: wrap; gap: 4px; margin: 0; padding: 0; list-style: none; }
+  .pill { min-width: 32px; height: 32px; padding: 0 6px; border: 1px solid var(--rule-strong); border-radius: 4px; background: var(--panel); font-size: 13px; font-variant-numeric: tabular-nums; cursor: pointer; }
+  .pill[data-state="done"] { background: var(--done); border-color: var(--done); color: #fff; }
+  .pill[data-state="half"] { border-color: var(--warn); box-shadow: inset 0 -3px 0 var(--warn); }
+  .pill[aria-current="true"] { outline: 2px solid var(--ink); outline-offset: 1px; }
+  .save { margin-left: auto; display: flex; align-items: center; gap: 12px; font-size: 13px; color: var(--muted); }
+
+  main { padding: 20px 24px calc(var(--bar) + 24px); display: grid; gap: 16px; }
+  .brief { background: var(--panel); border: 1px solid var(--rule); border-radius: 4px; padding: 16px 20px; max-width: 80ch; }
+  .brief h1 { margin: 0 0 8px; font-size: 18px; line-height: 1.3; }
+  .brief h1 span { color: var(--muted); font-weight: 400; }
+  .brief__text { margin: 0; white-space: pre-wrap; font: inherit; max-height: 14em; overflow: hidden; }
+  .brief[data-open="true"] .brief__text { max-height: none; }
+  .brief__more { margin-top: 8px; padding: 0; border: 0; background: none; color: var(--accent); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+
+  .views { display: flex; align-items: center; gap: 12px; }
+  .views__label { font-size: 13px; color: var(--muted); }
+  .seg { display: inline-flex; border: 1px solid var(--rule-strong); border-radius: 4px; overflow: hidden; }
+  .seg button { min-height: 32px; padding: 0 14px; border: 0; background: var(--panel); cursor: pointer; }
+  .seg button + button { border-left: 1px solid var(--rule-strong); }
+  .seg button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+
+  .sides { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: start; }
+  .side { margin: 0; min-width: 0; }
+  .side__head { position: sticky; top: var(--top, 50px); z-index: 1; display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 8px 0; background: var(--ground); }
+  .side__name { font-size: 17px; font-weight: 600; }
+  .side__links { display: flex; gap: 16px; font-size: 14px; }
+  .side__links a { color: var(--accent); text-underline-offset: 3px; }
+  .side__shot { display: block; border: 1px solid var(--rule); background: var(--panel); }
+  .side__shot img { display: block; width: 100%; height: auto; }
+  .sides[data-view="phone"] .side__shot { width: min(100%, 390px); margin-inline: auto; }
+  .missing { padding: 48px 16px; text-align: center; color: var(--muted); }
+
+  .answer { position: fixed; left: 0; right: 0; bottom: 0; z-index: 3; display: flex; flex-wrap: wrap; align-items: end; gap: 12px 32px; padding: 12px 24px 14px; background: var(--panel); border-top: 1px solid var(--rule-strong); box-shadow: 0 -2px 8px rgb(0 0 0 / 0.06); }
+  fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }
+  legend { padding: 0; margin-bottom: 6px; font-weight: 600; }
+  .choices { display: flex; flex-wrap: wrap; gap: 6px; }
+  .choice { position: relative; }
+  .choice input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+  .choice span { display: inline-flex; align-items: center; min-height: 36px; padding: 0 14px; border: 1px solid var(--rule-strong); border-radius: 4px; background: var(--panel); }
+  .choice input:checked + span { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); font-weight: 600; box-shadow: inset 0 0 0 1px var(--accent); }
+  .choice input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .note { display: grid; gap: 6px; flex: 1 1 220px; }
+  .note label { font-weight: 600; }
+  .note label span { font-weight: 400; color: var(--muted); }
+  .note input { min-height: 36px; padding: 0 10px; border: 1px solid var(--rule-strong); border-radius: 4px; background: var(--panel); }
+  .nav { display: flex; gap: 8px; }
+  .btn { min-height: 36px; padding: 0 16px; border: 1px solid var(--rule-strong); border-radius: 4px; background: var(--panel); cursor: pointer; }
+  .btn--primary { background: var(--ink); border-color: var(--ink); color: #fff; font-weight: 600; }
+  .btn:disabled { color: var(--muted); border-color: var(--rule); background: var(--ground); cursor: not-allowed; }
+  .keys { width: 100%; margin: 0; font-size: 13px; color: var(--muted); }
+  kbd { font: 12px ui-monospace, monospace; padding: 0 4px; border: 1px solid var(--rule-strong); border-radius: 3px; background: var(--ground); }
+
+  .done { margin: 20px 24px; max-width: 60ch; background: var(--panel); border: 1px solid var(--rule); border-radius: 4px; padding: 20px; }
+  .done h2 { margin: 0 0 8px; font-size: 18px; }
+
+  @media (max-width: 900px) {
+    .sides { grid-template-columns: 1fr; }
+    .side__head { position: static; }
+    .top, main, .answer { padding-inline: 12px; }
+  }
+  /* On a phone a fixed answer bar would cover most of the screenshots: it follows them instead. */
+  @media (max-width: 700px) {
+    .answer { position: static; box-shadow: none; }
+  }
+</style>
+</head>
+<body>
+<header class="top">
+  <p class="top__title">Blind comparison<span id="sitting"></span></p>
+  <ol class="pills" id="pills" aria-label="Pairs in this sitting"></ol>
+  <div class="save"><span id="status" role="status"></span><button class="btn" type="button" id="download">Download answers</button></div>
+</header>
+
+<main id="main">
+  <section class="brief" id="brief" aria-labelledby="brief-title">
+    <h1 id="brief-title"></h1>
+    <pre class="brief__text" id="brief-text"></pre>
+    <button class="brief__more" type="button" id="brief-more" aria-expanded="false" hidden>Show the whole brief</button>
+  </section>
+
+  <div class="views">
+    <span class="views__label" id="views-label">Screenshots at</span>
+    <div class="seg" role="group" aria-labelledby="views-label" id="views"></div>
+  </div>
+
+  <div class="sides" id="sides">
+    <figure class="side" id="side-left"></figure>
+    <figure class="side" id="side-right"></figure>
+  </div>
+</main>
+
+<section class="done" id="done" hidden aria-labelledby="done-title"><h2 id="done-title"></h2><p id="done-text"></p></section>
+
+<form class="answer" id="answer" autocomplete="off">
+  <fieldset>
+    <legend>Which would you ship for this brief?</legend>
+    <div class="choices" id="q-ship"></div>
+  </fieldset>
+  <fieldset>
+    <legend>Does either look AI-made?</legend>
+    <div class="choices" id="q-ai"></div>
+  </fieldset>
+  <div class="note">
+    <label for="note">Note <span>(optional)</span></label>
+    <input id="note" name="note" type="text">
+  </div>
+  <div class="nav">
+    <button class="btn" type="button" id="prev">Previous</button>
+    <button class="btn btn--primary" type="submit" id="next">Next pair</button>
+  </div>
+  <p class="keys">Keys: <kbd>←</kbd> <kbd>→</kbd> previous and next pair, when no answer or the note has focus.</p>
+</form>
+
+<script>
+const DATA = /*DATA*/null;
+const SHIP = [['left', 'Left'], ['right', 'Right'], ['none', 'No difference']];
+const AI = [['left', 'Left'], ['right', 'Right'], ['both', 'Both'], ['neither', 'Neither']];
+const $ = (id) => document.getElementById(id);
+const storeKey = `ui-craft-compare:${DATA.trial}:${DATA.stage}:${DATA.sitting}`;
+const served = location.protocol.startsWith('http');
+const answers = Object.assign({}, DATA.saved || {}, JSON.parse(localStorage.getItem(storeKey) || '{}'));
+let index = Math.max(0, DATA.pairs.findIndex((p) => !complete(p.pid)));
+let view = DATA.pairs[0].widths[DATA.pairs[0].widths.length - 1];
+let timer;
+
+function complete(pid) { const a = answers[pid]; return !!(a && a.ship && a.ai); }
+function payload() {
+  return { trial: DATA.trial, stage: DATA.stage, sitting: DATA.sitting, savedAt: new Date().toISOString(),
+    answers: DATA.pairs.filter((p) => answers[p.pid]).map((p) => ({ pid: p.pid, ...answers[p.pid] })) };
+}
+function status(text) { $('status').textContent = text; }
+function save() {
+  localStorage.setItem(storeKey, JSON.stringify(answers));
+  const n = DATA.pairs.filter((p) => complete(p.pid)).length;
+  if (!served) { status(`${n} of ${DATA.pairs.length} answered, kept in this browser. Download them when you finish.`); return; }
+  clearTimeout(timer);
+  timer = setTimeout(async () => {
+    try {
+      const r = await fetch(`/answers?stage=${encodeURIComponent(DATA.stage)}&sitting=${encodeURIComponent(DATA.sitting)}`, { method: 'POST', body: JSON.stringify(payload()) });
+      const j = await r.json();
+      status(r.ok ? `${n} of ${DATA.pairs.length} answered, saved to ${j.file}` : `Not saved to disk (${j.error}); kept in this browser`);
+    } catch { status(`${n} of ${DATA.pairs.length} answered; the server is not running, so they are kept in this browser`); }
+  }, 300);
+}
+
+function choices(el, name, options) {
+  el.innerHTML = '';
+  for (const [value, label] of options) {
+    const wrap = document.createElement('label'); wrap.className = 'choice';
+    const input = document.createElement('input'); input.type = 'radio'; input.name = name; input.value = value;
+    const span = document.createElement('span'); span.textContent = label;
+    input.addEventListener('change', () => { record(name, value); });
+    wrap.append(input, span); el.append(wrap);
+  }
+}
+function record(key, value) {
+  const pid = DATA.pairs[index].pid;
+  answers[pid] = { ...(answers[pid] || {}), [key]: value, answeredAt: new Date().toISOString() };
+  pills(); save();
+}
+
+function pills() {
+  const ol = $('pills'); ol.innerHTML = '';
+  DATA.pairs.forEach((p, i) => {
+    const li = document.createElement('li'), b = document.createElement('button');
+    b.type = 'button'; b.className = 'pill'; b.textContent = i + 1;
+    const a = answers[p.pid];
+    b.dataset.state = complete(p.pid) ? 'done' : a && (a.ship || a.ai) ? 'half' : 'open';
+    b.setAttribute('aria-label', `Pair ${i + 1}: ${b.dataset.state === 'done' ? 'answered' : b.dataset.state === 'half' ? 'one question answered' : 'not answered'}`);
+    if (i === index) b.setAttribute('aria-current', 'true');
+    b.addEventListener('click', () => go(i));
+    li.append(b); ol.append(li);
+  });
+}
+
+function side(el, name, s) {
+  el.innerHTML = '';
+  const head = document.createElement('figcaption'); head.className = 'side__head';
+  const title = document.createElement('span'); title.className = 'side__name'; title.textContent = name;
+  const links = document.createElement('span'); links.className = 'side__links';
+  const live = document.createElement('a'); live.href = s.live; live.target = '_blank'; live.rel = 'noopener'; live.textContent = 'Open the live build';
+  live.setAttribute('aria-label', `Open the ${name.toLowerCase()} build in a new tab`);
+  links.append(live);
+  const shot = s.shots[view];
+  if (shot) {
+    const full = document.createElement('a'); full.href = shot; full.target = '_blank'; full.rel = 'noopener'; full.textContent = 'Screenshot at full size';
+    full.setAttribute('aria-label', `${name} screenshot at full size, new tab`); links.append(full);
+  }
+  head.append(title, links);
+  const box = document.createElement('div'); box.className = 'side__shot';
+  if (shot) { const img = document.createElement('img'); img.src = shot; img.alt = `${name} build, ${view} pixels wide, full page`; img.loading = 'lazy'; box.append(img); }
+  else { box.className += ' missing'; box.textContent = `No screenshot at ${view}px: the build did not render. Open the live build.`; }
+  el.append(head, box);
+}
+
+function views(p) {
+  const seg = $('views'); seg.innerHTML = '';
+  for (const w of p.widths) {
+    const b = document.createElement('button'); b.type = 'button'; b.textContent = `${w} px${w < 600 ? ', phone' : ''}`;
+    b.setAttribute('aria-pressed', String(w === view));
+    b.addEventListener('click', () => { view = w; render(); });
+    seg.append(b);
+  }
+}
+
+function render() {
+  if (index >= DATA.pairs.length) return finish();
+  const p = DATA.pairs[index];
+  if (!p.widths.includes(view)) view = p.widths[p.widths.length - 1];
+  $('main').hidden = false; $('answer').hidden = false;
+  $('brief-title').innerHTML = '';
+  $('brief-title').append(`Pair ${index + 1} of ${DATA.pairs.length}`, Object.assign(document.createElement('span'), { textContent: `, brief ${p.brief}` }));
+  $('brief-text').textContent = p.briefText.replace(/^#+\s*/gm, ''); // Markdown heading marks read as noise here
+  $('brief').dataset.open = 'false';
+  requestAnimationFrame(() => { const t = $('brief-text'); $('brief-more').hidden = t.scrollHeight <= t.clientHeight + 2; $('brief-more').setAttribute('aria-expanded', 'false'); $('brief-more').textContent = 'Show the whole brief'; });
+  views(p);
+  $('sides').dataset.view = view < 600 ? 'phone' : 'desktop';
+  side($('side-left'), 'Left', p.left); side($('side-right'), 'Right', p.right);
+  const a = answers[p.pid] || {};
+  for (const input of document.querySelectorAll('#answer input[type=radio]')) input.checked = a[input.name] === input.value;
+  $('note').value = a.note || '';
+  $('prev').disabled = index === 0;
+  $('next').textContent = index === DATA.pairs.length - 1 ? 'Finish' : 'Next pair';
+  pills(); layout();
+}
+
+function finish() {
+  const open = DATA.pairs.filter((p) => !complete(p.pid));
+  $('main').hidden = true; $('answer').hidden = true; $('done').hidden = false;
+  $('done-title').textContent = open.length ? `${open.length} of ${DATA.pairs.length} pairs still need an answer` : `All ${DATA.pairs.length} pairs answered`;
+  $('done-text').textContent = open.length ? 'Choose a numbered pair at the top to finish it.' : served ? 'Your answers are saved in the trial folder. You can close this tab.' : 'Download your answers and put the file in the trial folder under answers/.';
+  if (!open.length) status('Sitting complete');
+  pills();
+}
+
+function go(i) {
+  index = Math.max(0, Math.min(DATA.pairs.length, i));
+  $('done').hidden = true; render(); window.scrollTo(0, 0);
+}
+function layout() {
+  const fixed = getComputedStyle($('answer')).position === 'fixed';
+  document.documentElement.style.setProperty('--bar', `${fixed ? $('answer').offsetHeight : 0}px`);
+  document.documentElement.style.setProperty('--top', `${document.querySelector('.top').offsetHeight}px`);
+}
+
+$('sitting').textContent = `, stage ${DATA.stage}, sitting ${DATA.sitting}`;
+document.title = `Blind comparison, stage ${DATA.stage}, sitting ${DATA.sitting}`;
+choices($('q-ship'), 'ship', SHIP); choices($('q-ai'), 'ai', AI);
+$('note').addEventListener('input', (e) => { const pid = DATA.pairs[index].pid; answers[pid] = { ...(answers[pid] || {}), note: e.target.value }; save(); });
+$('answer').addEventListener('submit', (e) => { e.preventDefault(); go(index + 1); });
+$('prev').addEventListener('click', () => go(index - 1));
+$('brief-more').addEventListener('click', () => {
+  const open = $('brief').dataset.open !== 'true'; $('brief').dataset.open = String(open);
+  $('brief-more').setAttribute('aria-expanded', String(open)); $('brief-more').textContent = open ? 'Show less' : 'Show the whole brief';
+});
+$('download').addEventListener('click', () => {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(payload(), null, 2)], { type: 'application/json' }));
+  a.download = `stage-${DATA.stage}-sitting-${DATA.sitting}.json`; a.click(); URL.revokeObjectURL(a.href);
+});
+document.addEventListener('keydown', (e) => {
+  if (e.target.closest('input, textarea, select') || e.metaKey || e.ctrlKey || e.altKey) return;
+  if (e.key === 'ArrowRight') go(index + 1); else if (e.key === 'ArrowLeft') go(index - 1);
+});
+addEventListener('resize', layout);
+render(); save();
+</script>
+</body>
+</html>

@@ -1,214 +1,228 @@
 # Setting a visual direction
 
-Use this when there is no design yet, when the person asks for a redesign or for something distinctive, or when
-what exists is an untouched library default. The aim is a direction that belongs to this product and no other,
-decided in writing before any code.
+Contents: the brief, the scene, the category's poles and the tension, the subject's world, the central idea, how
+many directions, choosing, the light path, working inside an existing direction.
 
-Why it is built this way: asked the same brief twice, a model produces the same theme. Variety and specificity have
-to be put in before the code, from outside the model's habits. Banning the common looks does not do it; the model
-slides to the next most common one. Grounding in the subject, proposing several directions that differ in
-structure, and letting a person or a rule choose is what does.
+Use this file when there is no design yet, for a redesign, for "make it distinctive" or "less generic", and when
+what exists is an untouched library default on a surface people judge by its look. It ends in one chosen
+direction, decided in writing before any code. [contract.md](contract.md) then turns it into a system.
 
-Work through the steps in order. Keep each output short. Steps 1 to 6 fit on one page.
+- **Full path**: a product's identity, or a page at mid or high ([SKILL.md](../SKILL.md), How loud this screen
+  is). Every section below, in order. Keep each output short; everything up to choosing fits on one page.
+- **Light path**: one working screen, or a small tool with no design yet. See The light path.
 
-## Scale it
+## The brief
 
-- **Full path**: a product's identity, an expressive page, a redesign. Every step as written.
-- **Light path**: one working screen, or a small tool with no design yet. Steps 1, 2 and 4 in a line or two each.
-  Step 3 with four or five sources instead of seven. Step 5 as three compact cards from a deal (name, source,
-  thesis, palette, type, signature, cost; five lines each, no sketch). Then choose, write a contract of about a hundred
-  words, run the checks, and sketch only the chosen screen.
+Before anything else, play back three things in one short note: who it is for, which surface, and what outcome
+they want. With a person present, ask once for what is missing and matters. Unattended, decide, carry on, and
+list the assumptions in the report. `[converged]`
 
-Working alone, compact cards are enough on either path; the full card is for showing a person.
+Then write a line each on:
 
-## 1. Brief
-
-Write down, in a few lines:
-
-- **Subject**: what the product or page is, concretely.
-- **People**: who uses it and what they already know.
-- **Job**: what they come to do or decide, and the single primary action.
-- **Moment**: where and when they use it, on what device, with how much time and attention.
-- **Material**: real copy, photos, data, numbers. What exists, what is missing.
+- **Material**: real copy, photographs, data and numbers; what exists and what is missing.
 - **Pins**: brand, fonts, colours, references, anything the person has fixed. These win over everything below.
 - **Anti-references**: looks the person has rejected or the category is tired of.
-- **Surface kind**: expressive or working (SKILL.md).
+- **Setting**: low, mid or high.
+- **Feeling words**: turn each into temperature, weight and density before choosing colour or type. "Late at
+  night" is warm and dim, not cool navy; "trust on sight" is quiet, not a heavy display face. `[practice]`
 
-Ask the person once for what is missing and matters. If nobody can answer, state your assumptions and carry on.
 Words like "profile", "dashboard" or "home" hide very different screens; pin down which one is meant.
 
-## 2. Scene
+Turn raw material into decisions before designing. When research, interviews or reviews come with the brief,
+write findings and what each means for the screen, not a pile of quotes. In an NN/g study, designs generated from
+synthesised findings met 77.9% of the scorecard criteria against 69.5% for designs from raw user comments
+(p < 0.001; a form and a checkout flow; usability criteria, not distinctiveness). `[measured]`
 
-One sentence of physical scene: who is looking at this, where, in what light and mood. "A couple on the sofa at
-ten in the evening, choosing between three invitations on a phone." The scene decides light or dark, density and
-tempo. The category does not: "finance means dark blue" is the reflex this step exists to break.
+A reference the person supplies (an image, a site, a mockup) is the strongest single input and is followed.
+`[converged]` Take its system: density, colour roles, type behaviour. Match its layout only when asked, because a
+reference's layout is what a generator reproduces. By Figma's own account, its 2024 Make Designs feature, asked
+for a weather app, returned designs very similar to Apple's own, because a few of its example screens resembled
+real apps. `[vendor]`
 
-## 3. The subject's world
+The products of AI companies are visual references only for a product whose subject is AI
+([working.md](working.md), Products whose subject is AI).
+
+## The scene
+
+One sentence of physical scene: who is looking at this, where, in what light and mood. "A site manager in a
+parked van at six in the morning, checking the day's deliveries on a phone in grey light." The scene decides light
+or dark, density and tempo. The category does not: "finance means dark blue" is the reflex this sentence exists to
+break. `[practice]`
+
+## The category's poles and the tension
+
+- Write the category's look as two or three named camps, each in concrete objects. Pentagram found nutrition apps
+  split between "black chrome, exploding biceps" and "pastel gradients, smiling avocados"; "the generic fitness
+  look" says nothing. Write what the leader's look has become: to Collins, the yogurt aisle "looked like
+  deodorant". `[converged]` Three studios, in their own accounts.
+- Write the gap this product occupies as a held tension between two things: "rigour and empathy", "scale and
+  intimacy". The tension is the seed of the central idea. `[converged]`
+- Keep the category's structure where people rely on it, and move the character away from the camps. People
+  prefer novelty that keeps typicality (three studies, consumer products; abstract only). `[measured]` They judged
+  unfamiliar web layouts uglier within 17 to 50 ms, even when the layout was simple. `[measured]`
+- Name the default build: the layout skeleton, palette, type and component kit any model would ship for this
+  category, with the current model's documented defaults from [tells.md](tells.md). Then name its predictable
+  opposites, the two or three looks you would reach by merely avoiding it. For a SaaS tool the default is purple
+  gradients and cards, and the predictable opposite is cream paper with an editorial serif. Two separate builds of
+  one bakery brief each named cream and serif as the default, and both landed on a royal-blue page, a condensed
+  sans and an amber button. The predictable opposite of a default is a default too. `[practice]`
+- All of these are off the table unless the brief asks for one. A direction that can be guessed from the category
+  alone, or from the category plus "not the usual", is still a reflex.
+
+## The subject's world
 
 List at least seven concrete things from the world this product lives in, spread over at least three of these
-lenses. Include one contemporary source, so that "original" does not quietly become "vintage".
+lenses. Include one contemporary source, so that "original" does not quietly become "vintage". `[practice]`
 
 | Lens | Ask |
 | --- | --- |
+| Community | Who already loves or uses this, and which three or four groups do they split into? |
+| Shared story | What belief or phrase do those people already use about it? |
+| Archive | What did this product, organisation or trade make before, and why was it made that way? |
+| Existing interface element | Which component do users already recognise: a progress indicator, a ticket, a score? |
 | Places | Where does the activity happen, and where is it talked about afterwards? |
 | Materials | What surfaces and stuff is it made of, written on, printed on? |
-| Rituals | Which repeated moments carry the feeling we want? |
+| Rituals | Which repeated moments carry the feeling wanted? |
 | Records and instruments | How does that world keep track, measure, label, score? |
 | Media | How is it shown to others: signage, print, broadcast, packaging? |
-| Systems | What current civic or commercial system organises similar information well? |
+| Systems | Which current civic or commercial system organises similar information well? |
 
-Also ask: what did this look like before the web?
+The first four lenses are how Collins, Order and Koto found the ideas for Chobani, Herman Miller and GoFundMe.
+`[converged]` Also ask what this looked like before the web.
 
-This list comes first and stays wide. In step 5 each dealt hand names one lens; that direction grows from a
-source under that lens, from this list or a new one found through it.
+- Prefer sources near the subject, from the trade's own world, to far analogies. On one innovation platform,
+  concepts that cited nearer sources were rated more creative (hundreds of concepts, a dozen challenges).
+  `[measured]`
+- Name specific sources: one video series, one museum collection, one trade journal, not a region of style such
+  as "Japanese minimalism". `[practice]`
+- When brand material exists, audit what the current site leaves unused and write each finding as a rule for
+  `DESIGN.md`. One studio found its site used 9 of the 108 icons in its library and capped display type at about
+  60px where the brand guide set it at 90px. `[practice]`
 
-From each candidate take the **system, not the props**: its grid, its type genre, its colour habits, how it sets
-numbers, how it makes emphasis, how it shows "in progress". An airport board gives ranked rows, fixed-width
-figures and one status colour. It does not give a flip-clock animation glued onto a list.
-
-Two guard rails, both learned the hard way:
+From each source take the system, not the props: its grid, its type genre, its colour habits, how it sets numbers,
+how it makes emphasis, how it shows "in progress". An airport departures board gives ranked rows, fixed-width
+figures and one status colour; it does not give a flip-clock animation glued onto a list. `[practice]`
 
 - **The interface stays an interface.** The world shows in material, colour, type and one signature. It never
-  replaces rows, buttons, tabs and inputs with a poster or an object drawn in type.
+  replaces rows, buttons, tabs and inputs with a poster or an object drawn in type. `[practice]`
 - **A current UI trend is not a world.** Bento, glass, clay, neo-brutalism and the like are skins. A direction
-  that is a trend applied to the product fails even when well built.
+  that is a trend applied to the product fails even when well built. `[practice]`
 
-## 4. Name the default
+## The central idea
 
-Write two lines:
+- Write one sentence that is a belief about the subject, not a tagline. Instrument's for Highwire: "readiness is
+  forged under pressure". `[practice]`
+- Test it: the sentence decides at least three system choices (type sensibility, colour philosophy, motion
+  behaviour, the signature), and a different sentence would decide them differently. If it decides nothing, it
+  is an adjective. `[practice]`
+- Abstract the source; do not depict it. One studio's pages dressed in its building's ornament scored 3 out of 10
+  from fresh reviewers. What worked was the building's colours as flat fields, light Futura and one plain icon
+  for each section. `[practice]`
+- A concept is a trace, not a costume. A costume is props dressed onto the page. A trace shows the idea in one or
+  two places: the signature, a detail, a way of setting numbers. If the concept makes the page harder to read or
+  less attractive, keep less of it. It never pushes the headline, the main action or the key facts down.
+  `[practice]`
+- A mechanic is an interaction that embodies the idea: in an entry the FWA's AI critic scored 95 of 100, scrolling
+  feels "like descending rather than reading a page". A mechanic may carry the concept only on a high campaign
+  page, with the main action still reachable. A product page stays simple, and the idea shows through the system
+  and one signature. `[practice]`
 
-- **The default build**: what any model would ship for this category. Layout skeleton, palette, type, component
-  kit.
-- **Its predictable opposites**: the two or three looks you would land on by merely avoiding the default. For a
-  SaaS tool the default is purple gradients and cards; the predictable opposite is cream paper with an editorial
-  serif. For a bakery or anything warm the default is cream, serif and terracotta; the predictable opposite is a
-  saturated blue page, a condensed sans and an amber button. (Two separate builds of the same bakery brief both
-  landed exactly there.) [tells.md](tells.md) lists the current ones.
+## How many directions
 
-All of these are off the table unless the brief asks for them. If a direction can be guessed from the category
-alone, or from the category plus "not the usual", it is still a reflex.
+Make several directions only when someone asked for options or directions to pick from. That is all "a person
+will choose" means in this skill. Otherwise build one, even with a person present. `[practice]`
 
-## 5. Directions
+**Nobody asked for options: make one direction.** Do not deal, and do not write out three directions for no
+reader. In this skill's trials, dealt compositions made separate builds differ from each other but lost to plain
+job-first pages in blind comparison. `[practice]` Outside it, one skill's randomised direction roll, built twice
+from the same setup, gave a page one judge ranked first and a page another ranked last of ten. Lovable removed its
+automatic pre-build directions on 2026-10-08 and kept asking design questions. `[converged]`
 
-**Working alone on one build, do not deal.** Take the composition from the job: the arrangement the best products
-in this category use for this task, with the primary action in the first phone screen. Propose two or three
-directions that differ in character (source, colour, type, imagery, signature), not in structure, and go to
-step 6. In trials, dealt compositions made separate builds differ from each other but lost to plain job-first
-pages in blind comparison: the device took space from the job.
+Inside that one context, fight fixation on the first idea: draft three one-line concepts, revise them to be
+bolder and more distinct from each other, then pick one. `[measured]` One preprint, fitness product ideas.
 
-**When a person will choose between directions**, deal the starting constraints, so the options they see are
-really different:
+Pick by rule, never by "the one I like". Strike any concept that is the default or a predictable opposite, or
+that cannot do the job (the primary action buried, the audience unable to read it, material that does not
+exist). Of the rest, take one that passes the central-idea test and whose signature is excavated from something
+the subject already has. Ties go to the nearer source. `[practice]`
 
-```bash
-node <this skill>/scripts/deal.mjs --kind expressive    # or --kind working
-```
+**Someone asked for options: make two or three directions.**
 
-It prints three hands. Each hand fixes a lens to find the source through, a composition, a containment, a colour
-strategy and a density. Propose **three** directions, one per hand (up to five with `--hands 5` when the person
-wants a wider spread). Design each one inside its hand: a direction dealt "index, ruled, restrained, dense" is a
-page you scan like a menu, not a split hero with a card. The hands widen what you consider; they do not oblige you
-to build a weak page. If a hand cannot make a good page for this content, say so and use the next.
+- Generate each in its own context: one subagent or model call per direction. Asked for several personas'
+  concepts in one prompt, models gave the least diverse set of three strategies tested (product concepts, three
+  models). `[measured]`
+- Give each context its own angle on the job (not the source lenses above): one looks from the core task and
+  context of use, one from the information hierarchy and rhythm, one from the product's identity within the owner's constraints, one from the density and
+  emphasis this audience needs. Do not deal random constraints or assign personas. In a proposal-stage test on two
+  briefs (2026-12-12), proposers given dealt hands, ordinary personas and a keep-the-unlikely step were judged less
+  distinct than proposers split by angle: 14 of 33 blind comparisons, 3 of 16 on the utilitarian brief.
+  `[practice]` One test, two briefs, one model family.
+- Inside each context, the same three-concept step as above.
+- No example screenshots and no generated images while directions are made. People ideating with an AI image
+  generator produced fewer, less varied and less original ideas (N = 60). `[measured]` References return after
+  choosing, as a bar for craft.
+- When another model family is available, let one direction come from it. Across 12 models on text creativity
+  tasks, the model explained 41% of the variance in originality, the prompt 36%. `[measured]` Two models from one
+  lab are not two independent views (one brief, value choices only). `[measured]`
+- Push each direction to its edge on named axes (type sensibility, imagery logic, colour philosophy), not to a safe
+  middle. `[practice]`
+- Directions do not see each other's drafts. Agents that discuss converge; blind peer review kept them apart
+  (creative writing, preprint). `[measured]`
+- Present them together, two or three, never one alone: people shown one design rated it higher and criticised it
+  less than the same design among three (abstract only). `[measured]` Always include "plain category standard, done
+  well". `[practice]`
 
-Why deal: asked for three different directions, a model proposes the same three every time, and builds the same
-one. In this skill's own trials three separate builds of one brief all produced a headline on the left and an
-order card on the right on a drenched page, each convinced it had avoided the default. Structure is what
-converges, and only a constraint from outside the model moves it.
-
-The directions must differ in structure, on named axes: composition, density, type voice, colour strategy,
-imagery, containment, motion stance. Two that differ only in palette or copy are one direction; the hands
-prevent that if they are honoured. Light or dark, the typefaces and the signature are not dealt; they come from
-the scene and the source. Put the seed in the notes so the deal can be repeated.
-
-For each, a compact card:
+Each direction is a compact card:
 
 - **Name** that describes it ("Ledger", "Quiet gallery"), never A, B, C.
-- **Source**: which thing from step 3 it grows from, and what was taken from it.
-- **Thesis**: one sentence, including the default arrangement it refuses.
-- **Colour**: the strategy first (restrained / one colour committed over a third of the surface / full palette /
-  drenched), then 4 to 6 named hex values with roles.
-- **Type**: the faces and their roles. Before choosing, name the first three faces that come to mind and set them
-  aside; they are your defaults. Pick from the subject's world and check the face has every glyph the product's
-  language needs. One family is often enough. Two must be clearly different.
+- **Source**: which thing from the subject's world it grows from, and what was taken from it.
+- **Central idea**: the sentence, and the default arrangement it refuses.
+- **Colour**: the strategy first ([colour.md](colour.md), Strategy), then 4 to 6 named hex values with roles.
+- **Type**: the faces and their roles, chosen as in ([type.md](type.md), Choosing a face).
 - **Shape and depth**: radius, borders or shadows, how surfaces separate.
-- **First screen**: an ASCII sketch of the first viewport or the main working screen, with alignment.
-- **Signature**: the one thing a person would remember, built from the product's own strongest real thing.
+- **First screen**: an ASCII sketch of the first viewport or the main working screen.
+- **Signature**: the one thing a person would remember, from the product's own strongest real thing.
 - **Cost**: what this direction is worse at.
 
-Then check each card against its hand. If a direction has drifted back to the composition you would have made
-anyway, the hand was not honoured; redo it.
+Optional, once a direction is chosen, on a high surface with an image model available: generate three concept
+images of it at the target's size (390×844 for a phone screen, 1440 wide for a desktop page) that differ in
+hierarchy, layout or framing, not palette. Pick one, build
+to it, and compare the build with the concept side by side at the same size. `[vendor]` No independent test of
+building from a concept image against building straight in code exists, so this is not the default. `[practice]`
 
-**A concept is a trace, not a costume.** An idea from the subject's world (a ledger, a ticket, a height chart)
-should show in one or two places: the signature, a detail, a way of setting numbers. A whole page dressed as the
-object reads as a gimmick and usually costs hierarchy and beauty. If the concept makes the page harder to read or
-less attractive, keep less of it. It never pushes the headline, the main action or the key facts down. Even a
-dealt composition keeps the main action in the first phone screen.
+## Choosing
 
-## 6. Choose
+- **Someone asked for options**: show the cards, with quick rendered tiles of the first screen if they are cheap,
+  and let them pick. Do not pick for them. They may decide element by element (type from one, colour from another)
+  when the central idea holds the mix together. `[practice]`
+- **Nobody asked for options**: build the concept the rule in How many directions picked. Say in one line what
+  makes it the strongest page: it feels most like the client's own words, does the job most plainly, and gives the
+  most finished and inviting result you can build well. Record it and the runners-up, so the person can ask for
+  another. `[practice]`
 
-- **A person is available**: show the cards (quick rendered tiles of the first screen if cheap) and let them pick.
-  Offer "plain category standard, done well" as a legitimate quiet option. Do not pick for them.
-- **Working alone**: strike any direction that is the default or a predictable opposite (step 4), or that
-  cannot do the job (the primary action buried, the audience unable to read it, material that does not exist).
-  From the rest, build the one that will make the **best page**: the one that most feels like the client's own
-  words, does the job most plainly, and gives the most finished and inviting result you can build well. That is a judgement about quality, not taste: say in
-  one line what makes it the strongest. Record the choice and the runners-up with the seed, so the person can
-  ask for another. If all are struck, deal again and say so.
+When two versions must be compared by a model, follow ([review.md](review.md), Choosing between versions). Then
+write the direction down: ([contract.md](contract.md), The contract).
 
-When two versions must be compared by a model, read [review.md](review.md) on how judges mislead.
+## The light path
 
-## 7. The contract
+For one working screen, or a small tool with no design yet, where the full path is too heavy (a builder who ran it
+for one app screen said so). `[practice]`
 
-Before code, write the chosen direction into the project's `DESIGN.md` (template in
-[../templates/DESIGN.md](../templates/DESIGN.md)), about 150 to 250 words of prose plus tokens:
-
-- Thesis, and what it refuses.
-- Colour roles, type roles, shape and depth, spacing and density, motion stance.
-- The signature and where it lives. Where it must not spread.
-- The first screen.
-- A short Do / Don't list. Each line specific to this direction and with its reason ("Wine red only on the
-  primary action and the monogram; its rarity is what makes it read as ours"). A long list means the direction is
-  still vague.
-
-Prose first, tokens second. The description of intent steers a model more than exact values do, and a specific
-reference steers more than a list of adjectives.
-
-## 8. Checks before building
-
-0. **Hand check** (only when you dealt). Describe the planned first screen's composition in one plain line, without looking at the
-   hand, and compare it with the hand's composition line. "Headline and blurb on the left, form or card on the
-   right" is the skeleton models fall back to. If you drifted to it without a reason, change the layout. If you
-   departed from the hand because it made a weaker page, keep the departure and say why in one line.
-1. **Default check.** Put the contract next to the default build from step 4. Anything identical, where the brief
-   left the choice open, gets replaced. Say what changed.
-2. **Neighbour check.** Would a neighbouring product in the same category get this exact combination? If yes,
-   change one decision and say which.
-3. **History check.** If this project, sibling projects or your memory record earlier directions, compare. A new
-   direction should differ from the recent ones on at least three axes (composition, palette family, type voice,
-   containment, imagery, signature). Nothing recorded yet: skip this check.
-
-Then scan [tells.md](tells.md) once.
-
-## 9. Build order
-
-1. Tokens: colour roles, type scale, spacing scale, radius and shadow scale, motion values. A bounded vocabulary
-   the rest of the build picks from.
-2. The first screen alone. Render it. Look at it cold, or hand it to a fresh reviewer, before anything else
-   exists. Most directions are won or lost here, and it is cheap to change now.
-3. The remaining screens and states, from the tokens. A new element enters through the system first, never as an
-   inline one-off.
-4. The loop in SKILL.md from step 5: render, operate, edit, second pair of eyes.
-
-## 10. Afterwards
-
-The contract from step 7 is the first version of `DESIGN.md`, not a separate document. Now correct it wherever
-the build ended up different from the plan, so it describes what exists; a rulebook left as planned ends up
-defended against reality. Add a dated line to its history: direction name, palette family, faces, composition,
-signature. That line is what the next history check reads.
+1. The brief and the scene, in a line or two each.
+2. The category's poles in one sentence; the default and its predictable opposites in one line.
+3. The subject's world with four or five sources instead of seven.
+4. The central idea in one sentence, with the three-choices test in one line.
+5. Directions at their smallest. For one direction: three one-line concepts and the rule. When options were
+   asked for: three compact cards of five lines each (name, source, central idea, palette, type, signature,
+   cost), no sketch.
+6. A contract of about a hundred words, the checks before build, and a sketch of the chosen screen only
+   ([contract.md](contract.md), Checks before build).
 
 ## Working inside an existing direction
 
 Read the system before touching anything: `DESIGN.md`, tokens, components, two or three shipped screens. Treat
-shipped code as evidence of the system, not as proof every part of it is right. Build with its vocabulary. If the
-task needs something the system lacks, extend the system (a new token, a new variant) and then use it. If you
-believe the direction itself is weak, say so with evidence and offer a `direct` pass; do not drift it one screen at
-a time.
+shipped code as evidence of the system, not as proof that every part of it is right. Build with its vocabulary,
+and place each new screen in the project's range ([contract.md](contract.md), The project's range). If the task
+needs something the system lacks, extend the system (a new token, a new variant) and then use it. If you believe
+the direction itself is weak, say so with evidence and offer a `direct` pass; do not drift it one screen at a
+time. `[practice]`

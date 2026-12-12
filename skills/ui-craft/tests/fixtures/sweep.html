@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sweep fixture</title>
+<!-- Clean at 390 and 1440. Between 600 and 760 the plan row is given a fixed width wider than the screen. -->
+<style>
+  body { margin: 0; font: 17px/1.5 Verdana, sans-serif; color: #1c2321; background: #fff; }
+  main { max-width: 64rem; margin: 0 auto; padding: 24px 20px; }
+  .plans { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; }
+  .plans div { padding: 16px; border: 1px solid #ccd; }
+  @media (min-width: 600px) and (max-width: 760px) { .plans { width: 812px; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>Stall plans</h1>
+  <div class="plans"><div><h2>Corner</h2><p>Two sides open.</p></div><div><h2>Row</h2><p>One side open.</p></div><div><h2>Shared</h2><p>Half a stall.</p></div></div>
+</main>
+</body>
+</html>

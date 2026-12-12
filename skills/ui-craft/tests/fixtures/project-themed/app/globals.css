@@ -1,0 +1,10 @@
+@import "tailwindcss";
+
+:root {
+  --radius: 0.25rem;
+  --background: oklch(0.98 0.01 120);
+  --foreground: oklch(0.2 0.02 140);
+  --primary: oklch(0.52 0.14 150);
+  --primary-foreground: oklch(0.99 0 0);
+  --border: oklch(0.86 0.02 130);
+}

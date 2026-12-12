@@ -1,0 +1,170 @@
+{
+  "about": "Stock values that mark a library default or a model's habit. Each block names the evidence key and the saved source file it was copied from. check.mjs reads cast, shadcnRoot and tailwindTextScale; scan.mjs may add its own blocks beside these.",
+  "fetched": "2026-12-12",
+  "cast": {
+    "key": "02 TASTE",
+    "savedCopy": "sources/B/taste-skill/copy-tells.md",
+    "note": "The names tells.md section 4 lists. The source lists more (Lena, Tomas, Nora, Maya, Theo, Sarah, Lumen, Apex, Zenith, Vertex and others); common first names and words are left out here because they would match real copy too often.",
+    "people": [
+      "Priya",
+      "Okafor",
+      "Marcus",
+      "Dana",
+      "Aisha"
+    ],
+    "companies": [
+      "Acme",
+      "Northwind",
+      "Fieldnote",
+      "Kestrel",
+      "Halcyon",
+      "Brightloop"
+    ]
+  },
+  "shadcnRoot": {
+    "key": "06 H1, X1",
+    "savedCopy": "sources/F/shadcn-theming.md",
+    "note": "Stock neutral theme values on :root, as note 06 section 3.3 greps for them.",
+    "values": {
+      "--radius": "0.625rem",
+      "--primary": "oklch(0.205 0 0)",
+      "--chart-1": "oklch(0.646 0.222 41.116)",
+      "--ring": "oklch(0.708 0 0)"
+    }
+  },
+  "tailwindTextScale": {
+    "key": "05 E19",
+    "savedCopy": "sources/E/tailwind-v4-theme-extract.md",
+    "note": "--text-xs to --text-9xl of Tailwind v4's default theme.css, in rem; px at a 16px root.",
+    "rem": {
+      "xs": 0.75,
+      "sm": 0.875,
+      "base": 1,
+      "lg": 1.125,
+      "xl": 1.25,
+      "2xl": 1.5,
+      "3xl": 1.875,
+      "4xl": 2.25,
+      "5xl": 3,
+      "6xl": 3.75,
+      "7xl": 4.5,
+      "8xl": 6,
+      "9xl": 8
+    },
+    "px": [
+      12,
+      14,
+      16,
+      18,
+      20,
+      24,
+      30,
+      36,
+      48,
+      60,
+      72,
+      96,
+      128
+    ]
+  },
+  "scan": {
+    "key": "06 section 3.3; 06 X1, X2, H1, H6, H7, P1",
+    "savedCopy": "06-design-systems.md section 3.3 (the grep patterns); sources/F/shadcn-theming.md; sources/F/shot-shadcn-dashboard-default.png; sources/F/shot-shadcn-create-sera.png",
+    "note": "Signals scan.mjs counts as stock hits, one hit per signal however often it matches; each shadcnRoot value above is one more. Three or more hits with no DESIGN.md mean the look is the kit's (06 section 3.3). min is the number of matches a signal needs; a min above 1 is derived for this skill, not sourced.",
+    "signals": [
+      {
+        "id": "registry-as-shipped",
+        "label": "shadcn registry classes left as shipped (ring-1 ring-foreground/10, shadow-xs, rounded-xl)",
+        "pattern": "ring-1 ring-foreground/10|\\bshadow-xs\\b|\\brounded-xl\\b",
+        "ext": [
+          "tsx",
+          "jsx",
+          "vue",
+          "svelte"
+        ],
+        "path": "components/ui",
+        "min": 3
+      },
+      {
+        "id": "placeholder-name",
+        "label": "placeholder company name",
+        "pattern": "Acme Inc",
+        "ext": [
+          "tsx",
+          "jsx",
+          "ts",
+          "js",
+          "html",
+          "vue",
+          "svelte",
+          "astro",
+          "md",
+          "mdx",
+          "json"
+        ],
+        "min": 1
+      },
+      {
+        "id": "stock-font",
+        "label": "Geist or Inter as a font",
+        "pattern": "(font|fontFamily|next/font|googleapis)[^\\n]{0,80}\\b(Geist|Inter)\\b|\\b(Geist|Inter)\\b[^\\n]{0,40}(next/font|sans-serif)",
+        "ext": [
+          "tsx",
+          "jsx",
+          "ts",
+          "js",
+          "css",
+          "scss",
+          "html",
+          "vue",
+          "svelte",
+          "astro"
+        ],
+        "min": 1
+      },
+      {
+        "id": "preset-font",
+        "label": "preset fonts and labels that are themselves tells (Sera, Maia and friends)",
+        "pattern": "Playfair Display|Instrument Serif|Fraunces|tracking-widest uppercase|uppercase tracking-widest",
+        "ext": [
+          "tsx",
+          "jsx",
+          "css",
+          "scss",
+          "html",
+          "vue",
+          "svelte",
+          "astro"
+        ],
+        "min": 1
+      },
+      {
+        "id": "stock-accent",
+        "label": "Tailwind stock indigo or violet used as the brand colour",
+        "pattern": "\\b(bg|text|ring|border|from|to)-(indigo|violet)-(500|600)\\b",
+        "ext": [
+          "tsx",
+          "jsx",
+          "html",
+          "vue",
+          "svelte",
+          "astro"
+        ],
+        "min": 3
+      }
+    ],
+    "componentsJsonStyles": [
+      "default",
+      "new-york",
+      "vega",
+      "nova",
+      "maia",
+      "lyra",
+      "mira",
+      "luma",
+      "sera",
+      "rhea"
+    ],
+    "componentsJsonNote": "Any style with any base colour and no other change is still a default (06 section 3.3, H6, H7); default and new-york are the older style names."
+  }
+}

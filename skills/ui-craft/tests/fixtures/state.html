@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gated state fixture</title>
+<!-- Two states a plain load never reaches, each with one planted contrast failure:
+     - #hours appears only after clicking #open ("Saturday 8 to 13" in pale grey);
+     - #account appears only with the cookie session=ok AND localStorage user set ("Signed in as Rūta" in pale grey).
+     #sign-in sets both and then hides itself, so a step that clicks it fails if a width starts signed in.
+     Served over http by state.test.mjs (file:// pages have no cookies). -->
+<style>
+  body { margin: 0; font: 17px/1.5 Verdana, sans-serif; color: #1c2321; background: #fff; }
+  main { max-width: 60ch; margin: 0 auto; padding: 24px 20px; }
+  button { font: inherit; min-height: 44px; padding: 8px 16px; margin: 0 8px 8px 0; border: 1px solid #1c2321; border-radius: 6px; background: #fff; color: #1c2321; }
+  button:focus-visible { outline: 3px solid #1c2321; outline-offset: 2px; }
+  .pale { color: #c8c8c8; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Market stall bookings</h1>
+  <p>Book a stall for the Saturday market.</p>
+  <button id="open" type="button">Show opening hours</button>
+  <button id="sign-in" type="button">Sign in</button>
+  <section id="hours" hidden><p class="pale">Saturday 8 to 13</p></section>
+  <section id="account" hidden><p class="pale">Signed in as Rūta</p></section>
+</main>
+<script>
+  const render = () => {
+    const signedIn = /(^|; )session=ok(;|$)/.test(document.cookie) && !!localStorage.getItem('user');
+    document.getElementById('account').hidden = !signedIn;
+    document.getElementById('sign-in').hidden = signedIn;
+  };
+  document.getElementById('open').addEventListener('click', () => { document.getElementById('hours').hidden = false; });
+  document.getElementById('sign-in').addEventListener('click', () => { document.cookie = 'session=ok; path=/; SameSite=Lax'; localStorage.setItem('user', 'Rūta'); render(); });
+  render();
+</script>
+</body>
+</html>

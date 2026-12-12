@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Overlap fixture</title>
+<!-- Trips: text-overlap (.pulled is pulled over the paragraph by a negative margin), control-overlap (.chat is fixed
+     over the submit button at the foot of the page), heading-widow (the last line of the h2 is one short word).
+     Must stay silent: the aria-hidden watermark behind the intro and the clear button inside the search field. -->
+<style>
+  body { margin: 0; min-height: 160vh; display: flex; flex-direction: column; font: 17px/1.5 Verdana, sans-serif; color: #1c2321; background: #fff; }
+  main { flex: 1; }
+  main { position: relative; max-width: 60ch; margin: 0 auto; padding: 24px 20px 24px; }
+  .mark { position: absolute; top: 40px; left: 10px; font-size: min(96px, 16vw); font-weight: 700; color: #1c2321; opacity: .07; pointer-events: none; }
+  .pulled { margin: 32px 0 -30px; font-size: 28px; line-height: 1.2; }
+  .search { position: relative; max-width: 320px; margin: 24px 0; }
+  .search input { width: 100%; box-sizing: border-box; font: inherit; padding: 10px 48px 10px 12px; border: 1px solid #6b7672; border-radius: 4px; }
+  .search button { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); width: 44px; height: 44px; border: 1px solid transparent; background: none; font: inherit; }
+  form.send { display: flex; justify-content: flex-end; padding: 12px 24px 20px; }
+  form.send button { font: inherit; min-height: 48px; padding: 10px 20px; border: 1px solid #0b6e4f; background: #0b6e4f; color: #fff; }
+  .chat { position: fixed; right: 12px; bottom: 6px; z-index: 5; width: 180px; height: 64px; border-radius: 32px; background: #1c2321; color: #fff; display: flex; align-items: center; justify-content: center; border: 1px solid transparent; }
+</style>
+</head>
+<body>
+<main>
+  <div class="mark" aria-hidden="true">MARKET</div>
+  <h1>Saturday stalls</h1>
+  <p>Every stall is listed with its row and what it sells this week, so you can plan a route before you come.</p>
+  <h2 class="pulled">Fresh this week</h2>
+  <p>Strawberries, new potatoes and the first broad beans. The cheese stall has a new smoked curd.</p>
+  <div class="search"><input type="search" aria-label="Search stalls" placeholder="Search stalls"><button type="button" aria-label="Clear search">×</button></div>
+  <h2>Where to find the bread, the cheese and the honey<br>now</h2>
+  <p>Bread is in row two. Cheese and honey share the corner by the north gate.</p>
+</main>
+<form class="send"><button type="submit">Send my list</button></form>
+<div class="chat">Chat with us</div>
+</body>
+</html>

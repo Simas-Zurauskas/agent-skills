@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="lt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Glyph fixture</title>
+<!-- "Probe" is a local face limited by unicode-range so that ą (U+0105) and ė (U+0117) fall back (glyph-fallback
+     FAIL); "Gone" is declared with @font-face from a file that does not exist (font-not-loaded warn).
+     glyphs.html?system sets everything in the system face (clean). -->
+<style>
+  @font-face { font-family: Probe; src: local("Verdana"), local("DejaVu Sans"), local("Arial"); unicode-range: U+0000-0104, U+0106-0116, U+0118-024F, U+2000-206F; }
+  @font-face { font-family: Gone; src: url("does-not-exist.woff2") format("woff2"); }
+  body { margin: 0; font: 17px/1.5 Probe, Georgia, serif; color: #1c2321; background: #fff; }
+  main { max-width: 60ch; margin: 0 auto; padding: 24px 20px; }
+  .gone { font-family: Gone, Georgia, serif; }
+  .system body, .system .gone { font-family: system-ui, sans-serif; }
+</style>
+<script>if (location.search.includes('system')) document.documentElement.className = 'system';</script>
+</head>
+<body>
+<main>
+  <h1>Šeštadienio turgus</h1>
+  <p>Braškės grįžo. Kepyklėlė persikėlė prie šiaurinių vartų; atsiimkite užsakymą nuo aštuntos iki pirmos.</p>
+  <p class="gone">Darbo laikas nesikeičia.</p>
+</main>
+</body>
+</html>

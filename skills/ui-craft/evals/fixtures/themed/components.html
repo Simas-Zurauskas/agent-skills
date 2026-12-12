@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Components · Tidewell Deck</title>
+  <link rel="stylesheet" href="styles/tokens.css">
+  <link rel="stylesheet" href="styles/components.css">
+</head>
+<body>
+<main class="tw-main" style="max-width:960px">
+  <header class="tw-page-header"><div><h1 class="tw-page-header__title">Components</h1><p class="tw-page-header__meta">Every component in styles/components.css, in each state the screens use.</p></div></header>
+
+  <section class="tw-panel"><div class="tw-panel__head"><h2 class="tw-panel__title">Buttons</h2></div>
+    <div class="tw-panel__body" style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="tw-button tw-button--primary">Primary</button>
+      <button class="tw-button tw-button--secondary">Secondary</button>
+      <button class="tw-button tw-button--quiet">Quiet</button>
+      <button class="tw-button tw-button--secondary" disabled>Disabled</button>
+    </div>
+  </section>
+
+  <section class="tw-panel"><div class="tw-panel__head"><h2 class="tw-panel__title">Status</h2></div>
+    <div class="tw-panel__body" style="display:flex;gap:24px;flex-wrap:wrap">
+      <span class="tw-status tw-status--ok">On time</span>
+      <span class="tw-status tw-status--warn">Delayed 20 min</span>
+      <span class="tw-status tw-status--stop">Cancelled</span>
+      <span class="tw-status tw-status--idle">Scheduled</span>
+    </div>
+  </section>
+
+  <section class="tw-panel"><div class="tw-panel__head"><h2 class="tw-panel__title">Fields</h2></div>
+    <div class="tw-panel__body tw-form">
+      <div class="tw-field"><label class="tw-field__label" for="a">Vessel</label><input class="tw-input" id="a" value="MV Saltmarsh"></div>
+      <div class="tw-field"><label class="tw-field__label" for="b">Passengers</label><input class="tw-input" id="b" inputmode="numeric" aria-describedby="b-hint"><span class="tw-field__hint" id="b-hint">Count at the gate, not bookings.</span></div>
+      <div class="tw-field"><label class="tw-field__label" for="c">Reason</label><input class="tw-input" id="c" aria-invalid="true" aria-describedby="c-err"><span class="tw-field__error" id="c-err">Give a reason before holding a sailing.</span></div>
+    </div>
+  </section>
+
+  <section class="tw-panel"><div class="tw-panel__head"><h2 class="tw-panel__title">Empty state</h2></div>
+    <div class="tw-empty"><p class="tw-empty__title" style="margin:0">No entries yet</p><p style="margin:0">Entries appear here once the crew logs the departure.</p><button class="tw-button tw-button--secondary">Add the first entry</button></div>
+  </section>
+
+  <section class="tw-panel"><div class="tw-panel__head"><h2 class="tw-panel__title">Capacity meter</h2></div>
+    <div class="tw-panel__body" style="display:flex;gap:32px;flex-wrap:wrap">
+      <div class="tw-meter"><div class="tw-meter__bar"><div class="tw-meter__fill" style="width:40%"></div></div><span class="tw-meter__text">48 of 120</span></div>
+      <div class="tw-meter"><div class="tw-meter__bar"><div class="tw-meter__fill tw-meter__fill--full" style="width:95%"></div></div><span class="tw-meter__text">114 of 120</span></div>
+    </div>
+  </section>
+</main>
+</body>
+</html>

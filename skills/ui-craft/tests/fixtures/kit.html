@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kit fixture</title>
+<!-- An untouched kit: stock shadcn root values (shadcn-stock), every text size on Tailwind's default steps
+     (stock-scale), eight Lucide icons at stroke 2 and one size (lucide-default), and one 10px radius on buttons,
+     fields, boxes and images (uniform-radius). These tells cannot share slop.html, whose 11px text is off the scale. -->
+<style>
+  :root { --radius: 0.625rem; --primary: oklch(0.205 0 0); --ring: oklch(0.708 0 0); --chart-1: oklch(0.646 0.222 41.116); }
+  body { margin: 0; font: 16px/1.5 system-ui, sans-serif; color: #18181b; background: #fff; }
+  main { max-width: 60rem; margin: 0 auto; padding: 24px; }
+  h1 { font-size: 48px; line-height: 1.1; margin: 0 0 12px; }
+  h2 { font-size: 30px; margin: 24px 0 8px; }
+  .lead { font-size: 20px; }
+  .meta { font-size: 14px; color: #52525b; }
+  .fine { font-size: 12px; color: #52525b; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
+  .card { border: 1px solid #e4e4e7; border-radius: var(--radius); padding: 16px; }
+  .icons { display: flex; gap: 12px; flex-wrap: wrap; }
+  button, input, img { border-radius: var(--radius); }
+  button { font: inherit; min-height: 44px; padding: 8px 16px; border: 1px solid #18181b; background: #18181b; color: #fff; }
+  input { font: inherit; min-height: 44px; padding: 8px 12px; border: 1px solid #a1a1aa; box-sizing: border-box; }
+  label { display: block; font-weight: 600; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Dashboard</h1>
+  <p class="lead">Your stalls at a glance.</p>
+  <div class="icons"><svg class="lucide lucide-dot" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="6"/></svg><svg class="lucide lucide-dot" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="6"/></svg><svg class="lucide lucide-dot" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="6"/></svg><svg class="lucide lucide-dot" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="6"/></svg><svg class="lucide lucide-dot" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="6"/></svg><svg class="lucide lucide-dot" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="6"/></svg><svg class="lucide lucide-dot" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="6"/></svg><svg class="lucide lucide-dot" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="6"/></svg></div>
+  <h2>Stalls</h2>
+  <div class="cards">
+    <div class="card"><p>Corner stall</p><p class="meta">Row 2</p></div>
+    <div class="card"><p>Bakery stall</p><p class="meta">Row 4</p></div>
+  </div>
+  <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='80'%3E%3Crect width='120' height='80' fill='%23d4d4d8'/%3E%3C/svg%3E" width="120" height="80" alt="Map of row 2">
+  <form><label for="q">Find a stall</label><input id="q" name="q"> <button type="submit">Find</button></form>
+  <p class="fine">Updated every Saturday.</p>
+</main>
+</body>
+</html>
