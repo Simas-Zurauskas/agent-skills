@@ -98,6 +98,18 @@ class CiTests(MapFixture):
         self.assertIn("areas/old.md is over the size budget and grew from 2013 to 2062 generated words",
                       status["limitations"])
 
+    def test_an_over_budget_index_that_grew_is_listed_for_repair(self):
+        index = self.agents / "index.md"
+        text = index.read_text()
+        self.write(index, text + " ".join(["word"] * 1500) + "\n")
+        self.wgit("commit", "-qam", "long index")
+        self.change_source()
+        self.ci("prepare")
+        self.assertIn("over soft budget 1500", (self.work / "brief.md").read_text())
+        self.assertEqual(self.ci("grown").stdout, "")
+        self.write(index, text + " ".join(["word"] * 1501) + "\n")
+        self.assertIn("ERROR index.md is over the size budget and grew", self.ci("grown").stdout)
+
     def test_an_over_budget_page_cut_back_is_not_listed(self):
         self.long_page()
         self.wgit("commit", "-qam", "long page")

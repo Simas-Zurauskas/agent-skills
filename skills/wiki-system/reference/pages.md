@@ -62,6 +62,13 @@ with what the source already holds: values, sizes, key-by-key behaviour, step li
 inventories. Report that the page is over budget. A full refresh brings it back under: it cuts what
 the source already holds, then splits the page by workflow if it still covers more than one.
 
+The index has its own budget of 1,500 words, because agents read it first in most sessions. It says
+where to go: a row names the change, the entry file and the page that explains it. How something
+works, such as a CI pipeline, a database setup or a test harness, goes on an area page, not in a long
+table row. An index past its budget does not get longer either: move detail from the row you touch to
+the page it belongs to. A full refresh brings the index back under, adding an area page where the
+detail has none.
+
 ## Ownership
 
 `managed_pages` declares generated ownership; a location alone does not. Never add an existing

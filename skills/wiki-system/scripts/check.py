@@ -22,6 +22,7 @@ from common import (KEEP, MARKER, cited_paths, git_files, is_relevant, is_source
 CAPS = {"index.md": 150, "catalog.md": 250, "contracts.md": 150, "catches.md": 150}
 AREA_CAPS = 100
 OTHER_CAPS = 150
+INDEX_WORDS = 1500   # past this the index holds detail that belongs on an area page
 AREA_WORDS = 2000    # past this an area page usually holds more than one workflow
 UNREADABLE = 15000   # past this an agent cannot read the page in one call
 ANCHOR = re.compile(r"\.[A-Za-z0-9]{1,8}:\d+(?:[-–]\d+)?\b")
@@ -29,6 +30,13 @@ ANCHOR = re.compile(r"\.[A-Za-z0-9]{1,8}:\d+(?:[-–]\d+)?\b")
 
 def caps_for(rel):
     return CAPS.get(rel, AREA_CAPS if rel.startswith("areas/") else OTHER_CAPS)
+
+
+def word_budget(rel):
+    """The page's word budget, or None for a page that has none."""
+    if rel == "index.md":
+        return INDEX_WORDS
+    return AREA_WORDS if rel.startswith("areas/") else None
 
 
 def path_exists(root, token):
@@ -202,7 +210,7 @@ def main():
             errors.append(f"{rel}: {exc}")
         body = KEEP.sub("", text)
         lines, words = len(body.splitlines()), len(body.split())
-        soft = caps_for(rel)
+        soft, budget = caps_for(rel), word_budget(rel)
         if not text.startswith(MARKER):
             errors.append(f"{rel}: first line is not the wiki-system marker; unmarked files are owner content")
         if lines > soft:
@@ -210,8 +218,8 @@ def main():
         if words > UNREADABLE:
             warns.append(f"{rel}: {words} generated words, too large for an agent to read in one call; "
                          "split it by workflow in a full refresh")
-        elif rel.startswith("areas/") and words > AREA_WORDS:
-            warns.append(f"{rel}: {words} generated words, over soft budget {AREA_WORDS}")
+        elif budget and words > budget:
+            warns.append(f"{rel}: {words} generated words, over soft budget {budget}")
         if ANCHOR.search(body):
             warns.append(f"{rel}: line-number anchors should be replaced by paths and symbols")
         for target in local_links(body):

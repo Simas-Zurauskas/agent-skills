@@ -171,6 +171,15 @@ class CheckTests(MapFixture):
         self.write(self.agents / "areas/old.md", MARKER + " ".join(["word"] * 2001) + "\n")
         self.assertIn("over soft budget 2000", self.check())
 
+    def test_index_word_budget_catches_long_lines(self):
+        index = self.agents / "index.md"
+        text = index.read_text()
+        room = 1500 - len(text.split())
+        self.write(index, text + " ".join(["word"] * room) + "\n")
+        self.assertNotIn("generated words", self.check())
+        self.write(index, text + " ".join(["word"] * (room + 1)) + "\n")
+        self.assertIn("index.md: 1501 generated words, over soft budget 1500", self.check())
+
     def test_a_page_of_ordinary_size_gets_no_word_warning(self):
         self.write(self.agents / "areas/old.md", MARKER + " ".join(["word"] * 1500) + "\n")
         self.assertNotIn("generated words", self.check())
