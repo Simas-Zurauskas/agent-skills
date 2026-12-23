@@ -9,10 +9,8 @@ Module responsibilities, new feature areas, client state, services and cross-rep
 ### ARC1 — Make responsibilities findable
 
 A reader finds a behaviour and its authoritative rules without searching competing implementations.
-Before copying a pattern, inspect a maintained implementation and its callers: the first search
-match may be legacy code still in use but unsuitable for new work. Place new behaviour with the
-module that owns it. A new module passes [SIM3](simplicity.md)'s interface test and has tests at
-that interface.
+Place new behaviour with the module that owns it. A new module passes [SIM3](simplicity.md)'s
+interface test and has tests at that interface.
 
 ### ARC2 — Bound coupling and effects
 

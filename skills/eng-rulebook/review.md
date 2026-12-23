@@ -19,7 +19,8 @@ finding format of [the audit](audit.md), without its full-inventory requirement.
    Then look for hunks and new files that do not trace to the stated change (SIM8); tests deleted
    or loosened, snapshots rewritten, production edits made to satisfy a test (TEST9); broad catches
    and fallback values (RES1); production branches on test identity (TEST4); new dependencies
-   (BUILD1); a second implementation of an existing helper (SIM1); edits to generated files
+   (BUILD1); a second implementation of an existing helper (SIM1); a changed rule or guard with an
+   unchanged copy (SIM4); code removed only to clear a check; edits to generated files
    (TOOL3); a refactor mixed with a behaviour change (SIM7); and instruction-file or doc statements
    the change makes false (TOOL5, SIM8).
 3. Inspect changed behaviour, not file names: select the applicable checks and follow affected

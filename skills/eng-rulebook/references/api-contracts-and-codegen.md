@@ -29,9 +29,8 @@ responses keep their own contracts. Never write a second response once headers a
 Find independently deployed callers, installed mobile clients and persisted messages before changing
 a contract. An enum addition can break exhaustive consumers. Version or coordinate real breaks,
 compatible through the rollout. Announce a removal with `Deprecation` (RFC 9745) and `Sunset` (RFC
-8594, not earlier than the deprecation); installed mobile clients need the longer window.
-Hand-mirrored values need exact contract evidence on both sides. Keep deprecated shapes until their
-consumers are gone.
+8594, not earlier than the deprecation); installed mobile clients need the longer window. Keep
+deprecated shapes until their consumers are gone.
 
 ### API4 — Wiring and ordering preserve the contract
 

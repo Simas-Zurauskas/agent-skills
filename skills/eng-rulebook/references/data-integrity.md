@@ -41,8 +41,9 @@ with reconciliation. Keep the last recovery pointer until work completes; show p
 
 Define terminal transitions, cancellation and late completion; keep active work and recovery
 evidence safe from TTL cleanup. Guard empty, root and broad deletion scopes; cover late uploads,
-public and derived copies and orphan races. Check driver null handling. Personal data:
-[Privacy](data-protection.md).
+public and derived copies and orphan races. Check driver null handling. Grant a purchase only on a
+confirmed paid status, and handle refunds, disputes and failed late payments by reversing exactly
+that purchase, unless the owner decided otherwise. Personal data: [Privacy](data-protection.md).
 
 ### DATA6 — Migrations preserve data and deployed compatibility
 

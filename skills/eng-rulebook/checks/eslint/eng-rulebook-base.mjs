@@ -52,12 +52,18 @@ export const engRulebookTypeSafety = {
       minimumDescriptionLength: 10,
     }],
 
+    // type-safety.md TS4: a new union member must not fall through a switch silently.
+    '@typescript-eslint/switch-exhaustiveness-check': ['error', { considerDefaultExhaustiveForUnions: true }],
+
     // WARN, deliberately: a non-null assertion can honestly express an invariant the compiler
     // cannot see; erroring on all of them breeds suppression comments instead of better types.
     '@typescript-eslint/no-non-null-assertion': 'warn',
 
     // resilience.md RES1: an unhandled promise and a thrown non-Error both lose the failure.
     '@typescript-eslint/no-floating-promises': 'error',
+    // An un-awaited Promise in an `if` is always truthy: a spend check written that way never fires.
+    // Async event handlers stay allowed.
+    '@typescript-eslint/no-misused-promises': ['error', { checksVoidReturn: { attributes: false } }],
     '@typescript-eslint/only-throw-error': 'error',
   },
 }

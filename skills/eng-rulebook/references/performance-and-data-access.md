@@ -25,7 +25,7 @@ timeout, with introspection off in production.
 
 Select needed fields; keep large blobs off hot scanned/polled records. Stream or aggregate large
 data instead of loading it all into memory. Account for decompression, serialization copies and
-engine limits. Measure hot paths before adding caches, indexes or distributed components.
+engine limits.
 
 ### PERF4 — Cache correctness includes authorization
 
@@ -42,4 +42,3 @@ Count total pool demand across replicas and workers, and bound acquisition waits
 query time. Do not hold connections in transactions across remote calls. Serverless and edge code
 connects through a transaction pooler, which does not support session state: `SET`, session advisory
 locks, SQL `PREPARE` and `LISTEN`. Set useful latency budgets and release obsolete work safely.
-Separate workloads only when contention justifies it. Report measured and inferred limits apart.

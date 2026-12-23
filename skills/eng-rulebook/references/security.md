@@ -20,13 +20,14 @@ seed and debug paths cannot reopen backdoors or reset real accounts.
 
 Validate JWT signature, algorithm, issuer, audience and expiry. Refresh rotation handles reuse and
 concurrent refresh. Reset and recovery revoke what their policy promises, across session families;
-transient failures are not rejections. Linking proves control of the linked identity. Login and
-recovery hide whether an account exists where that exposes users. Passwords follow NIST SP
-800-63B-4: at least 15 characters single-factor, 8 with MFA, 64 allowed, no composition rules or
-periodic rotation, a blocklist check on set and change that names the reason, a mature hash, no
-truncation. OAuth clients follow RFC 9700: PKCE with S256, exact registered redirect URIs, no
-implicit or password grant, public-client refresh tokens rotated or sender-constrained. Token
-storage: [WEB1](web-client.md) for browsers, [MOB1](mobile-app.md) for native apps.
+transient failures are not rejections. Linking proves control of the linked identity. Store and look
+up an identifier (email, code, slug) in one canonical form made by one function. Login and recovery
+hide whether an account exists where that exposes users. Passwords follow NIST SP 800-63B-4: at
+least 15 characters single-factor, 8 with MFA, 64 allowed, no composition rules or periodic
+rotation, a blocklist check on set and change that names the reason, a mature hash, no truncation.
+OAuth clients follow RFC 9700: PKCE with S256, exact registered redirect URIs, no implicit or
+password grant, public-client refresh tokens rotated or sender-constrained. Token storage:
+[WEB1](web-client.md) for browsers, [MOB1](mobile-app.md) for native apps.
 
 ### SEC3 — Tokens and secrets have narrow authority
 

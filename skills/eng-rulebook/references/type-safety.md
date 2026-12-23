@@ -25,15 +25,12 @@ primitive.
 
 Make exported inputs and outputs explicit enough that an implementation edit cannot silently change
 a relied-on contract; a checked interface or schema inference can do this. Prefer clear local
-inference to redundant annotations and avoid type-level frameworks that hide behaviour. Diagnose an
-error before widening a type, adding a cast or suppression, or inventing a fallback.
+inference to redundant annotations and avoid type-level frameworks that hide behaviour.
 
 ### TS1 — The checker covers meaningful code
 
 Enable a strict baseline that covers indexed, optional and null access, and confirm that source,
 tests and support code are type-checked apart from any framework build that skips diagnostics.
-TypeScript 7.0 rejects the options 6.0 deprecated: do not add or restore `baseUrl`,
-`moduleResolution: node` (or `node10`, `classic`), `target: es5`, `downlevelIteration` or `outFile`.
 From 6.0 `types` defaults to `[]`: fix "Cannot find name 'process'" or "'describe'" by listing
 `"types": ["node", …]`, not with `declare` or `any`. 7.0 has no programmatic API, so type-aware
 typescript-eslint and Volar-based tools need TypeScript 6 installed as `typescript`
@@ -55,8 +52,9 @@ invariant that makes it safe; otherwise it silences an error. Never disable a fi
 
 ### TS4 — Finite states and generated contracts stay consistent
 
-Keep closed states exhaustive where a missed case changes behaviour, and keep deliberate
-unknown-value handling for open external catalogs. Generated types follow their source and affected
+Type a map keyed by a closed union as `Record<Union, T>`, so a missing key fails to compile, and
+turn on `switch-exhaustiveness-check`. Test that untyped key lists (message files, database enums)
+hold every key the code reads. Generated types follow their source and affected
 clients. Error handling starts from `unknown` and keeps cause and context without broad casts.
 
 ### TS5 — Code that Node runs directly uses erasable syntax

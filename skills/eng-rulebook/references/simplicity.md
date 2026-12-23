@@ -8,17 +8,14 @@ Every implementation, refactor, choice of dependency and maintainability audit.
 
 ### SIM1 — Start with the requested outcome and existing capability
 
-Before writing a helper, hook, endpoint or type, look for an existing one or a platform feature that
-does the job, and reuse it when it fits. Read or run a candidate before using it: look-alikes exist.
-Scope is SIM8's.
+Reuse an existing helper, hook, endpoint, type or platform feature that does the job.
 
 ### SIM2 — Compare reuse with custom ownership
 
 Before building generic infrastructure (scheduling, parsing, forms, auth, retries, state sync),
 weigh maintained packages and framework support against custom code: fit, maintenance and security
-history, license, transitive dependencies, footprint, replacement cost. Before calling an API from
-memory, read the installed version's signature (`node_modules/<pkg>` types, `pip show <pkg>` and its
-source, `vendor/`). New packages are [BUILD1](supply-chain-and-build-integrity.md)'s.
+history, license, transitive dependencies, footprint, replacement cost. New packages are
+[BUILD1](supply-chain-and-build-integrity.md)'s.
 
 ### SIM3 — Abstractions earn their cost
 
@@ -29,9 +26,11 @@ interface is simpler than the code it hides; code that must be read together sta
 ### SIM4 — Keep one authoritative decision where drift matters
 
 Duplication means copies of a rule that must change together, not similar syntax: identical tax and
-loyalty calculations with different owners can stay apart. Share constants, validation policies and
-contracts where copies would drift. A shared validator does not remove validation at each trust
-boundary. Mirrors across repositories need a compatibility check.
+loyalty calculations with different owners can stay apart. Derive constants, key lists and
+validation policies from one definition. Find copies by literals, field names and messages, in other
+repositories too. A copy that must stay (client and server, TypeScript and SQL) has a check that
+fails when the two differ: one table of cases run on both, or a comparison of keys. A shared
+validator does not remove validation at each trust boundary.
 
 ### SIM5 — Readability is more than short functions
 
@@ -58,7 +57,7 @@ not the source default; when it cannot be read, ask.
 ### SIM8 — The change stays inside the request
 
 Before reporting, run `git status --short` (it lists new files) and `git diff --stat`, and revert or
-name each file and hunk that does not trace to the request or a test of the changed behaviour.
+name what does not trace to the request or a test of the changed behaviour.
 Update or report a doc line the change makes false. When the task needs a refactor to be correct, or
 the smallest edit would copy a constant, make the larger change and say so.
 

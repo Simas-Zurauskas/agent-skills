@@ -19,16 +19,13 @@ and test harness before adding another.
 
 ### TOOL2 — Tools check the code they claim to check
 
-ESLint 10 resolves `eslint.config.*` from each file's directory and ignores `.eslintrc*`: run
-`npx eslint --print-config <file>` per package. Next.js 16 `next build` no longer lints, and
+ESLint 10 resolves `eslint.config.*` from each file's directory and ignores `.eslintrc*`: run `npx
+eslint --print-config <file>` per package. Next.js 16 `next build` no longer lints, and
 `typescript.ignoreBuildErrors` skips the type check. A type check from tsrs or Biome is not `tsc`,
 and `tsc` decides when they differ. Compare include and exclude globs with the diff. Stale
 suppressions must fail: mypy `warn_unused_ignores`, Ruff `RUF100`, PHPStan
-`reportUnmatchedIgnoredErrors`, `@ts-expect-error` with a description. Before reporting, scan the
-diff for added suppressions and casts ([review.md](../review.md) has the search). Diagnose a failing
-check before changing expectations, fixtures, suppressions or configuration, and tell a changed
-contract from a regression or an environment failure. Language holes: [type safety](type-safety.md),
-[Python](python-typing.md), [PHP](php-typing.md).
+`reportUnmatchedIgnoredErrors`, `@ts-expect-error` with a description. Language holes: [type
+safety](type-safety.md), [Python](python-typing.md), [PHP](php-typing.md).
 
 ### TOOL3 — Sources and artifacts remain connected
 

@@ -1,5 +1,12 @@
 # Migration notes
 
+## v16
+
+- No ID is retired or renumbered. Gained obligations: SIM4, TS4, SEC2, DATA5.
+- Merged into SKILL.md: parts of ARC1, SIM1, SIM2, TOOL2 and TYP3. API3 on mirrored values is SIM4.
+- Removed: TS1's list of rejected compiler options.
+- The ESLint preset also reports non-exhaustive switches and misused promises.
+
 ## v15
 
 - No ID is retired or renumbered. Gained obligations: SIM1–SIM5, SIM7, TEST1, TEST3, TEST4, TEST6,
@@ -14,13 +21,10 @@
   unavailable; COM1 a reason per suppression (now the error it silences); TEST4 diagnostic names and
   messages; TEST6 documented service or device prerequisites; TEST7 measured test-speed claims;
   TEST8 the meta-test ban; CFG2 the list of exposure channels; BUILD3 keeping the authorized release
-  process; WEB1 server refresh semantics; WEB3 focus movement and assistive technology; AI5 recorded limits.
-- Opt-in presets report more after updating: Ruff extends its defaults (0.16 or later), mypy adds
-  four error codes, PHPStan wants a comment on every ignore and rejects `@phpstan-ignore-line` and
-  `-next-line`, ESLint flags floating promises and thrown non-errors.
+  process; WEB1 server refresh semantics; WEB3 focus movement and assistive technology; AI5 recorded
+  limits.
 
 ## v10
 
-v10 merged eng-rulebook v9 and eng-rulebook-lean v3 into this skill, with no lean skill or redirect,
-and renumbered the guides: old numeric section references are not check IDs. `profile` is retired:
-use existing project facts and ask only for consequential information the code cannot establish.
+v10 merged eng-rulebook-lean v3 into this skill and renumbered the guides: old numeric section
+references are not check IDs. `profile` is retired.
