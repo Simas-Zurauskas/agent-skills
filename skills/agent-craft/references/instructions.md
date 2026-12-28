@@ -1,9 +1,10 @@
 # Instructions: prompts, briefs and instruction files
 
-What to write in a prompt, brief or instruction file, how to word it for the model in use, and what to remove.
+What to write in a prompt, brief, spec or instruction file, how to word it for the model in use, and what to
+remove.
 
-Contents: where an instruction goes, what earns a line, wording, examples, length and one home, editing a live
-instruction, the removal pass, where prompts are kept, memory.
+Contents: where an instruction goes, what earns a line, wording, examples, length and one home, specs, editing a
+live instruction, the removal pass, where prompts are kept, memory.
 
 ## Where an instruction goes
 
@@ -100,6 +101,43 @@ otherwise, follow that guide for that model, and re-test on the next one.
   `[field]` Other places link to the home.
 - **Rules as checks.** Where a rule can be a linter or a test, make it one, with an error message that tells
   the agent how to fix the problem. `[converged]`
+
+## Specs
+
+A spec says what one change must do and how that will be checked. A ticket, a message with links or a document
+kept elsewhere can be the spec; do not write a second one beside it.
+
+- **Settle it before the build, in one place.** On 20 machine-learning papers rebuilt by coding agents, giving
+  the design over about 60 requests instead of all at once lowered an implementation score from 0.530 to 0.414
+  in Claude Code and from 0.550 to 0.479 in Codex (scripted conversations, one run per condition). `[measured]`
+  When the owner does not know yet what they want, have the agent interview them, write the spec to a file, and
+  build from it in a fresh session. `[vendor]`
+- **Size it to the change.** By default: the behaviour wanted, what is out of scope, and a few checks someone
+  can run. Write more for a public contract, a migration, security, or work across teams or repositories. A
+  small fix needs the outcome and its check in the prompt: one spec tool turned a small bug into 16 acceptance
+  criteria. `[converged]` What makes a spec too big is requirements and implementation steps nobody asked for,
+  not its word count. Parts that cover most changes: what was asked, in the person's words, with its links; the
+  outcome; what must hold, numbered, each with its check; what must not change; what is not being done.
+- **Mark who each requirement comes from:** the owner asked for it, a linked source says it, or the agent
+  assumed it. Unmeasured default: unmarked, an agent's guess reads as the owner's decision to the next agent.
+  The same marks settle the awkward cases:
+  - The request departs from a linked spec: build the request, mark the departure as the requester's, and
+    report the edit the linked spec needs. Do not edit a spec someone else maintains unless told to.
+  - Two linked sources disagree: follow the order the project sets. With none set, ask.
+  - A link cannot be opened: say so. Do not infer its content from its title. Stop if the message alone does
+    not settle what to build.
+  - The source changed after work began: keep the passage first quoted and add the change with its date.
+- **Keep it where the agent can read it.** To the agent, a decision in a chat or in someone's head does not
+  exist. `[vendor]` Link a spec that others maintain, and quote only the passage the work rests on, with the
+  date it was read.
+- **Decide what happens to it after the change ships.** Either it stays as the dated record of that change, or
+  it is maintained as current behaviour, which means updating it in the commit that changes the behaviour and
+  tying its scenarios to tests. In 257 repositories that keep such specs, 69.8% of the scenarios flagged as
+  contradicted by a later test edit had not been touched; a manual check upheld 61% of the flags it sampled.
+  `[measured]`
+- **Give work asked for in chat the same record as work from a ticket.** In one project whose index was built
+  from tickets, two chat requests changed how a feature saved its data. No index page named either, and nor did
+  the later ticket for the same feature. `[field]`
 
 ## Editing a live instruction
 

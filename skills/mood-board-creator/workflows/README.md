@@ -50,7 +50,8 @@ image_needs } }`, or after `research` the notes and the next step.
 **`tiles`**: tile builders and the default probe share the queue of three. Then one `capture` agent
 ([roles.md](../references/roles.md), Capture) captures the heroes, the probe and the tiles (into
 `shots/tiles/vNN.png` and `probe.png`) and builds the sheets with `--round`. One `distance` agent, the blind judge,
-fills `answers.json`. No critic, no publication: the lead runs `distance.mjs tally` (the returned `next`), cuts, and
+fills `answers.json`. No critic, no publisher agent: while it runs, the lead assembles with `--draft` as each
+direction's files are complete, so the owner sees it. Then the lead runs `distance.mjs tally` (the returned `next`), cuts, and
 assembles the concepts page. Returns `{ stage, tiles: [{ id, name, slot, ok, summary, issues, shots }], probe,
 distance: { dir, sheets, answered, next } }`.
 

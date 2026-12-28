@@ -11,7 +11,7 @@ server. The round page needs its script, `moodboard.js`: without it no phone loa
   assets/                     moodboard.css, moodboard.js, phone.js, copied by the assembler when missing
   img/                        the shared image library, with CREDITS.json
   round-01/
-    index.html                the round page (assembled): cover, directions, compare strips, round tabs, credits
+    index.html                the round page (assembled): progress, cover, directions, compare strips, round tabs, credits
     cover.html                the cover (you write it from templates/cover.html)
     preview-v03.html          a builder's preview (generated)
     v01/

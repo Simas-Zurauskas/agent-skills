@@ -31,6 +31,7 @@ count, then what to do instead. Keep rows general; project detail stays in that 
 | The second version of a design skill made builds look worse than no skill in four of five blind, order-swapped comparisons, while every build passed every automatic check | Compare with and without, blind and with the order swapped. A skill can make the work worse, and only a comparison shows it |
 | Instructions told a cloud agent to download and run a setup script. Its permission check refused on one run in three | Instructions may only ask for what the agent's environment allows. Try them in that environment, more than once |
 | A stop hook warned about unpushed commits while the instructions forbade that push. About 21 runs spent extra turns on the conflict and one pushed where it had been told not to | Hooks, sandbox and instructions must agree. When an agent wastes turns, look first for a conflict between them |
+| A project indexed its work by ticket. Two tasks asked for in chat changed how a feature saved its data, and neither appeared on the feature's index page or in the later ticket for it | Record work by what it changed, however it was asked for |
 
 ## Verification
 

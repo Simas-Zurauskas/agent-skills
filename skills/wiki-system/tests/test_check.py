@@ -1,6 +1,7 @@
 """Independent structural-check regressions at the CLI boundary, with real Git fixtures."""
 
 import json
+from pathlib import Path
 import shutil
 import unittest
 
@@ -382,6 +383,48 @@ class SpecsTests(MapFixture):
         self.ticket("001-tidy-the-build")
         self.write(self.wiki / "tasks/ABC-3/NOTES.md", "a folder from before TICKET.md\n")
         self.write(self.wiki / "tasks/ABC-4/ABC-5/TICKET.md", "nested under a parent\n")
+        self.assertEqual(json.loads(self.check(0, "--json"))["spec_warnings"], [])
+
+    def types(self, block):
+        self.write(self.wiki / "specs/README.md", f"# Specs\n\n## This project\n\n{block}\n## The page\n\n- Type: other\n")
+
+    def test_a_task_with_no_ticket_needs_a_page_when_the_project_lists_built(self):
+        self.adopt_specs()
+        self.types("- Type: TICKET, BUILT\n- Spec: none kept elsewhere\n")
+        self.write(self.wiki / "tasks/001-rename-a-board/SPEC.md", "what was asked\n")
+        self.ticket("002-delete-a-board")
+        self.write(self.wiki / "tasks/003-old/NOTES.md", "no spec was written\n")
+        self.feature("boards.md", "002-delete-a-board")
+        self.assertEqual(json.loads(self.check(0, "--json"))["spec_warnings"],
+                         ["tasks/001-rename-a-board: on no page under specs/"])
+
+    def test_types_without_built_leave_numbered_folders_alone(self):
+        self.adopt_specs()
+        self.types("- Type: TICKET\n")
+        self.ticket("001-rename-a-board")
+        self.assertEqual(json.loads(self.check(0, "--json"))["spec_warnings"], [])
+
+    def test_external_type_needs_a_link_that_resolves(self):
+        self.adopt_specs()
+        self.types("- Type: EXTERNAL, BUILT\n- Spec: the client's notes\n")
+        self.assertIn("specs/README.md: type EXTERNAL, but Spec links nothing", self.check(0))
+        self.types("- Type: EXTERNAL, BUILT\n- Spec: [decisions](../decisions/README.md), [notes](https://notes.example)\n")
+        self.assertIn("specs/README.md: broken link (../decisions/README.md)", self.check(0))
+        self.write(self.wiki / "decisions/README.md", "# Decisions\n")
+        self.assertEqual(json.loads(self.check(0, "--json"))["spec_warnings"], [])
+        self.types("- Type: EXTERNAL, BUILT\n- Spec:\n  - [decisions](../decisions/README.md) decides\n  - [old](../gone.md)\n")
+        self.assertEqual(json.loads(self.check(0, "--json"))["spec_warnings"],
+                         ["specs/README.md: broken link (../gone.md)"])
+
+    def test_unknown_type_warns(self):
+        self.adopt_specs()
+        self.types("- Type: tracker, BUILT\n")
+        self.assertIn("specs/README.md: unknown type (TRACKER)", self.check(0))
+
+    def test_the_shipped_standard_is_clean_as_installed(self):
+        self.adopt_specs()
+        standard = Path(__file__).resolve().parents[1] / "SPECS-README.md"
+        self.write(self.wiki / "specs/README.md", standard.read_text(encoding="utf-8"))
         self.assertEqual(json.loads(self.check(0, "--json"))["spec_warnings"], [])
 
     def test_feature_page_without_a_tickets_list_or_with_a_broken_link_warns(self):

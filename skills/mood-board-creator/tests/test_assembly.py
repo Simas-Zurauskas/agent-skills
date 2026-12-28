@@ -281,6 +281,45 @@ class AssemblyTests(unittest.TestCase):
         self.assertEqual(page.read_text(), 'usable')
         self.assertEqual(sorted(p.name for p in self.base.iterdir()), ['page.html', 'round.json'])
 
+    def test_progress_is_on_the_page_before_any_direction_and_survives_every_assembly(self):
+        full = dict(self.cfg)
+        for lab in (False, True):
+            with self.subTest(lab=lab):
+                script = 'design-lab/assemble-round.py' if lab else 'assemble-standalone.py'
+                page = Path(self.cfg['lab']) / 'src/explorations/round-01.html' if lab else self.out / 'round-01/index.html'
+                progress = self.base / 'PROGRESS.md'
+                progress.write_text('# Round 1\n- Research: in progress. research/secret-file.md\n- Concepts <8>: next\n')
+                self.cfg = {**full, 'stage': 'concepts', 'variants': {}, 'screens': []}
+                self.save()
+                self.run_script(script, self.config, '--draft')
+                text = page.read_text()
+                self.assertIn('id="r1-progress"', text)
+                self.assertIn('<span>Research</span><strong>in progress</strong>', text)
+                self.assertIn('Concepts &lt;8&gt;', text)
+                self.assertNotIn('secret-file', text)
+                self.assertNotIn('All concepts', text)
+                self.cfg = {**full, 'stage': 'concepts', 'cover': 'explorations/parts/r1-cover.html', 'content_specs': {'1': ['Hello Sam']}}
+                self.save()
+                self.variant('01', lab=lab)
+                self.run_script(script, self.config, '--draft', '--ready', '01')
+                text = page.read_text()
+                self.assertEqual(text.count('id="r1-progress"'), 1)
+                self.assertLess(text.index('id="r1-progress"'), text.index('All concepts'))
+                self.assertNotIn('r1-cover.html', text)  # declared, not written yet: including it would break the lab's build
+                self.cfg = {**self.cfg, 'variants': {'01': 'Direction 1'}}
+                del self.cfg['cover']
+                self.save()
+                progress.write_text('- Research: done\n')
+                self.run_script(script, self.config, '--final')
+                self.assertIn('<span>Research</span><strong>done</strong>', page.read_text())
+                self.run_script(script, self.config, '--preview', '01')
+                preview = page.parent / ('round-preview-r1-v01.html' if lab else 'preview-v01.html')
+                self.assertNotIn('r1-progress', preview.read_text())
+                progress.write_text('nothing listed\n')
+                before = page.read_bytes()
+                self.run_script(script, self.config, '--draft', success=False)
+                self.assertEqual(page.read_bytes(), before)
+
     def test_lab_initial_partial_css_final_and_preview(self):
         self.run_script('design-lab/assemble-round.py', self.config, '--draft')
         page = Path(self.cfg['lab']) / 'src/explorations/round-01.html'

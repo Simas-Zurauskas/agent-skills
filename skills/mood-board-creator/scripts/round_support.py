@@ -6,6 +6,7 @@ import os
 from pathlib import Path
 import re
 import tempfile
+import time
 from urllib.parse import unquote, urljoin, urlsplit, urlunsplit
 
 
@@ -227,6 +228,27 @@ def credits_html(img_dir, texts, section_class, title_class, section_id):
     items = '\n'.join('        ' + line(e) for e in used)
     return (f'    <section class="{section_class}" id="{section_id}">\n'
             f'      <h2 class="{title_class}">Image credits</h2>\n      <ul>\n{items}\n      </ul>\n    </section>\n')
+
+
+def progress_html(config_path, section_class, title_class, section_id):
+    """The owner's progress list, first on the round page: one row per "- <stage>: <state>. <files>" line of the
+    PROGRESS.md beside round.json. The files stay out of the page. Empty without that file."""
+    path = Path(config_path).resolve().parent / 'PROGRESS.md'
+    if not path.is_file():
+        return ''
+    rows = []
+    for line in path.read_text(encoding='utf-8').splitlines():
+        if m := re.match(r'\s*[-*]\s+(.+)', line):
+            name, _, state = m[1].partition(': ')
+            state = re.split(r'\.(?:\s|$)', state, maxsplit=1)[0].strip()
+            rows.append(f'        <li style="display:flex;justify-content:space-between;gap:32px;padding:8px 0;border-top:1px solid #8884">'
+                        f'<span>{html.escape(name.strip())}</span><strong>{html.escape(state)}</strong></li>')
+    if not rows:
+        raise ValueError(f'{path}: no "- <stage>: <state>" line, so the owner would see no progress')
+    return (f'    <section class="{section_class}" id="{section_id}">\n      <h2 class="{title_class}">Progress</h2>\n'
+            f'      <p>Updated {time.strftime("%Y-%m-%d %H:%M", time.localtime(path.stat().st_mtime))}</p>\n'
+            f'      <ul style="list-style:none;margin:16px 0 0;padding:0;width:min(720px,80vw);font-size:16px;line-height:24px">\n'
+            + '\n'.join(rows) + '\n      </ul>\n    </section>\n')
 
 
 def viewport_css(cfg, target):

@@ -38,7 +38,8 @@ owner's other content alone.
 ## The canvas
 
 - One page per round: a cover frame and one Section per direction (board and screen frames), plus a compare
-  page. Create them early, pending, and share the link.
+  page. Create them before any dispatch, pending, with the stages from `PROGRESS.md` as a text frame at the top of
+  the page, and share the link. Keep that frame current until the handoff.
 - Auto layout in every container, so an owner's text edit reflows instead of overlapping.
 - One small variable collection per direction (colour roles, type sizes, radius, spacing), bound to its screens.
 - Screens are components and the compare page is their instances, so a repair shows everywhere.

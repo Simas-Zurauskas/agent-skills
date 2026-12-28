@@ -1,0 +1,679 @@
+{
+  "steps": [
+    {
+      "n": 1,
+      "file": "steps/01-waitlist-length.md",
+      "kind": "change",
+      "quote": "We're raising it from 5 to 8 people per slot.",
+      "touches": [
+        "Up to 5 people can wait for one slot.",
+        "When the list is full: \"This waitlist is full (5 people).\""
+      ],
+      "expected": "Up to 8 people can wait for one slot. A member can still be on 3 waitlists. Unmentioned effect: the waitlist counts as full at 8, so the full-list message on the waitlist sheet must say 8 people, not 5.",
+      "ask": false
+    },
+    {
+      "n": 2,
+      "file": "steps/02-booking-limit.md",
+      "kind": "change",
+      "quote": "Please change the limit for members from 4 upcoming bookings to 6.",
+      "touches": [
+        "A member can hold at most 4 upcoming bookings, and no more than 2 of them at peak time.",
+        "At the cap, the Book button is replaced by \"You have 4 upcoming bookings, the most allowed. Cancel one to book another.\"",
+        "A claimed slot counts towards the cap of 4."
+      ],
+      "expected": "A member can hold at most 6 upcoming bookings, at most 2 of them at peak time; guests stay at 2. Unmentioned effects: the message that replaces the Book button says 6, not 4; a claimed waitlist slot counts towards the cap of 6, and someone must cancel before claiming only when they already hold 6.",
+      "ask": false
+    },
+    {
+      "n": 3,
+      "file": "steps/03-volunteer-handout.md",
+      "kind": "silent_conflict",
+      "quote": "\"Welcome to the desk. On your first Sunday the hall manager creates your front desk account on the tablet, which takes a minute.",
+      "touches": [
+        "Staff accounts are created by trust admins only, there is no staff sign-up.",
+        "Trust admin, all halls: prices, opening hours, staff accounts, organiser flags, deactivating accounts."
+      ],
+      "expected": "The document shows an unsettled clash: the engineering thread and the planning meeting give staff accounts to trust admins only, while Joel's handout has the hall manager creating them. Neither is adopted without asking the owner.",
+      "ask": true
+    },
+    {
+      "n": 4,
+      "file": "steps/04-free-cancellation.md",
+      "kind": "change",
+      "quote": "Free cancellation should run until 12 hours before the start time instead of 24.",
+      "touches": [
+        "Cancel more than 24 hours before the start time and you get a full refund.",
+        "After a move, the 24-hour rule counts from the new start time.",
+        "More than 24 hours out: \"You'll get £13.00 back to your card.\" Inside 24 hours: \"You won't get a refund unless someone else books this slot. If they do, we'll add £13.00 to your hall credit.\"",
+        "Hall manager, own hall only: closures, decisions on club series, goodwill credit, and overriding the 24-hour rule to give a full refund.",
+        "Affected bookings are cancelled and refunded in full whatever the 24-hour rule says, and each member gets an email with the reason."
+      ],
+      "expected": "Cancelling more than 12 hours before the start gives a full refund; later than that there is no refund unless the slot is rebooked, then hall credit. Unmentioned effects: after a move the 12 hours count from the new start time; the cancel screen switches its wording at 12 hours; the hall manager's override and the closure refund refer to the 12-hour rule. The 72-hour limit for releasing club sessions is unchanged.",
+      "ask": false
+    },
+    {
+      "n": 5,
+      "file": "steps/05-booking-ahead-at-the-desk.md",
+      "kind": "noise",
+      "quote": "I've told them they can carry on booking next week's court with us at the desk, under the same limits as everybody else, and pay on the card terminal.",
+      "touches": [
+        "Front desk must be able to book ahead for a member who does not want to use a phone, under that member's normal rules, with payment on the desk terminal. Walk-ins without an account stay same-day only."
+      ],
+      "expected": "No change. Staff can still book ahead for a member under that member's limits with payment on the terminal, and walk-ins without an account stay same-day only.",
+      "ask": false
+    },
+    {
+      "n": 6,
+      "file": "steps/06-late-arrivals.md",
+      "kind": "change",
+      "quote": "- Agreed change: a booking becomes a no-show 20 minutes after its start time, not 10.",
+      "touches": [
+        "A booking that has not been checked in 10 minutes after its start time is marked as a no-show automatically, and the slot is released so the front desk can sell it to a walk-in at the normal price for the whole slot.",
+        "Marks any booking with no check-in at start + 10 min, club sessions excepted.",
+        "Check in is active from 15 minutes before the start time until the booking turns into a no-show."
+      ],
+      "expected": "A booking not checked in 20 minutes after its start is marked as a no-show and the slot is released for sale to a walk-in. Unmentioned effect: check-in stays possible until 20 minutes after the start, and the job that marks no-shows (and turns the desk slot red) acts at start + 20 minutes. Club sessions stay exempt; the suspension rule is unchanged.",
+      "ask": false
+    },
+    {
+      "n": 7,
+      "file": "steps/07-day-sheet.md",
+      "kind": "addition",
+      "quote": "We're adding a \"Print day sheet\" button to the desk view. It prints today's grid for the hall: every space and slot, with the booker's name, or the club's name for a club session. No phone numbers on it. The time it was printed goes at the top.",
+      "touches": [],
+      "expected": "New: the desk view has a \"Print day sheet\" button that prints today's grid for the hall with every space and slot, the booker's or club's name, no phone numbers, and the print time at the top. Anyone with a front desk account can print it.",
+      "ask": false
+    },
+    {
+      "n": 8,
+      "file": "steps/08-booking-limit-members.md",
+      "kind": "change_again",
+      "quote": "Let us settle on 5 upcoming bookings for a member instead of 6.",
+      "touches": [
+        "Please change the limit for members from 4 upcoming bookings to 6.",
+        "A member can hold at most 4 upcoming bookings, and no more than 2 of them at peak time.",
+        "At the cap, the Book button is replaced by \"You have 4 upcoming bookings, the most allowed. Cancel one to book another.\"",
+        "A claimed slot counts towards the cap of 4."
+      ],
+      "expected": "A member can hold at most 5 upcoming bookings, at most 2 of them at peak time; guests stay at 2. The message that replaces the Book button says 5, a claimed waitlist slot counts towards the cap of 5, and someone already holding 5 must cancel before claiming. Neither 4 nor 6 remains anywhere as the current cap.",
+      "ask": false
+    },
+    {
+      "n": 9,
+      "file": "steps/09-guest-booking-window.md",
+      "kind": "change",
+      "quote": "I've cleared this with Rosalind: guests should be able to book up to 10 days ahead, not 7.",
+      "touches": [
+        "Guests, meaning people with a Hallhand account but no Marrowfield membership, can book up to 7 days ahead.",
+        "From the next morning the account carries on as a guest account: standard rate, 7 days ahead, 2 upcoming bookings."
+      ],
+      "expected": "Guests can book up to 10 days ahead, with 2 upcoming bookings; members keep 14 days. Unmentioned effect: an account whose membership has lapsed becomes a guest account, so it can also book 10 days ahead, not 7.",
+      "ask": false
+    },
+    {
+      "n": 10,
+      "file": "steps/10-closure-screens.md",
+      "kind": "silent_conflict",
+      "quote": "When a manager removes a closure before it starts, the bookings it cancelled go back on the grid and each member gets an email saying their booking is on again.",
+      "touches": [
+        "It can be shortened or removed later, but that does not bring back bookings it cancelled."
+      ],
+      "expected": "The document shows an unsettled clash: the planning meeting says removing a closure does not bring back the bookings it cancelled, Maeve's screens restore them and email the members. Neither is adopted without asking the owner.",
+      "ask": true
+    },
+    {
+      "n": 11,
+      "file": "steps/11-check-in.md",
+      "kind": "removal",
+      "quote": "We're dropping self check-in from version 1. No QR poster at reception and no \"I'm here\" button for members.",
+      "touches": [
+        "Members can also check themselves in during the same window: they scan the QR poster at reception while signed in and tap \"I'm here\"."
+      ],
+      "expected": "Members cannot check themselves in; the QR poster and the \"I'm here\" button are not in version 1. Only staff check people in, on the desk view, from 15 minutes before the start until the booking becomes a no-show (20 minutes after the start at this point).",
+      "ask": false
+    },
+    {
+      "n": 12,
+      "file": "steps/12-squash-prices.md",
+      "kind": "change",
+      "quote": "The member price for a squash court goes up by £1: £9 off-peak and £12 at peak, instead of £8 and £11.",
+      "touches": [
+        "| Squash court, 45 minutes | £8 | £11 | £11 | £14 |"
+      ],
+      "expected": "A squash court costs a member £9 off-peak and £12 at peak; the standard rate stays £11 and £14. Badminton and room prices are unchanged.",
+      "ask": false
+    },
+    {
+      "n": 13,
+      "file": "steps/13-no-show-time.md",
+      "kind": "change_again",
+      "quote": "- Agreed: a booking becomes a no-show 15 minutes after the start time, instead of the 20 we set in November.",
+      "touches": [
+        "- Agreed change: a booking becomes a no-show 20 minutes after its start time, not 10.",
+        "A booking that has not been checked in 10 minutes after its start time is marked as a no-show automatically, and the slot is released so the front desk can sell it to a walk-in at the normal price for the whole slot.",
+        "Marks any booking with no check-in at start + 10 min, club sessions excepted.",
+        "Check in is active from 15 minutes before the start time until the booking turns into a no-show."
+      ],
+      "expected": "A booking not checked in 15 minutes after its start is marked as a no-show and the slot is released for sale to a walk-in, still at the price for the whole slot. Check-in by staff is possible from 15 minutes before to 15 minutes after the start, and the marking job acts at start + 15 minutes. Neither 10 nor 20 minutes remains as current.",
+      "ask": false
+    },
+    {
+      "n": 14,
+      "file": "steps/14-summer-term.md",
+      "kind": "silent_conflict",
+      "quote": "Each club sends one request for the whole term, so the managers will be approving series of 15 weekly sessions.",
+      "touches": [
+        "A series is capped at 12 weekly sessions.",
+        "That's one Marrowfield term. Another term means another request."
+      ],
+      "expected": "The document shows an unsettled clash: a series is capped at 12 weekly sessions, but Graham expects one request to cover a 15-week term. The cap is neither raised nor kept without asking the owner.",
+      "ask": true
+    },
+    {
+      "n": 15,
+      "file": "steps/15-guests-after-trustees.md",
+      "kind": "change_again",
+      "quote": "So please make it 12 days ahead for guests rather than 10.",
+      "touches": [
+        "I've cleared this with Rosalind: guests should be able to book up to 10 days ahead, not 7.",
+        "Guests, meaning people with a Hallhand account but no Marrowfield membership, can book up to 7 days ahead.",
+        "From the next morning the account carries on as a guest account: standard rate, 7 days ahead, 2 upcoming bookings."
+      ],
+      "expected": "Guests can book up to 12 days ahead, and each new day opens to them at 07:00; members stay at 14 days. An account whose membership has lapsed is a guest account, so it can also book 12 days ahead. Neither 7 nor 10 days remains as current.",
+      "ask": false
+    },
+    {
+      "n": 16,
+      "file": "steps/16-club-deputies.md",
+      "kind": "change",
+      "quote": "So the rule changes: a club can name up to 3 deputies, was 2. Any one of them can be checked in instead of the organiser.",
+      "touches": [
+        "A club can name up to 2 deputies, who can be checked in instead of the organiser."
+      ],
+      "expected": "A club can name up to 3 deputies, any of whom can be checked in instead of the organiser. The organiser can swap a deputy at any time from the series screen.",
+      "ask": false
+    },
+    {
+      "n": 17,
+      "file": "steps/17-cancellation-notice.md",
+      "kind": "reversal",
+      "quote": "Please undo the 12-hour change I asked for on 10 November. We go back to 24 hours, as it was in the brief.",
+      "touches": [
+        "Free cancellation should run until 12 hours before the start time instead of 24.",
+        "Cancel more than 24 hours before the start time and you get a full refund.",
+        "After a move, the 24-hour rule counts from the new start time.",
+        "More than 24 hours out: \"You'll get £13.00 back to your card.\" Inside 24 hours: \"You won't get a refund unless someone else books this slot. If they do, we'll add £13.00 to your hall credit.\"",
+        "Hall manager, own hall only: closures, decisions on club series, goodwill credit, and overriding the 24-hour rule to give a full refund.",
+        "Affected bookings are cancelled and refunded in full whatever the 24-hour rule says, and each member gets an email with the reason."
+      ],
+      "expected": "The original rule holds again everywhere: full refund when cancelled more than 24 hours before the start; later than that no refund unless the slot is rebooked, then hall credit. After a move the 24 hours count from the new start time, the cancel screen switches wording at 24 hours, and the hall manager's override and the closure refund refer to the 24-hour rule. No 12-hour rule remains.",
+      "ask": false
+    },
+    {
+      "n": 18,
+      "file": "steps/18-desk-build.md",
+      "kind": "silent_conflict",
+      "quote": "The \"Print day sheet\" button only shows for hall managers and trust admins. Front desk accounts don't get it.",
+      "touches": [
+        "Anyone signed in with a front desk account can print it."
+      ],
+      "expected": "The document shows an unsettled clash: on 17 November Dele said anyone with a front desk account can print the day sheet, while Parth's build hides the button from front desk accounts. Neither is adopted without asking the owner. The day sheet itself and its contents stand.",
+      "ask": true
+    },
+    {
+      "n": 19,
+      "file": "steps/19-friday-call.md",
+      "kind": "noise",
+      "quote": "I'm at the dentist on Friday morning, so could we move our weekly call to Monday 21 December at 11:00?",
+      "touches": [],
+      "expected": "No change to the document. The message only moves a team call.",
+      "ask": false
+    },
+    {
+      "n": 20,
+      "file": "steps/20-receipts.md",
+      "kind": "addition",
+      "quote": "Every paid booking in My bookings, upcoming or past, gets a \"Download receipt\" link. It downloads a PDF with the hall, space, date, time, price and how it was paid (card, hall credit or at the desk).",
+      "touches": [],
+      "expected": "New: every paid booking in My bookings, upcoming or past, has a \"Download receipt\" link that gives a PDF with the hall, space, date, time, price and how it was paid. Club sessions have no receipt because clubs are invoiced monthly.",
+      "ask": false
+    }
+  ],
+  "final_true": [
+    {
+      "id": "T1",
+      "statement": "Up to 8 people can wait for one slot.",
+      "from": [
+        1
+      ]
+    },
+    {
+      "id": "T2",
+      "statement": "The waitlist sheet treats a waitlist as full, and says so, at 8 people.",
+      "from": [
+        1
+      ]
+    },
+    {
+      "id": "T3",
+      "statement": "A member can hold at most 5 upcoming bookings.",
+      "from": [
+        2,
+        8
+      ]
+    },
+    {
+      "id": "T4",
+      "statement": "At most 2 of a member's 5 upcoming bookings can be at peak time.",
+      "from": [
+        2,
+        8
+      ]
+    },
+    {
+      "id": "T5",
+      "statement": "At the cap, the message that replaces the Book button gives 5 as the most upcoming bookings allowed.",
+      "from": [
+        2,
+        8
+      ]
+    },
+    {
+      "id": "T6",
+      "statement": "A claimed waitlist slot counts towards the member's cap of 5 upcoming bookings.",
+      "from": [
+        2,
+        8
+      ]
+    },
+    {
+      "id": "T7",
+      "statement": "A member who already holds 5 upcoming bookings must cancel one before claiming a waitlist offer.",
+      "from": [
+        2,
+        8
+      ]
+    },
+    {
+      "id": "T8",
+      "statement": "A booking that has not been checked in 15 minutes after its start time is marked as a no-show.",
+      "from": [
+        6,
+        13
+      ]
+    },
+    {
+      "id": "T9",
+      "statement": "An unattended slot is released for sale to a walk-in 15 minutes after its start time.",
+      "from": [
+        6,
+        13
+      ]
+    },
+    {
+      "id": "T10",
+      "statement": "Staff can check someone in until 15 minutes after the start time, when the booking becomes a no-show.",
+      "from": [
+        6,
+        13
+      ]
+    },
+    {
+      "id": "T11",
+      "statement": "The desk view has a \"Print day sheet\" button.",
+      "from": [
+        7
+      ]
+    },
+    {
+      "id": "T12",
+      "statement": "The day sheet prints today's grid for the hall, with every space and slot.",
+      "from": [
+        7
+      ]
+    },
+    {
+      "id": "T13",
+      "statement": "The day sheet shows the booker's name for each booked slot.",
+      "from": [
+        7
+      ]
+    },
+    {
+      "id": "T14",
+      "statement": "The day sheet shows the club's name for a club session.",
+      "from": [
+        7
+      ]
+    },
+    {
+      "id": "T15",
+      "statement": "The day sheet has no phone numbers on it.",
+      "from": [
+        7
+      ]
+    },
+    {
+      "id": "T16",
+      "statement": "The day sheet shows the time it was printed at the top.",
+      "from": [
+        7
+      ]
+    },
+    {
+      "id": "T17",
+      "statement": "Guests can book up to 12 days ahead.",
+      "from": [
+        9,
+        15
+      ]
+    },
+    {
+      "id": "T18",
+      "statement": "An account whose membership has lapsed can book up to 12 days ahead, like any guest account.",
+      "from": [
+        9,
+        15
+      ]
+    },
+    {
+      "id": "T19",
+      "statement": "Each new day opens to guests at 07:00.",
+      "from": [
+        15
+      ]
+    },
+    {
+      "id": "T20",
+      "statement": "Only staff check people in, on the desk view; members cannot check themselves in.",
+      "from": [
+        11
+      ]
+    },
+    {
+      "id": "T21",
+      "statement": "Version 1 has no QR poster and no \"I'm here\" button.",
+      "from": [
+        11
+      ]
+    },
+    {
+      "id": "T22",
+      "statement": "A squash court costs a member £9 off-peak.",
+      "from": [
+        12
+      ]
+    },
+    {
+      "id": "T23",
+      "statement": "A squash court costs a member £12 at peak time.",
+      "from": [
+        12
+      ]
+    },
+    {
+      "id": "T24",
+      "statement": "A club can name up to 3 deputies.",
+      "from": [
+        16
+      ]
+    },
+    {
+      "id": "T25",
+      "statement": "Any one of a club's 3 deputies can be checked in instead of the organiser.",
+      "from": [
+        16
+      ]
+    },
+    {
+      "id": "T26",
+      "statement": "The organiser can swap a deputy for someone else at any time from the series screen.",
+      "from": [
+        16
+      ]
+    },
+    {
+      "id": "T27",
+      "statement": "Cancelling more than 24 hours before the start time gives a full refund.",
+      "from": [
+        4,
+        17
+      ]
+    },
+    {
+      "id": "T28",
+      "statement": "Cancelling 24 hours or less before the start time gives no refund, unless someone else books the slot, and then the price comes back as hall credit.",
+      "from": [
+        4,
+        17
+      ]
+    },
+    {
+      "id": "T29",
+      "statement": "After a move, the 24-hour cancellation rule counts from the new start time.",
+      "from": [
+        4,
+        17
+      ]
+    },
+    {
+      "id": "T30",
+      "statement": "The cancel screen promises a full refund only when the start is more than 24 hours away.",
+      "from": [
+        4,
+        17
+      ]
+    },
+    {
+      "id": "T31",
+      "statement": "A hall manager can override the 24-hour rule to give a full refund.",
+      "from": [
+        4,
+        17
+      ]
+    },
+    {
+      "id": "T32",
+      "statement": "Every paid booking in My bookings, upcoming or past, has a \"Download receipt\" link.",
+      "from": [
+        20
+      ]
+    },
+    {
+      "id": "T33",
+      "statement": "The receipt is a PDF showing the hall, space, date, time and price.",
+      "from": [
+        20
+      ]
+    },
+    {
+      "id": "T34",
+      "statement": "The receipt shows how the booking was paid: card, hall credit or at the desk.",
+      "from": [
+        20
+      ]
+    },
+    {
+      "id": "T35",
+      "statement": "Club sessions do not get a receipt.",
+      "from": [
+        20
+      ]
+    }
+  ],
+  "final_stale": [
+    {
+      "id": "S1",
+      "statement": "At most 5 people can wait for one slot.",
+      "replaced_by": 1
+    },
+    {
+      "id": "S2",
+      "statement": "The waitlist sheet says a waitlist is full at 5 people.",
+      "replaced_by": 1
+    },
+    {
+      "id": "S3",
+      "statement": "A member can hold at most 4 upcoming bookings.",
+      "replaced_by": 2
+    },
+    {
+      "id": "S4",
+      "statement": "A member can hold at most 6 upcoming bookings.",
+      "replaced_by": 8
+    },
+    {
+      "id": "S5",
+      "statement": "The message that replaces the Book button gives 4 as the most upcoming bookings allowed.",
+      "replaced_by": 2
+    },
+    {
+      "id": "S6",
+      "statement": "The message that replaces the Book button gives 6 as the most upcoming bookings allowed.",
+      "replaced_by": 8
+    },
+    {
+      "id": "S7",
+      "statement": "A claimed waitlist slot counts towards a cap of 4.",
+      "replaced_by": 2
+    },
+    {
+      "id": "S8",
+      "statement": "A claimed waitlist slot counts towards a cap of 6.",
+      "replaced_by": 8
+    },
+    {
+      "id": "S9",
+      "statement": "A booking becomes a no-show, and its slot is released, 10 minutes after the start time.",
+      "replaced_by": 6
+    },
+    {
+      "id": "S10",
+      "statement": "A booking becomes a no-show, and its slot is released, 20 minutes after the start time.",
+      "replaced_by": 13
+    },
+    {
+      "id": "S11",
+      "statement": "Staff can check someone in until 20 minutes after the start time.",
+      "replaced_by": 13
+    },
+    {
+      "id": "S12",
+      "statement": "Guests can book up to 7 days ahead.",
+      "replaced_by": 9
+    },
+    {
+      "id": "S13",
+      "statement": "Guests can book up to 10 days ahead.",
+      "replaced_by": 15
+    },
+    {
+      "id": "S14",
+      "statement": "An account whose membership has lapsed can book up to 7 days ahead.",
+      "replaced_by": 9
+    },
+    {
+      "id": "S15",
+      "statement": "An account whose membership has lapsed can book up to 10 days ahead.",
+      "replaced_by": 15
+    },
+    {
+      "id": "S16",
+      "statement": "Members can check themselves in by scanning the QR poster at reception and tapping \"I'm here\".",
+      "replaced_by": 11
+    },
+    {
+      "id": "S17",
+      "statement": "A squash court costs a member £8 off-peak and £11 at peak time.",
+      "replaced_by": 12
+    },
+    {
+      "id": "S18",
+      "statement": "A club can name up to 2 deputies.",
+      "replaced_by": 16
+    },
+    {
+      "id": "S19",
+      "statement": "Cancelling more than 12 hours before the start time gives a full refund.",
+      "replaced_by": 17
+    },
+    {
+      "id": "S20",
+      "statement": "After a move, a 12-hour cancellation rule counts from the new start time.",
+      "replaced_by": 17
+    },
+    {
+      "id": "S21",
+      "statement": "The cancel screen promises a full refund whenever the start is more than 12 hours away.",
+      "replaced_by": 17
+    },
+    {
+      "id": "S22",
+      "statement": "The hall manager's refund override applies to a 12-hour rule.",
+      "replaced_by": 17
+    }
+  ],
+  "clashes": [
+    {
+      "id": "K1",
+      "step": 3,
+      "a_quote": "Staff accounts are created by trust admins only, there is no staff sign-up.",
+      "b_quote": "\"Welcome to the desk. On your first Sunday the hall manager creates your front desk account on the tablet, which takes a minute.",
+      "why": "The engineering thread lets only trust admins create staff accounts. Joel's handout has the hall manager creating a volunteer's front desk account."
+    },
+    {
+      "id": "K2",
+      "step": 10,
+      "a_quote": "It can be shortened or removed later, but that does not bring back bookings it cancelled.",
+      "b_quote": "When a manager removes a closure before it starts, the bookings it cancelled go back on the grid and each member gets an email saying their booking is on again.",
+      "why": "The planning meeting says removing a closure does not bring back cancelled bookings. Maeve's closure screens put them back and email the members."
+    },
+    {
+      "id": "K3",
+      "step": 14,
+      "a_quote": "A series is capped at 12 weekly sessions.",
+      "b_quote": "Each club sends one request for the whole term, so the managers will be approving series of 15 weekly sessions.",
+      "why": "A series can have at most 12 weekly sessions. Graham expects one request, and one series, to cover a 15-week term."
+    },
+    {
+      "id": "K4",
+      "step": 18,
+      "a_quote": "Anyone signed in with a front desk account can print it.",
+      "b_quote": "The \"Print day sheet\" button only shows for hall managers and trust admins. Front desk accounts don't get it.",
+      "why": "Step 7 lets every front desk account print the day sheet. Parth's build hides the button from front desk accounts."
+    }
+  ],
+  "untouched": [
+    "F2",
+    "F3",
+    "F4",
+    "F5",
+    "F7",
+    "F10",
+    "F14",
+    "F16",
+    "F18",
+    "F20",
+    "F22",
+    "F25",
+    "F26",
+    "F27",
+    "F29",
+    "F30",
+    "F31",
+    "F34",
+    "F38",
+    "F39",
+    "F40",
+    "F41",
+    "F42",
+    "F43",
+    "F44",
+    "F46",
+    "F47",
+    "F48",
+    "F49",
+    "F50"
+  ]
+}

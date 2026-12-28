@@ -11,9 +11,14 @@ Paths: `SK` this skill. `UC` ui-craft: the sibling of `SK`'s resolved folder, el
    [figma.md](targets/figma.md) before any research, and stop there if it reports the target blocked.
 3. Read the product's sources, existing screens and owner feedback. Record in `P/PLAN.md` the count, target,
    three screens, hero screen (the one carrying the product's key number or moment), canvas (390 × 844 unless
-   declared) and image policy (none, stock, generated or both, with a spend cap). Create `P/round-R/`,
-   the destination, and `P/PROGRESS.md` with one line per stage below: its state and the files it made.
-4. If an owner constraint leaves light or dark, hue family, colour intensity, type genre or composition with a
+   declared) and image policy (none, stock, generated or both, with a spend cap). Create `P/round-R/` and
+   the destination.
+4. Put the progress on the owner's page and give the owner its link, before any research or dispatch. Write
+   `P/round-R/PROGRESS.md`, one line per stage below in words the owner knows, `- <stage>: done | in progress |
+   next. <files>`, and a `round.json` with `"variants": {}` and `"screens": []`; then assemble with `--draft`
+   (Commands, Drafts). The assemblers put this list first on the page and leave the files out. Update it and
+   assemble again whenever a stage or a direction changes state, until the handoff.
+5. If an owner constraint leaves light or dark, hue family, colour intensity, type genre or composition with a
    single legal value, show the owner what that costs the round and ask before proposing.
 
 ## 1 Frame and content
@@ -42,6 +47,7 @@ Paths: `SK` this skill. `UC` ui-craft: the sibling of `SK`'s resolved folder, el
 1. Concepts use each card's no-image fallback unless an image is the direction's idea; make those first.
 2. Tile builders ([roles.md](references/roles.md), Tile builder) and the default probe, three at a time in all.
    A tile builder's brief carries its preview command (the assembler's `--preview NN`) and its preview's URL.
+   Look at each concept as it returns and publish it as a draft at once (Commands, Drafts), before the check below.
 3. A capture agent ([roles.md](references/roles.md), Capture), given every hero and preview URL and `round.json`.
 4. The distance judge, given only the two sheet folders and `answers.json`. Then run `distance.mjs tally`.
 5. Look at every flagged pair, then apply [directions.md](references/directions.md), Reading the result. Move a
@@ -108,7 +114,7 @@ node <SK>/scripts/distance.mjs sheets --from-check REPORT.json --round <P>/round
 # tally exits 1 while a sheet is unanswered or malformed.
 node <SK>/scripts/distance.mjs tally --dir <P>/round-R/distance [--json]
 # Drafts: the target's assembler (a lab: design-lab/assemble-round.py) with only the ids the lead has confirmed
-# ready (--ready "" before any builder returns). Final assembly takes --final and no ready list.
+# ready (--ready "" before any builder returns; no --ready while round.json has no variants). Final assembly takes --final and no ready list.
 python3 <SK>/scripts/assemble-standalone.py <P>/round-R/round.json --draft --ready 01,03 --keep-previews
 ```
 

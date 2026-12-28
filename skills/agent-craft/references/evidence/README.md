@@ -55,6 +55,9 @@ An integration pass then moved findings that writers had found for other files i
 settled duplicates. It added 12 rows, each read against its saved copy, without a separate checker. The folder
 holds about 1,460 rows in all (counted with grep).
 
+**Round 3 (2026-12-28).** The Specs section of `instructions.md` was added from six sources, saved under
+`sources/J/`. The writer checked its rows against the saved text; no separate checker did.
+
 ## Shelf life
 
 Models at the time of checking (2026-12): Claude Opus 5.5 and Fable 5.2, GPT-6.3 Astra, Gemini 4.

@@ -146,6 +146,11 @@ settle what "good" means and to calibrate the judge. `[converged]`
   flagging 20% at TPR 0.80 and TNR 0.90 means a true failure rate of about 14% (derived).
 - A judge scoring findings is still a model. One marked 95 of 95 extra reports "likely real"; 32 of 46 were.
   `[field]` Try what it reports on the real thing.
+- **A quote shows that the judge read the text, not that its verdict is right.** Judges had to back each verdict
+  with exact quotes: checking the quotes rejected 1 of 1,144 answers, and the wrong "not affected" verdicts
+  carried valid ones. Asking for that evidence made the small model clear more things wrongly, not fewer. Where
+  a wrong pass is costly, let the small model only flag, and let a larger one pass an item when two runs agree:
+  0 wrong in 27 passes. (One set of 104 pairs, so the true rate could still be about 8%.) `[measured]`
 - Recheck after changing the judge's model or prompt, and repeat a judged run before comparing versions: 23
   evaluations of one setup on a judge-graded tool benchmark scored 57.9% to 76.8% (abstract only). `[measured]`
 

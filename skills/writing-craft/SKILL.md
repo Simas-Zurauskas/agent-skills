@@ -38,7 +38,7 @@ force one.
 | A review: "is this good", "why does this sound like AI" | Read [review.md](references/review.md). Report findings; change nothing unless asked. This is `review`. |
 | Anything in Lithuanian | Also read [lithuanian.md](references/lithuanian.md). Write it in Lithuanian from the facts; do not draft in English first. |
 
-Inside another skill that owns the format (a blueprint PRD, an ameriks spec, a board card template, a design
+Inside another skill that owns the format (a product-spec document, a board card template, a design
 round's brief), that skill decides structure, fields and where files go. Use this skill for the sentences.
 
 ## The loop

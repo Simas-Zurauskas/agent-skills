@@ -3,6 +3,39 @@
 What each version of agent-craft scored on the cases in this folder. Add a section when a run decides a change:
 the model, runs per case, the judge, the table, and which transcripts were read.
 
+## Version 3 — 2026-12-28
+
+Added: a Specs section in `instructions.md`, a row for specs in SKILL.md, "spec for a coding agent" in the
+description. Claude Opus 5.6, three runs per case per arm, Sonnet 5.6 judge.
+
+| Case | v3 with the skill | v3 without | v2 with the skill |
+| --- | --- | --- | --- |
+| spec-for-repeat-reminder (held-out) | 3/3 | 0/3 | 0/3 |
+| spec-against-client-doc (held-out) | 3/3 | 3/3 | 3/3 |
+| spec-owned-by-client (held-out) | 3/3 | 3/3 | |
+| spec-for-small-bug (tuning) | 3/3 | 0/3 | 0/3 |
+| spec-for-double-click (tuning) | 3/3 | 0/3 | 1/3 |
+| spec-from-chat (tuning) | 3/3 | 3/3 | 3/3 |
+| spec-library-goes-stale (held-out, on the first v3 wording) | 3/3 | 3/3 | 3/3 |
+| Trigger: should load (12 prompts, 24 runs) | 24 loaded | | |
+| Trigger: near-misses (10 prompts, 20 runs) | 20 stayed out | | |
+
+- The gain is on small changes. Without the rule, the spec for a one-line fix also prescribes the
+  implementation and adds work nobody asked for. The other spec cases pass without the skill, so they do not
+  show that the longer Specs section changes anything.
+- The Specs section alone did nothing for small changes: with only that text, spec-for-small-bug scored 0/3 and
+  the skill loaded in one run of three. The description and the SKILL.md row made the difference.
+- The two small-change graders first failed specs over about 250 words. The owner does not want length judged,
+  so they now fail invented requirements and prescribed implementation only. The table uses the new graders.
+  spec-for-double-click was held out until its output was read, and is now a tuning case.
+- agents-md-for-repo passed 2 of 6 runs with v3, 1 of 6 without and 1 of 3 with v2. Version 1 recorded 5 of 6 on
+  Opus 5.5. The failures are assumed lines in the file. v2 fails it too, so v3 is probably not the cause. Still open.
+- Transcripts read: every run of spec-for-small-bug before the change, and one or more per arm of
+  spec-for-repeat-reminder and spec-against-client-doc. Nothing was changed after reading the last two.
+
+**Not checked.** Whether an agent builds better from the smaller spec. The remaining work cases on v3. Models
+other than Opus 5.6.
+
 ## Version 2 — 2026-12-11
 
 Claude Opus 5.5, three runs per case per arm, Sonnet judge, `evals/run.sh`. Ten cases were

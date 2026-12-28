@@ -4,6 +4,7 @@ cover, one section per variant (its board inlined above its phones), one compare
 With "stage": "concepts" each section is a tile above its one hero screen, the status reads Concept, and the hero
 strip ("All concepts") follows the cover. Phones load near the viewport (data-src and assets/moodboard.js).
 When <out>/img/CREDITS.json exists, a credits list for the images in use closes the page.
+The PROGRESS.md beside round.json is the first section of every round page; --draft with no variants yet publishes it alone.
 Also writes <out>/index.html (opens the latest round) and copies the skill's page assets into <out>/assets/.
   python3 assemble-standalone.py round.json               # the whole round (deletes preview-*.html)
 Every run but --preview deletes the preview of a candidate moved to the round's cut/ folder (beside round.json).
@@ -15,7 +16,7 @@ Layout: <out>/round-RR/vNN/{head.html, style.css, board.html, screen-<n>.html}, 
 import html, json, os, re, sys
 from pathlib import Path
 from round_support import (atomic_write, relocate_html, content_issues, status_label, stage, viewport_css,
-                           publication_ids, credits_html, credit_issues, remove_cut_previews)
+                           publication_ids, credits_html, credit_issues, remove_cut_previews, progress_html)
 if len(sys.argv) < 2 or sys.argv[1] in ('-h', '--help') or sys.argv[-1] == '--preview':
     print(__doc__); sys.exit(2)
 if not os.path.isfile(sys.argv[1]): sys.exit(f'assemble-standalone.py: round.json not found: {sys.argv[1]}')
@@ -81,7 +82,7 @@ sections = [f'''    <section class="mb-section" id="{P}{v}">
 if '--draft' in sys.argv and not preview:
     built = dict(zip(present, sections))
     sections = [built[v] if v in built else f'<section class="mb-section" id="{P}{v}" data-status="pending"><h2>V{v} · {html.escape(str(cfg["variants"][v]))}</h2><p>Pending</p></section>' for v in want]
-compare = [] if preview else [f'''    <section class="mb-section" id="{cid}">
+compare = [] if preview or not present else [f'''    <section class="mb-section" id="{cid}">
       <h2 class="mb-title">{"All concepts" if concepts else "Compare"} · {html.escape(label)}</h2>
       <p>The same screen in all {len(present)} {"concepts" if concepts else "variants"}, at about half size. Click a name to open it full size.</p>
       <div class="mb-grid">
@@ -98,7 +99,8 @@ if not preview and os.path.exists(f'{RD}/cover.html'):
 '''
 title = f'{cfg.get("project", "Moodboards")} · Round {R}' + (f' · preview V{preview}' if preview else '')
 note = ('  <p class="mb-stage">Concepts: one hero screen and a style tile per direction. The other screens are built '
-        'for the directions you keep.</p>\n') if concepts and not preview else ''
+        'for the directions you keep.</p>\n') if concepts and present and not preview else ''
+progress = '' if preview else progress_html(sys.argv[1], 'mb-section', 'mb-title', f'r{R}-progress')
 used = [read(f'{RD}/v{v}/{f}') for v in present for f in ['board.html', 'style.css'] + [f'screen-{n}.html' for n, *_ in cfg['screens']]]
 credits = '' if preview else credits_html(f'{OUT}/img', used, 'mb-section mb-credits', 'mb-title', f'r{R}-credits')
 body = [cover, *compare, *sections] if concepts else [cover, *sections, *compare]
@@ -120,7 +122,7 @@ page = f'''<!doctype html>
     </nav>
   </header>
 {note}  <main class="mb-body">
-{chr(10).join(part.rstrip(chr(10)) for part in body if part)}
+{progress}{chr(10).join(part.rstrip(chr(10)) for part in body if part)}
 {credits}  </main>
   <script src="../assets/moodboard.js"></script>
 </body>

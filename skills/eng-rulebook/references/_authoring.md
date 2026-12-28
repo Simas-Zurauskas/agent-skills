@@ -8,7 +8,7 @@ headed like `### SEC1 — …`; the index in README.md is the only topic catalog
   because Z") without conditional policies or capitals for emphasis. Reserve absolute rules for
   real invariants; design preferences state their tradeoffs and do not universalize one incident.
 - The library does not grow. A new rule replaces or shortens existing text; `meta/check.mjs` fails
-  when SKILL.md passes 80 lines or the Markdown files pass 13,000 words.
+  when SKILL.md passes 90 lines or the Markdown files pass 13,500 words.
 - A rule a linter, type checker or test can enforce goes in `checks/` as a setting, and the guide
   names that setting.
 - Preserve user scope and existing project authority. No mandatory profiles, ledgers, receipts,

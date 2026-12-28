@@ -1,6 +1,6 @@
 ---
 name: wiki-system
-description: 'Create and maintain compact source-backed codebase maps for coding agents. Use when asked to document a codebase for agents, refresh its navigation map, check documentation freshness, or connect Codex/Claude entry instructions. Commands: init, update, update --full, check, context; aliases: recheck, recheck diff, claude. Supports Git repositories, linked worktrees and sibling-repo workspaces. Documentation refreshes only on request or through a project''s own CI wiring (ci); ordinary coding reads relevant pointers without regenerating the map.'
+description: 'Create and maintain compact source-backed codebase maps for coding agents. Use when asked to document a codebase for agents, refresh its navigation map, check documentation freshness, connect Codex/Claude entry instructions, or write a task''s spec into the project''s wiki. Commands: init, update, update --full, check, context, spec; aliases: recheck, recheck diff, claude. Supports Git repositories, linked worktrees and sibling-repo workspaces. Documentation refreshes only on request or through a project''s own CI wiring (ci); ordinary coding reads relevant pointers without regenerating the map.'
 license: MIT
 ---
 
@@ -23,6 +23,8 @@ This skill and its task prompt work standalone; `eng-rulebook` is an optional de
 | `recheck diff` | Alias for incremental `update`. |
 | `check` | Run the read-only checks below. No factual audit or fixes. |
 | `context`, `claude` | [Connect Codex/Claude instructions](context.md). |
+| `spec <message, links>` | [Write a task's spec](spec.md) and list it on its feature page, before anyone builds it. The task prompt does the same by itself. |
+| `spec` | [Set up where the project's specs are kept](spec.md): `TICKET`, `EXTERNAL`, `BUILT`, or several. |
 | `ci` | [Unattended refresh](ci.md), run by `action.yml` or `scripts/ci_run.sh`, never by hand. |
 | `cloud` | [Unattended refresh in a Claude Code cloud session](cloud.md), on a Claude subscription: run by a scheduled task, never by hand. |
 
@@ -70,7 +72,8 @@ Do not fix anything in this command unless asked. No agents or network are neede
 
 - Write only managed map pages/state, confirmed-generated wiki signposts and the missing task prompt (with its `tasks/.gitignore` and `specs/` files) during init/update. Preserve
   handwritten files, notes and preservation blocks byte-for-byte. Other docs, tasks, PRDs and
-  source/config remain untouched; entry instructions change only through `context` or explicit authorization.
+  source/config remain untouched; entry instructions change only through `context` or explicit authorization, and
+  task specs, `specs/` and an installed prompt only through `spec`.
 - Use [page guidance](reference/pages.md) when writing and the [bounded review brief](specialists/verifier.md)
   when reviewing. No minimum pages, agents or source-LOC-based splitting. Read only task-relevant references.
 - Judge usefulness by representative change navigation, not brevity, page count or ownership coverage.

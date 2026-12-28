@@ -10,6 +10,8 @@ map section and then inspect current source. The map does not replace code, test
 - `update`: refresh affected navigation and constraints; `update --full` revisits every area.
 - `check`: read-only structure and source freshness, never factual certification.
 - `context`: connect minimal Codex/Claude entry pointers without replacing handwritten instructions.
+- `spec <message, links>`: write one task's spec for review before an agent builds it. The task prompt does the same by itself.
+- `spec`: set where the project's specs are kept, or bring an older project's `specs/` and task prompt up to date.
 - Compatibility: `recheck` = full update, `recheck diff` = update, `claude` = context.
 
 Use `$wiki-system` in Codex or `/wiki-system` in Claude. Both discovery links target the same
@@ -161,8 +163,13 @@ are generated. Handwritten files, preservation blocks, owner rules, LINKS, tasks
 
 The task workflow prompt is installed once when missing, with a `tasks/.gitignore` that keeps
 images, recordings, PDFs and archives out of Git and a `specs/` folder holding
-[the specs standard](SPECS-README.md): one page per feature, which each ticket session reads and adds its
-ticket to. Thereafter all of them belong to the project. `check` warns about a ticket folder that is on no
+[the specs standard](SPECS-README.md): one page per feature, which each task session reads and adds its
+task to, with or without a ticket. Its `## This project` part says where the project's specs come from: `TICKET`,
+`BUILT` (the agent builds the spec from the message and its links) and `EXTERNAL` (kept elsewhere, linked and not
+copied). A project can get several, and a task session adds `TICKET` or `BUILT` when a task arrives in a form the
+project does not list yet. [`spec`](spec.md) writes one task's spec ahead of the work, or brings an older project up to this standard.
+Where the project also has a whole-product spec made with the `product-spec` skill, every task reads it; there is no setting for it.
+Thereafter all of them belong to the project. `check` warns about a task folder that is on no
 page under `specs/`, and an unattended run records the same warnings in its `status.json` as `spec_warnings`.
 Existing project copies are not upgraded as a side effect of this skill release. Old generated
 output does not require a migration project: `init` writes a new map from source, with no compatibility

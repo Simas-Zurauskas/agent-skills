@@ -9,6 +9,7 @@ strip ("All concepts") follows the cover. When the lab's sheet.js has the screen
 frames' data-src, screens are framed with data-src so they load near the view; otherwise with src. Every run but
 --preview deletes the preview of a candidate moved to the round's cut/ folder (beside round.json). When src/explorations/img/CREDITS.json
 exists, a credits list for the images in use closes the page.
+The PROGRESS.md beside round.json is the first section of every round page; --draft with no variants yet publishes it alone.
 usage: python3 assemble-round.py round.json [--draft [--ready 01,03]|--final] [--preview NN] [--keep-previews] [--dry [--print]]
   --draft keeps every declared position visible; --final requires all files and supplied content_specs.
   --preview NN writes only round-preview-rR-vNN.html.
@@ -17,7 +18,7 @@ import html, json, os, re, sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from round_support import (atomic_write, content_issues, status_label, stage, viewport_css, publication_ids,
-                           credits_html, credit_issues, remove_cut_previews)
+                           credits_html, credit_issues, remove_cut_previews, progress_html)
 if len(sys.argv) < 2 or sys.argv[1] in ('-h', '--help'): print(__doc__); sys.exit(2)
 if not os.path.isfile(sys.argv[1]): sys.exit(f'assemble-round.py: round.json not found: {sys.argv[1]}')
 cfg = json.load(open(sys.argv[1]))
@@ -105,7 +106,7 @@ compare = [f'''          <section class="lab-sheet-section" id="{cid}">
             <div class="lab-sheet-grid">
 ''' + '\n'.join(f'              {figure(v, n)}' for v in present) + '''
             </div>
-          </section>''' for n, label, cid in cfg['screens']]
+          </section>''' for n, label, cid in cfg['screens'] if present]
 themes_all = switch([f'Tema {i}' for i in range(1, max(map(len, themes.values())) + 1)], 'data-lab-themes-all',
                     'Visų variantų tema', ' ' * 10) if themes else ''
 cover = f'''          <section class="lab-sheet-section" id="r{R}-cover">
@@ -113,9 +114,10 @@ cover = f'''          <section class="lab-sheet-section" id="r{R}-cover">
               <include src="{cfg['cover']}"></include>
             </div>
           </section>
-''' if cfg.get('cover') else ''
+''' if cfg.get('cover') and (Path(cfg['lab']) / 'src' / cfg['cover']).is_file() else ''
 note = ('          <p class="lab-sheet-stage">Concepts: one hero screen and a style tile per direction. The other '
-        'screens are built for the directions you keep.</p>\n') if concepts and not preview else ''
+        'screens are built for the directions you keep.</p>\n') if concepts and present and not preview else ''
+progress = '' if preview else progress_html(sys.argv[1], 'lab-sheet-section', 'lab-sheet-title', f'r{R}-progress')
 used = [open(path, encoding='utf-8').read() for v in present
         for path in [f'{EX}/{P}{v}.css', f'{EX}/parts/{P}{v}-board.html', *(f'{EX}/screen-{P}{v}-{n}.html' for n, *_ in cfg['screens'])]]
 credits = '' if preview else credits_html(f'{EX}/img', used, 'lab-sheet-section', 'lab-sheet-title', f'r{R}-credits')
@@ -149,7 +151,7 @@ page = f'''<!doctype html>
            screen compared across all the variants (.lab-sheet-grid). -->
       <div data-lab-sheet class="lab-sheet">
         <div class="lab-sheet-body">
-{note}{chr(10).join(part.rstrip(chr(10)) for part in order if part)}
+{progress}{note}{chr(10).join(part.rstrip(chr(10)) for part in order if part)}
 {credits}        </div>
         <include src="_lab/sheet/sheet.html"></include>
       </div>

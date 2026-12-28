@@ -116,16 +116,38 @@ def check_project_rules(state, root, agents, errors):
                 errors.append(f"{shown}: missing project_rules link")
 
 
+SPEC_TYPES = ("TICKET", "EXTERNAL", "BUILT")
+
+
+def spec_types(text):
+    """The types and the Spec entry from "## This project" in specs/README.md; ([], "") for a copy without it."""
+    section = re.search(r"^## This project[ \t]*$(.*?)(?=^## |\Z)", text, re.M | re.S)
+    # A value runs on over the indented lines below it, so several sources can be a nested list.
+    lines = dict(re.findall(r"^(?:[-*] )?(Type|Spec):[ \t]*(.*(?:\n[ \t]+\S.*)*)", section.group(1), re.M)) if section else {}
+    return [t.strip(" `.\n").upper() for t in lines.get("Type", "").split(",") if t.strip(" `.\n")], lines.get("Spec", "")
+
+
 def spec_warnings(wiki):
     """Warnings for the feature pages under specs/, for a wiki that has adopted the standard (specs/README.md).
 
-    Every ticket folder (one directly under tasks/ with a TICKET.md, not a numbered no-ticket folder)
-    belongs on exactly one page there. Owner content: reported, never an error.
+    Every task folder (one directly under tasks/ with a TICKET.md or SPEC.md) belongs on exactly one page there. A
+    numbered folder, for a task with no ticket, counts only when the project's types list "BUILT".
+    Owner content: reported, never an error.
     """
     specs = os.path.join(wiki, "specs")
     if not os.path.isfile(os.path.join(specs, "README.md")):
         return []
     warns, linked = [], defaultdict(list)
+    try:
+        with open(os.path.join(specs, "README.md"), encoding="utf-8") as fh:
+            types, sources = spec_types(fh.read())
+    except (OSError, UnicodeError) as exc:
+        return [f"specs/README.md: unreadable: {exc}"]
+    warns += [f"specs/README.md: unknown type ({kind})" for kind in types if kind not in SPEC_TYPES]
+    if "EXTERNAL" in types and not re.search(r"\]\([^)]+\)|https?://", sources):
+        warns.append("specs/README.md: type EXTERNAL, but Spec links nothing")
+    warns += [f"specs/README.md: broken link ({target})" for target in local_links(sources)
+              if not os.path.exists(os.path.join(specs, target))]
     for name in sorted(os.listdir(specs)):
         path = os.path.join(specs, name)
         if not name.endswith(".md") or name == "README.md" or not os.path.isfile(path):
@@ -150,7 +172,9 @@ def spec_warnings(wiki):
                 linked[parts[0]].append(name)
     tasks = os.path.join(wiki, "tasks")
     for key in sorted(os.listdir(tasks)) if os.path.isdir(tasks) else []:
-        if re.match(r"\d{3}-", key) or not os.path.isfile(os.path.join(tasks, key, "TICKET.md")):
+        if re.match(r"\d{3}-", key) and "BUILT" not in types:
+            continue
+        if not any(os.path.isfile(os.path.join(tasks, key, name)) for name in ("TICKET.md", "SPEC.md")):
             continue
         if not linked[key]:
             warns.append(f"tasks/{key}: on no page under specs/")

@@ -1,5 +1,9 @@
 # Migration notes
 
+## v17
+
+- No ID changes. Workflow step 3 now covers a spec or doc statement that the change makes false.
+
 ## v16
 
 - No ID is retired or renumbered. Gained obligations: SIM4, TS4, SEC2, DATA5.

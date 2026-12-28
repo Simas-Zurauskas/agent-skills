@@ -26,6 +26,7 @@ scripts/inventory.py
 scripts/manifest.py
 scripts/release.sh
 scripts/snapshot.py
+spec.md
 specialists/agents.md
 specialists/verifier.md
 update.md

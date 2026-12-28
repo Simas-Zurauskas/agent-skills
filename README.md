@@ -7,10 +7,9 @@ an `npx skills` source for every other tool, and a claude.ai organization sync s
 | Skill | What it does |
 |---|---|
 | [agent-craft](skills/agent-craft) | Confirmed practice for building AI systems: agents, prompts, skills, tools, MCP, evals and model-backed features |
-| [blueprint](skills/blueprint) | Define a whole product before development |
-| [blueprint-feature](skills/blueprint-feature) | Define one feature or change for an existing app |
 | [eng-rulebook](skills/eng-rulebook) | Engineering guidance, change checks and codebase audits |
 | [mood-board-creator](skills/mood-board-creator) | Visual directions as moodboards and realistic screens |
+| [product-spec](skills/product-spec) | Build and maintain a product's spec, and find what its sources contradict or leave undecided |
 | [ui-craft](skills/ui-craft) | Design judgement for anything a person sees |
 | [wiki-system](skills/wiki-system) | Source-backed codebase maps for coding agents |
 | [writing-craft](skills/writing-craft) | Writing judgement for any text people read, English and Lithuanian |

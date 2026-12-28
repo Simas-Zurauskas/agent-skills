@@ -29,7 +29,7 @@ the affected lookup, then repair supported gaps within the requested scope.
 ## Refresh and finalize
 
 1. If the task prompt is missing, install it using init's install-once procedure **before capture**.
-   Existing prompts never change. Save pre-edit map/state in scratch. Update page ownership only as needed while preserving old
+   Existing prompts and `specs/` never change; mention an outdated one as init says. Save pre-edit map/state in scratch. Update page ownership only as needed while preserving old
    repo baselines. Capture source before editing prose:
    `python3 <skill>/scripts/snapshot.py capture <WIKI>/AGENTS --root <workspace> --out <scratch>/snapshot.json`
 2. Read affected source and selected existing pages. Keep true prose unchanged, except detail that

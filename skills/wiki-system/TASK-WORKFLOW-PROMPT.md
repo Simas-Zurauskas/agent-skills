@@ -1,15 +1,17 @@
 # Task workflow prompt
 
-Use this prompt for a ticket that an agent should complete on its own. A small, low-risk fix does not need it: give
-the agent the outcome, the acceptance check and the commands to run.
+Use this prompt for a task that an agent should complete on its own, with or without a ticket. A small, low-risk
+fix does not need it: give the agent the outcome, the acceptance check and the commands to run.
 
 Put the task where `{TASK}` is and paste everything below the line as the first message of a new agent session
 started in this workspace. A permission prompt stops the whole run until someone answers it, so grant the
 permissions the work needs before you leave the session. If the session ends before the work is done, paste the
 same prompt into a new session: it continues from the task folder's `NOTES.md` and the working tree.
 
-`{TASK}`: a ticket link or ID, a one-paragraph description (the outcome, what must stay as it is, how you will
-check it), or both; where any attachments are; anything else relevant. The agent works without a plan review, so
+`{TASK}`: a ticket link or ID, a description (the outcome, what must stay as it is, how you will check it), or
+both; links to anything that says what is wanted; where any attachments are. If `/wiki-system spec` already wrote the
+spec, give the path of that file. Whatever you give, the agent first saves it as the task's spec and adds the
+task to its feature page under `specs/`. The agent works without a plan review, so
 where the outcome is a matter of look or taste, attach a reference, or agree a short plan in a separate session and
 paste it here.
 
@@ -48,17 +50,18 @@ this change before you plan; do not use its audit. If it is not available, work 
      run another commit, use a separate worktree or copy.
    - Change nothing off this machine that the task does not name (remote databases, deploys, cloud builds, store
      actions, ticket updates, messages to people), even when a tool offers it.
-   - In wiki-{workspace-name}/, write only to your task folder, to what the Ticket step has you add under specs/,
+   - In wiki-{workspace-name}/, write only to your task folder, to what the Spec step has you add under specs/,
      and to pages the task names. If your change makes CLAUDE.md or another page you may not edit out of date, do
      not edit it and do not stop to ask: give the exact edit in your report. The pages under
      wiki-{workspace-name}/AGENTS are the exception: they are refreshed from the code, so leave them alone and
      report no edit for them.
 
-3. **Acceptance criteria.** If the ticket has none, write numbered, testable ones in `TICKET.md` (see Task folder).
+3. **Acceptance criteria.** If the task has none, write numbered, testable ones in the task's spec (see Task folder).
    For a consequential change, also name the contracts and interactions that must stay safe. A change is
    consequential when it is hard to undo, changes stored data or a format that another repo or a shipped app reads,
    touches security or permissions, or changes behaviour users rely on beyond what the task asks. Before you build
-   on a consequential decision, get any ambiguity in it settled by the ticket, the project's rules, the code or me.
+   on a consequential decision, get any ambiguity in it settled by the task, its sources, the project's rules, the
+   code or me.
    For a bug, reproduce the failure before fixing it when practical, so you see it fail; where a test fits, that
    reproduction is the test you keep. Where you cannot reproduce it, say so in your report; do not invent proof.
    Before calling a failure pre-existing, reproduce it on the commit this task started from, in a separate worktree
@@ -89,7 +92,7 @@ this change before you plan; do not use its audit. If it is not available, work 
    Add no tests or reports beyond what the change needs.
 
 5. **Questions and blockers.** Ask me only for:
-   - a consequential decision that the ticket, the project's rules and the code cannot settle;
+   - a consequential decision that the task, its sources, the project's rules and the code cannot settle;
    - access or actions only I can provide (an account, a login or CAPTCHA, an action off this machine, a physical
      device's trust prompt);
    - deleting anything you did not create that git cannot restore, before you delete it.
@@ -107,15 +110,23 @@ this change before you plan; do not use its audit. If it is not available, work 
    three-digit number (001 if there is none; ticket folders do not count). If a folder for this task already exists
    anywhere under `tasks/`, read it and continue from it.
 
-   **Ticket.** If the task names a ticket (an ID or a link) and you have a tool that reaches its tracker, fetch the
-   ticket and read it with its comments. If you cannot read it and the task gives no description of the work, stop
-   and say so; do not work from the ID alone. Save what was asked as `TICKET.md`: the ticket's text and acceptance
-   criteria as you read them, its parent, epic or milestone, its design links, the date you read it, and whether you
-   fetched the ticket or worked from the task text. Acceptance criteria you wrote yourself go there too, marked as
-   yours. If `TICKET.md` already exists and the ticket now differs from it, keep the earlier text, add what changed
-   under today's date, work to the latest version and list the changes in your report. If
-   `wiki-{workspace-name}/specs/README.md` exists, follow its steps for this ticket: find the ticket's feature page,
-   read it, and add the ticket to it.
+   **Spec.** Every task gets a spec, whatever form it came in. Before you plan, save what was asked in your task
+   folder, as `TICKET.md` for a ticket and `SPEC.md` for anything else. Then, if
+   `wiki-{workspace-name}/specs/README.md` exists, follow it for this task: it says where this project's specs are
+   kept, and has you find the task's feature page, read it and add the task to it.
+   - `TICKET.md`, when the task names a ticket (an ID or a link): fetch it if you have a tool that reaches its
+     tracker, and read it with its comments. Save its text and acceptance criteria as you read them, its parent, epic
+     or milestone, its design links, the date you read it, and whether you fetched the ticket or worked from the task
+     text. Acceptance criteria you wrote yourself go there too, marked as yours.
+   - `SPEC.md`, when it does not: build the spec from the task text and what it links to. Give what was asked in my
+     words, with the date and the links you read; the outcome; numbered acceptance criteria, each marked as asked,
+     taken from a named source, or assumed by you; and, where there is something to say, what must not change and what
+     you are not doing. Say what must be true, not how you will build it.
+
+   If you cannot open a ticket or a link, say so in that file and in your report, and do not guess what it says. If
+   the rest does not say what to build, stop and tell me. If the file already exists and what is asked has since
+   changed, keep the earlier text, add what changed under today's date, work to the latest version and list the
+   changes in your report.
 
    **Notes.** Keep `NOTES.md` in the folder: your plan, your decisions as you make them, and my answers as you
    receive them. Where the task gives a plan, copy it in as given, marked as mine, before your own. Link to
@@ -140,7 +151,8 @@ this change before you plan; do not use its audit. If it is not available, work 
    1. Status: done, done with open items (a criterion you could not verify is one), or blocked; then anything you
       need from me.
    2. What changed in each repo, how to undo any part that discarding the code would not undo (a migration,
-      stored data), and any acceptance criteria you wrote yourself.
+      stored data), the page under specs/ that lists the task, any acceptance criteria you wrote yourself, and
+      any edit that a spec you may not change now needs.
    3. The exact steps for me to see it working, and what I should see.
    4. Each acceptance criterion with the check that shows it, then any other checks, all run after your last code
       change, with their actual results, each pointing at its `qa/` file.
@@ -151,7 +163,7 @@ this change before you plan; do not use its audit. If it is not available, work 
 
    **Retrospective.** End with a retrospective, saved as `RETRO.md` in the task folder rather than in `RECORD.md`,
    adding to the file if it exists: a few lines of plain facts, each with the change it suggests and where that
-   change goes (the repo, a project rule, these rules, or how tickets are written), or "no change". First, marked
+   change goes (the repo, a project rule, these rules, or how tasks are written), or "no change". First, marked
    `fix now`, anything you met that could damage data or an environment. Then what took longest or needed retries
-   (and how many); any instruction here, in the ticket or in a project file that was unclear or conflicting; and
+   (and how many); any instruction here, in the task or in a project file that was unclear or conflicting; and
    anything else that slowed you down. Write "nothing to note" when that is true.

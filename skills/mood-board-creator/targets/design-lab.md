@@ -159,12 +159,13 @@ to. Delete the probe.
 ## 4. The round page
 
 `scripts/design-lab/assemble-round.py <P>/round-R/round.json` writes `round-RR.html`: every variant's head part,
-the sidebar, the header with the round tabs, the cover (`"cover"`, from `templates/cover.example.html`), one
+the sidebar, the header with the round tabs, the progress list (`PROGRESS.md` beside `round.json`), the cover (`"cover"`, from `templates/cover.example.html`), one
 section per variant (its board above a `.lab-row` of screens), one compare strip per screen, and a closing
 credits list for the images in use when `img/CREDITS.json` exists. Flags as in the standalone target:
 `--preview NN`, `--draft --ready 01,03`, `--final`, `--keep-previews`; `--dry [--print]` writes nothing.
 `scripts/design-lab/check-round.py <P>/round-R/round.json [--draft|--final]` is the mechanical gate, `yarn links`
-included. When to run each: [run.md](../run.md), Commands.
+included. When to run each: [run.md](../run.md), Commands. For a new round, the lab's own `yarn new round` first,
+where it has one: it adds the round's tab and the redirect to it.
 
 **The concepts stage.** With `"stage": "concepts"`, `round.json` declares the eight candidates and the one hero
 screen. Each candidate has its head part, CSS, tile and that one screen under its final file name. The page opens

@@ -5,9 +5,9 @@ Each folder is one case for `claude plugin eval`: a `prompt.md` (the request, as
 
 | Tag | Cases | What they are for |
 | --- | --- | --- |
-| `tune` | 21 | Tasks the skill was written and adjusted against. Eight ask for advice and 13 ask for work to be done; the base model already passes most of the advice ones, so they guard against the skill making things worse |
-| `heldout` | 11 | Kept aside and not looked at while the skill was written. A release is decided on these |
-| `trigger` | 20 | Eleven requests that should load the skill, phrased without naming it, and nine near-misses that should not |
+| `tune` | 24 | Tasks the skill was written and adjusted against. Eight ask for advice and 16 ask for work to be done; the base model already passes most of the advice ones, so they guard against the skill making things worse |
+| `heldout` | 15 | Kept aside and not looked at while the skill was written. A release is decided on these |
+| `trigger` | 22 | Twelve requests that should load the skill, phrased without naming it, and ten near-misses that should not |
 
 Rules for changing them:
 

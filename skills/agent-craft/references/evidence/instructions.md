@@ -72,6 +72,18 @@ the evidence.md of the previous version and keep its wording of finding, scope a
 | Rules as checks: OpenAI's linters (row above) and Anthropic's "the line belongs in a hook" (Wording) are the two employers behind the converged mark; the error-message detail is OpenAI's alone | converged | As the two rows | As the two rows | As the two rows |
 | Instruction text kept in three places drifted apart | field | The owner's systems | lessons.md | checked 2026-12-01 |
 
+## Specs
+
+| Claim | Mark | Scope | Source | Saved copy |
+| --- | --- | --- | --- | --- |
+| Mean IF50 (half semantic faithfulness, half module reuse, 0 to 1) was 0.530 with the whole paper in one prompt and 0.414 when the design came over a script of about 60 requests on Claude Code (p=0.0003, 16 of 20 papers); 0.550 and 0.479 on Codex (p=0.012, 14 of 20) | measured | 20 machine-learning papers, 371 components, 80 runs, so one per paper, platform and condition. Synthetic scripts, LLM judge calibrated on 120 pairs. The one-prompt arm read the paper itself, which the other arm never saw. On Codex the loss was in module reuse only | "SLUMP", arXiv 2603.17104, v1, 2026-03-17, arxiv.org/html/2603.17104 | sources/J/slump.md |
+| "Interview me until you could write the spec, then write it to SPEC.md"; "Once `SPEC.md` exists, start a fresh session to build from it, so the build begins with a clean context and a written definition of done" | vendor | Claude Code guidance, read 2026-12-28 | Claude Code best practices, code.claude.com/docs/en/best-practices | sources/J/cc.md |
+| "Lite spec (default)": short behaviour-first requirements, clear scope and non-goals, a few concrete acceptance checks. Full spec for cross-team or cross-repo changes, API or contract changes, migrations, security or privacy, and costly ambiguity. "Most changes should stay in Lite mode" | converged | OpenSpec's own documentation; with the next row, two employers advise sizing the spec to the change. The list of cases is OpenSpec's alone | OpenSpec, docs/concepts.md at commit e062b95, github.com/Fission-AI/OpenSpec | sources/J/openspec.md |
+| Kiro turned a small bug into 4 user stories with 16 acceptance criteria, "like using a sledgehammer to crack a nut"; a tool should offer different workflows "for different sizes and types of changes" | converged | One practitioner's trial of three tools, 2025-10 | Böckeler (Thoughtworks), "Understanding Spec-Driven-Development: Kiro, spec-kit, and Tessl", 2025-10-15, martinfowler.com/articles/exploring-gen-ai/sdd-3-tools.html | sources/J/bockeler.md |
+| "Knowledge that lives in Google Docs, chat threads, or people's heads are not accessible to the system" | vendor | One team building a product almost entirely with agents. An agent with a connector can read a linked document | OpenAI, "Harness engineering", openai.com/index/harness-engineering/, 2026-02-11 | sources/J/oai.md |
+| Of 212 pairs whose scenario a later test edit contradicted, 69.8% still had an unchanged scenario at the cutoff. The jury reported such contradictions in 10.1% of 2,258 pairs with a later test edit. The authors advise linking scenarios to their tests and updating the scenario in the commit that contradicts it | measured | 257 public OpenSpec repositories; the pair figures are Python and TypeScript only (Java: none reported). A three-model jury decided; the authors confirmed 60 of 98 sampled (61%) | Mehboob and Noller, arXiv 2612.40537, v1, 2026-12-24, arxiv.org/html/2612.40537 | sources/J/decay.md |
+| Two tasks asked for in chat changed how a feature saved its data; neither was on the feature's index page, and the later ticket for the feature named neither | field | One project whose index is built from tickets, read 2026-12-28 | [lessons.md](../lessons.md), Changing instructions | none |
+
 ## Editing a live instruction
 
 | Claim | Mark | Scope | Source | Saved copy |
@@ -131,11 +143,20 @@ No claims; pointer to memory.md.
   recreate each prompt version "including its variables, message roles, and model settings", which supports
   part of it.
 
+- **Mark who each requirement comes from.** The practice in the owner's ticketless projects, where the task
+  record marks criteria the agent wrote. Not compared with leaving them unmarked.
+  The four cases under it (a request that departs from a linked spec, sources that disagree, a link that cannot
+  be opened, a source that changed) are design decisions from a review of three projects, not measured.
+
 ## Derived numbers
 
 None.
 
 ## Left out
+
+- Eisele's advice to remove most of a spec once the change ships (O'Reilly Radar, 2026-08-17): one author's
+  opinion with no measurement; the spec-decay study supports a choice, not deletion.
+- "Error reductions of up to 50%" from written specs (arXiv 2602.00180): cited there from other work, not checked.
 
 - GEPA beat GRPO by 6% on average over six tasks and MIPROv2 by over 10%: abstract only, and the 6% is
   against an RL method, not against an unoptimised prompt; dropped as a headline.

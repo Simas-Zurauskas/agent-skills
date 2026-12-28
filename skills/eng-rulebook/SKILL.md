@@ -60,9 +60,13 @@ instructions and the code as it stands come first; this skill covers what they l
 3. **Read your diff, then search for its siblings.** Every changed hunk traces to the request;
    revert or report the rest. After changing a rule, value or guard, search for every other use of
    the data it governs (the same table, type, field or number), not only callers of the code you
-   changed: other jobs, screens, languages, help text and SQL may hold the same rule in another form
-   (a limit of 5 as `< 6` or "five") or lack the same guard. Update what the request covers; name
-   every other place in the report.
+   changed: other jobs, screens, languages, help text, SQL, specs and docs may hold the same rule in
+   another form (a limit of 5 as `< 6` or "five") or lack the same guard. A search for the old value
+   misses those, so also search the whole repository, docs included, for the name of the thing the
+   rule is about (`upload`, not only `5`), and read what it finds. Update what the request covers.
+   That includes a spec or doc statement your change makes false, unless the project says someone
+   else writes that document or that it stays as written (a decision record): then leave it and put
+   the edit it needs in the report. Name every other place in the report.
 4. **Report.** What changed. The commands you ran and their results. What you did not run or could
    not verify. If the change grants money, credits or access: what takes them back (refund, dispute,
    cancellation) and whether the code does it. Every shortcut and deviation: special cases,

@@ -56,6 +56,9 @@ when the answer changes the result; otherwise decide and state the assumption.
 - **Every agent run names its model** ([roles.md](references/roles.md), Models). None takes the session's model
   by default.
 - **A model never picks the winner.** The distance judge compares, the critic reports defects, the owner chooses.
+- **The owner always sees the progress.** From before the first dispatch to the handoff, the page they were given
+  shows what is done, what is being made and every direction finished so far ([run.md](run.md), Before the round).
+  It is never empty.
 - **A draft is called a draft,** and concepts are labelled concepts.
 
 ## What to read
