@@ -44,6 +44,8 @@ count, then what to do instead. Keep rows general; project detail stays in that 
 | A builder briefed its tester with a condensed version of the hand-over notes, and the rules that mattered dropped out | Pass source text to the next agent as written, not as a summary |
 | Across a prompt campaign, fresh-context review gave most of its value in one pass, and about half of its findings were noise | Cap review-and-fix loops at two rounds with a fail branch. Verify a finding before acting on it |
 | A report format that always ends with a short retrospective (what took longest, what was unclear, what would fix it) had something useful in 32 of 36 runs | Ask every unattended run for that retrospective, and act when the same point comes up twice |
+| A new skill scored 109 of 111 checks and the plain model 108. An AI judge then read 20 blind pairs of the same replies and chose the skill in 16, the plain model in 3, with one tie | When both arms are near 100%, compare the outputs before writing harder cases or dropping the change |
+| An agent read five research reports and wrote 16 cases meant to separate a skill from the plain model. The plain model passed 14 of them in three runs of three. Its answers to 15 ordinary requests showed six gaps, and the additions were cut to those | Read the plain model's answers before deciding what to write. What the sources stress is often what the model already does |
 
 ## Running unattended
 

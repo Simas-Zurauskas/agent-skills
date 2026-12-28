@@ -44,7 +44,8 @@ Paths: `SK` this skill. `UC` ui-craft: the sibling of `SK`'s resolved folder, el
 
 ## 3 Concepts
 
-1. Concepts use each card's no-image fallback unless an image is the direction's idea; make those first.
+1. Each concept is built around its card's outstanding visual: make or find it first, look at it alone at full
+   size, and only then build the screen around it. No concept is shown with a placeholder in its place.
 2. Tile builders ([roles.md](references/roles.md), Tile builder) and the default probe, three at a time in all.
    A tile builder's brief carries its preview command (the assembler's `--preview NN`) and its preview's URL.
    Look at each concept as it returns and publish it as a draft at once (Commands, Drafts), before the check below.
@@ -65,8 +66,9 @@ agent while it is addressable. Publish each ready direction as a draft (Commands
 
 - One fresh round critic with an evidence packet and no build history. `thorough` adds a direction critic per
   direction and a second `distance.mjs` run on the two new screens.
-- Repairs for substantive findings only, one pass, then verify what changed and the comparisons it touches. A
-  defect still open stays in `known_issues`, and its direction stays a draft.
+- Every direction the critic puts below the bar gets a rework pass by its builder, and every accepted defect a
+  repair. Verify what changed and the comparisons it touches. A direction still below the bar after two reworks
+  is cut or shown as a draft with the reason. A defect still open stays in `known_issues`, and its direction stays a draft.
 - In `round.json`, set `"review_status": {"NN": "reviewed"}` for each direction with no open defect; the rest
   stay Draft. Final assembly and the target checker, both with `--final`. They prove the declared files exist,
   not that the round looks right: look at the cover, every board and every compare strip.

@@ -7,7 +7,7 @@ The agent's entry point is [SKILL.md](SKILL.md). A round runs in two steps:
 1. **Concepts.** Eight candidates, each one finished hero screen and a style tile. A check on the rendered screens
    removes look-alikes, and the round stops for the owner's verdict.
 2. **Build.** The other screens and the full board for the candidates the owner kept, then one independent
-   critique and one repair pass.
+   critique and a rework or repair of what it finds.
 
 Six directions with four repairs take 17 agent runs to the concepts stop and 28 in all. The Workflow scripts add a
 selector agent (18 and 29) and, without a publishing callback, ten publisher agents (39).

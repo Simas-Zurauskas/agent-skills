@@ -149,7 +149,7 @@ const brief = (rows, role, ret) => `${block(rows)}\n\nRead ${ROLES}, ${role}, an
 
 const tile = (v) => checkedAgent(brief([...COMMON, ...direction(v), ['Hero screen', `${A.screens[0].n} ${A.screens[0].name}`]], 'Tile builder',
   'Return summary, files, final_shots (screenshots you opened) and known_issues.'),
-{ label: `tile:v${v.id}`, phase: 'Tiles', schema: RET, model: MODELS.tileBuilder, effort: 'medium' })
+{ label: `tile:v${v.id}`, phase: 'Tiles', schema: RET, model: MODELS.tileBuilder, effort: 'high' })
 
 const probe = (s) => checkedAgent(brief([
   ['Strings', `${TASK}/round-${R}/strings.json, screen ${s.n} (${s.name})`], ['Canvas', CANVAS], ['Write two files', PROBE_FIELD],
@@ -192,7 +192,7 @@ const roundCritique = () => checkedAgent(brief([...COMMON,
   ['Evidence from the builders', JSON.stringify(A.variants.map((v) => ({ id: v.id, files: built[v.id]?.files || [], screenshots: built[v.id]?.final_shots || [] })))],
   ['Write your critique to', RC_FILE],
   ['Direction ids', `${A.variants.map((v) => v.id).join(', ')} (no V prefix)`],
-], 'Round critic', 'Return complete (true only after you inspected every board, screen and strip), the screenshot paths, and one verdict per direction id with must_fix: substantive findings only, each naming screen, element, consequence and the smallest repair. An empty must_fix is valid.'),
+], 'Round critic', 'Return complete (true only after you inspected every board, screen and strip), the screenshot paths, and one verdict per direction id: at the bar, flat, cheap, noisy, generic or look-alike, judged first, beside the quality-bar sheet. must_fix holds the changes that would lift a direction below the bar, then defects, each naming screen, element, what you see and the change. It may be empty only for a direction at the bar.'),
 { label: 'round-critique', phase: 'Round critique', schema: ROUND_SCHEMA, model: MODELS.roundCritic })
 
 // Bounded workers share one queue. Active calls settle before a failure is reported.

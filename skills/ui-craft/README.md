@@ -25,26 +25,22 @@ The agent entrypoint is [SKILL.md](SKILL.md). It sizes the task and reads only t
 
 ## Why it is built this way
 
-The research is in [references/research/](references/research/): five notes from 2026-11 and eight from 2026-12.
-The evidence for each rule, with its strength, is in [references/evidence/](references/evidence/). In short:
+- **Layout from the category, character from the product.** People judge a page within a moment and mark down the
+  unfamiliar, so the structure stays conventional and the character replaces every default.
+- **Each screen is set low, mid or high**, which fixes how much character shows. Pricing, checkout and sign-up are mid.
+- **Character is decided in writing before code**, because anything left open falls back to the model's defaults.
+- **Scripts measure what can be measured** (contrast, overflow, overlap, missing letters), because models find overflow
+  and overlap close to chance. Eyes judge the rest.
+- **A new direction is compared with a build made without the skill**, to check that it is better than the generic
+  version.
 
-- Each screen has a skeleton and a character. The skeleton comes from the category, because people judge a page
-  within a moment and mark down the unfamiliar. The character comes from the product and replaces every default.
-- Each screen is set low, mid or high, which fixes how much character shows before design starts. Pricing,
-  checkout and sign-up are mid, because conventional, category-fit pages won a pricing page and a shop page in
-  two small 2026 comparisons.
-- Character is decided in writing before code, with every slot given a value, because open slots are where the
-  model's defaults return. Render rounds are spent on finish, one repair target each, at most three.
-- A distinct choice that cannot be finished is shown at a quieter strength, not dropped and not shipped rough.
-- On a new direction at mid or high, a fresh agent builds the same brief without the skill, and the two builds are
-  compared, so "would the generic version look better?" gets a real answer.
-- What a script can measure (contrast, overflow, overlap, layout shift, missing letters) is measured, because
-  models find overflow and overlap close to chance. Eyes judge the job, the feeling and the first read.
+The evidence for each rule, with its strength, is in [references/evidence/](references/evidence/), and the research is in
+[references/research/](references/research/).
 
 ## Making sure it triggers
 
-Skills are not always picked up from their description alone. Add one line to the always-loaded instructions
-(`~/.claude/CLAUDE.md`, a project's `AGENTS.md` or `CLAUDE.md`):
+Skills are not always picked up from their description alone. Add this to your always-loaded instructions
+(`~/.claude/CLAUDE.md`, or a project's `AGENTS.md` or `CLAUDE.md`):
 
 ```
 Before building, changing or reviewing anything a person will see (UI, pages, components, styling, emails), load the ui-craft skill and follow it.
@@ -52,24 +48,27 @@ Before building, changing or reviewing anything a person will see (UI, pages, co
 
 ## Requirements
 
-Node 22+ and `chrome-headless-shell` for the browser scripts:
-`npx @puppeteer/browsers install chrome-headless-shell@stable --path ~/.cache/puppeteer`. `CHROME_PATH` overrides
-discovery. The scripts never launch the user's own Chrome when the headless shell is installed, and always close
-the browser they started. `scan.mjs` and `deal.mjs` need no browser.
+Node 22+ and `chrome-headless-shell`:
 
-## Maintaining it
+```sh
+npx @puppeteer/browsers install chrome-headless-shell@stable --path ~/.cache/puppeteer
+```
 
-- `references/tells.md` is dated. Review it with each new model generation; tells move. The same holds for every
-  claim about model behaviour in the references.
-- `references/lessons.md` collects what projects and trials teach. Add to it.
-- `node tests/run.mjs` runs every check against its fixture. Run it after any change to a script.
-- `node scripts/fonts.mjs --refresh` rewrites the dated Google Fonts snapshot in `scripts/data/fonts.json`. Ranks
-  drift by a few places between fetches.
-- To test an agent's cleanup, copy `tests/preservation/*` into one temporary directory. Ask a fresh agent to use
-  this skill to remove filler and decorative badges from those three screens, keeping existing terminology and
-  behavior. Run `node tests/preservation.mjs <edited-directory>` from the skill folder. It checks live status,
-  localized form behavior, accessible names and the untouched clean page. This fixture design draws on
-  [unslop-ui's preservation tests](https://github.com/felipebasurto/unslop-ui/blob/main/evals/expect.json).
-- To compare a new version with the last one, run the trial in [evals/README.md](evals/README.md). Its decision
-  rule is fixed before any build.
-- `VERSION` holds one integer; put each change's reason and evidence in its commit message.
+To use another browser, set `CHROME_PATH`. With the headless shell installed, the scripts never start your own Chrome.
+`scan.mjs` and `deal.mjs` need no browser.
+
+## Changing this skill
+
+- Run `node tests/run.mjs` after any change to a script. It runs every check against its fixture.
+- Add what projects and trials teach to `references/lessons.md`.
+- Review `references/tells.md`, and every claim about model behaviour, with each new model generation.
+- `node scripts/fonts.mjs --refresh` updates the Google Fonts snapshot in `scripts/data/fonts.json`.
+- To compare a new version with the last one, run the trial in [evals/README.md](evals/README.md).
+- To test how an agent cleans up a page:
+  1. Copy `tests/preservation/*` into an empty folder.
+  2. Ask a fresh agent to use this skill to remove filler and decorative badges from the three screens, keeping the
+     existing terminology and behaviour.
+  3. Run `node tests/preservation.mjs <folder>` from the skill folder. It checks that live status, localized forms and
+     accessible names survived, and that the clean page is untouched. The fixtures draw on
+     [unslop-ui's tests](https://github.com/felipebasurto/unslop-ui/blob/main/evals/expect.json).
+- Bump `VERSION` with each change and give the reason and evidence in the commit message.

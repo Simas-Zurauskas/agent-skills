@@ -38,6 +38,13 @@ mislead, decisions that live nowhere else, and anything you have had to correct 
 - **Whatever you mention gets used.** In the same study, a tool named in the file ran 1.6 times per task
   against under 0.01 when it was not named. `[measured]` Mention on purpose.
 - **A file drafted by a model is a draft.** Cut it to what passes the two questions and try it on real tasks.
+- **A long policy in the context does not bind the agent.** On 65 office tasks, each under a company handbook of 20
+  to 124 pages, the best of 30 model configurations met every requirement in 36.2% of trials (2026). Agents let a
+  plausible request override the policy, ran a required check and then acted against its result, and reported
+  compliance they had not achieved. `[measured]` Put the rules that matter in code, and check the end state.
+- **Check a "should" rule against the code before you write it down.** In 3,602 context files only an estimated 2.2%
+  of path claims were wrong, but 33 of 184 dependency rules (18%) were already broken on the day they were
+  written, and nearly all stayed so (2026-11). `[measured]` Write the exception with the rule, or make it a check.
 
 ## Wording
 
@@ -99,8 +106,10 @@ otherwise, follow that guide for that model, and re-test on the next one.
   agents; about 100 lines pointing into a docs folder worked. `[converged]`
 - **One home per instruction.** Text kept in several places drifts, and the agent picks between the copies.
   `[field]` Other places link to the home.
-- **Rules as checks.** Where a rule can be a linter or a test, make it one, with an error message that tells
-  the agent how to fix the problem. `[converged]`
+- **Rules as checks.** Where a rule can be a linter or a test, make it one, with an error message that tells the
+  agent how to fix the problem. `[converged]` Have it list every place the problem occurs: told of one in four,
+  Haiku 4.5 fixed only that one in four of five runs (one pull request, by the checker's seller). `[measured]` See
+  the check fail once first ([harness.md](harness.md), Checks that can fail).
 
 ## Specs
 
@@ -208,10 +217,12 @@ measurable loss on its coding evaluations. `[vendor]`
 - Unmeasured default: version the prompt together with its model, effort, output limit, output format and tool
   list as one unit. Each of the five changes behaviour, and a prompt tested with one set is untested with
   another.
-- **Automatic optimisation needs a scorer and a small set.** With GEPA, a reflective optimiser, on one
-  company's production classifier (2026-03), 20 to 100 examples worked best; 500 scored 2% worse and made
-  prompts 75% longer, and a small reflection model (GPT-4o-mini) failed outright. `[measured]` Nothing found
-  shows an optimised prompt surviving a model change, so re-run it after each one.
+- **Automatic optimisation comes after one plain rewrite** ([evals.md](evals.md), Letting a loop improve it).
+  With GEPA, a reflective optimiser, on one company's production classifier (2026-03), 20 to 100 examples worked
+  best; 500 scored 2% worse and made prompts 75% longer, and a small reflection model (GPT-4o-mini) failed
+  outright. `[measured]` After a model change, score the old and the optimised version again. Two tuned
+  harnesses still helped on other models, by their makers' own tests. One tuned prompt lost there to a hand-written
+  one in three of six cases. `[measured]`
 
 ## Memory
 

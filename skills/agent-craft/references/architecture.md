@@ -51,8 +51,9 @@ Once a multi-agent shape is chosen, the task's shape picks the pattern.
 
 ## What several agents cost
 
-- Three to ten times the tokens of one agent on the same task. `[vendor]` With reasoning tokens matched, 58% to
-  515% more turns. `[measured]`
+- Three to ten times the tokens of one agent on the same task. `[vendor]` In one independent study
+  coding subagents cost 2.6 to 3.8 times as much, and on randomly drawn tasks one agent given the same budget did
+  as well or better. `[measured]` With reasoning tokens matched, 58% to 515% more turns. `[measured]`
 - Errors spread: amplified 17.2x among independent agents, 4.4x under a central coordinator. `[measured]` So
   if there are several agents, one of them coordinates and verifies.
 - Agents on the same model make the same choices: 18 of 30 picked the identical branch name. `[measured]`
@@ -209,11 +210,16 @@ Delegation multiplies cost on small tasks, so say how much effort a task deserve
 - **Later rounds review only the new diff and never repeat a finding.** About 59% of what Anthropic's code
   reviewer kept flagging was code present since its first pass, and one pull request ran more than fifty
   rounds of review and fixes overnight. `[vendor]`
+- **Cap the work agents create for themselves, and stop a loop by count.** In Cockroach Labs' pipeline agents filed
+  nearly half of all issues. The agent that proposes features outran the people admitting its ideas, so at most
+  ten may now wait. In one period three issues that went seven to nine rounds took about $631 of the $1,046 spent
+  (2026). `[vendor]`
 - **A missed case becomes a standing review rule only when it recurs:** seen in at least two pull requests,
   visible in a diff, surviving three agents that try to disprove it, and approved by a person. `[vendor]`
 - **Sized to the change.** One reviewer for a small change. More only when more must find more. `[field]`
 - **Kept only while it catches.** On work the model does reliably alone, a verifier is overhead; at the edge of
-  its ability it still pays. `[vendor]` Count what each checker catches and remove the ones at zero.
+  its ability it still pays. `[vendor]` Count what each checker catches and remove the ones at zero, except
+  a guard against a rare, serious event.
 
 Testers and reviewers find different things: testers the faults of use, reviewers the precise departures from a
 design. `[field]`

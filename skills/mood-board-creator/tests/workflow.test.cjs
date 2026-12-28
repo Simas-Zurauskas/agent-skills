@@ -213,7 +213,7 @@ test('tiles stage: at most three builders at once with the probe, one capture, e
  assert.ok(!prompts.distance.includes('tally'));
  assert.ok(prompts.capture.includes('roles.md, Capture,'));
  assert.equal(result.tiles.length,8);
- assert.deepEqual(models['tile:v01'],['opus','medium']);assert.equal(models.distance[0],'sonnet');assert.equal(models.capture[0],'sonnet');assert.equal(models.probe[0],'opus');
+ assert.deepEqual(models['tile:v01'],['opus','high']);assert.equal(models.distance[0],'sonnet');assert.equal(models.capture[0],'sonnet');assert.equal(models.probe[0],'opus');
  assert.ok(prompts['tile:v01'].includes('roles.md, Tile builder,')&&prompts['tile:v01'].includes('Canvas: 390 × 844'));
  // the probe's files are named once, by round.json's "probe" field, which distance.mjs --round reads too
  assert.ok(prompts.probe.includes('roles.md, Default probe,')&&prompts.probe.includes('"probe" field of /round.json')&&!prompts.probe.includes('frame.md'));

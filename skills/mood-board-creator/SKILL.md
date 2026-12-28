@@ -12,7 +12,7 @@ two steps, so the full build is spent only on directions that are different and 
 1. **Concepts.** Eight candidates (the count plus two). Each is one finished hero screen and a style tile. A
    check on the rendered screens removes look-alikes. The round publishes them as concepts, reports and stops.
 2. **Build.** The other screens and the full board for the candidates the owner did not kill, up to the count. Then
-   one independent critique and one repair pass.
+   one independent critique and a rework or repair of what it finds.
 
 Design judgement comes from the ui-craft skill, version 5 or later, installed beside this one. This skill adds
 the round: who proposes, what gets built, how difference is checked, where files go. Where the two differ, this
@@ -43,6 +43,9 @@ when the answer changes the result; otherwise decide and state the assumption.
   proposing.
 - **Six is this skill's count.** ui-craft's "two or three directions" is for one build with options; a round is
   the exploration itself.
+- **Beautiful comes before different.** Every direction meets [The bar](references/directions.md): depth, one
+  outstanding visual, character, one world, professionalism, restraint. Builders and critics judge it first,
+  beside real screens the owner admires.
 - **Directions differ in structure, not only in colour.** Each slot has a declared distance from the category's
   usual screen ([directions.md](references/directions.md), The ladder), and the difference is checked on renders.
 - **No direction looks like an AI company's product** (Claude, ChatGPT, Perplexity: a cream ground, serif
@@ -50,12 +53,15 @@ when the answer changes the result; otherwise decide and state the assumption.
   quality references either.
 - **Every direction shows the same content:** the strings in `strings.json`, the same blocks and controls.
 - **Each agent sees only its own direction:** what its role's Gets lists in [roles.md](references/roles.md).
+- **ui-craft's setting does not quieten a round.** A round shows what the product could look like, so its app
+  screens carry the direction's full depth and character.
 - **Builders use ui-craft for judgement only** ([roles.md](references/roles.md), Tile builder).
 - **At most three builders at a time, and one publisher.** A builder owns its direction's files. Only the lead
   writes shared pages, shared assets, run state and the Figma canvas.
 - **Every agent run names its model** ([roles.md](references/roles.md), Models). None takes the session's model
   by default.
-- **A model never picks the winner.** The distance judge compares, the critic reports defects, the owner chooses.
+- **A model never picks the winner.** The distance judge compares, the critic says what is below the bar
+  and why, the owner chooses.
 - **The owner always sees the progress.** From before the first dispatch to the handoff, the page they were given
   shows what is done, what is being made and every direction finished so far ([run.md](run.md), Before the round).
   It is never empty.

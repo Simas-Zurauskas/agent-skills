@@ -30,7 +30,7 @@ This skill and its task prompt work standalone; `eng-rulebook` is an optional de
 
 Use `$wiki-system …` in Codex or `/wiki-system …` in Claude. Both use this source.
 No automatic audit, update, network check, install, commit or publishing; a project that wants
-refreshes after merges wires the [CI action](README.md#ci) or a [cloud task](cloud.md) itself and owns the commit. Requests for human/product
+refreshes after merges wires the [CI action](ci-setup.md) or a [cloud task](cloud.md) itself and owns the commit. Requests for human/product
 wiki tracks are outside this agent-map workflow; existing documents are owner-owned inputs.
 
 ## Resolve the workspace before every command

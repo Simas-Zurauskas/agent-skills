@@ -6,7 +6,7 @@ an `npx skills` source for every other tool, and a claude.ai organization sync s
 
 | Skill | What it does |
 |---|---|
-| [agent-craft](skills/agent-craft) | Confirmed practice for building AI systems: agents, prompts, skills, tools, MCP, evals and model-backed features |
+| [agent-craft](skills/agent-craft) | Confirmed practice for building AI systems: agents, prompts, skills, tools, MCP, evals and features that use a model |
 | [eng-rulebook](skills/eng-rulebook) | Engineering guidance, change checks and codebase audits |
 | [mood-board-creator](skills/mood-board-creator) | Visual directions as moodboards and realistic screens |
 | [product-spec](skills/product-spec) | Build and maintain a product's spec, and find what its sources contradict or leave undecided |
@@ -34,7 +34,7 @@ codex plugin marketplace add Simas-Zurauskas/agent-skills
 npx skills add Simas-Zurauskas/agent-skills -g            # all skills, for you
 npx skills add Simas-Zurauskas/agent-skills --skill ui-craft   # one skill, this project
 ```
-Pin a version with `Simas-Zurauskas/agent-skills@<tag or commit>`. Commit `skills-lock.json` in projects.
+Pin a version with `Simas-Zurauskas/agent-skills@<commit>`. Commit `skills-lock.json` in projects.
 
 **A whole project** (everyone who opens it in Claude Code gets the skills): add to the project's
 `.claude/settings.json`:
@@ -68,23 +68,13 @@ It links every skill into `~/.agents/skills` (Codex, Cursor, Gemini and the rest
 - A new skill goes in `skills/<name>/` and gets an entry in `.claude-plugin/marketplace.json`, with the
   skill's own description.
 
-`python3 scripts/validate.py` checks all of this, and CI runs it with the skills' Python tests and a secret
-scan on every pull request.
+Run `python3 scripts/validate.py` before you push. CI runs it on every pull request and push to `master`, with the
+skills' Python tests and a secret scan.
 
 ## Releasing
 
 - Bump the skill's `VERSION` in the same commit as the change, and say why in the commit message.
 - `master` is what people get: claude.ai sync reads it, and unpinned installs follow it. Work on a branch
   and merge when ready.
-- Tag releases per skill: `ui-craft/v4`. Older tags were imported the same way (`wiki-system/v43`).
-
-### wiki-system in CI
-
-Projects run wiki-system unattended through two reusable workflows at this repo's root (GitHub only
-runs reusable workflows from there) and the action in `skills/wiki-system/action.yml`:
-```yaml
-uses: Simas-Zurauskas/agent-skills/.github/workflows/wiki-system-update.yml@wiki-system/stable  # docs repo
-uses: Simas-Zurauskas/agent-skills/.github/workflows/wiki-system-signal.yml@wiki-system/stable  # source repos
-```
-Release with `skills/wiki-system/scripts/release.sh <N>`: it pins the action to `wiki-system/vN`, tags it
-and moves `wiki-system/stable`, which every project follows.
+- Only wiki-system is tagged, because projects run it in CI from its tags. Release it with
+  `skills/wiki-system/scripts/release.sh <N>`; [ci-setup.md](skills/wiki-system/ci-setup.md) shows how a project uses it.

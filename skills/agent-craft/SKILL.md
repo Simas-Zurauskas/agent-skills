@@ -43,6 +43,7 @@ Anything you add beyond the request is an offer, listed separately, and is not b
 | A spec, ticket or task description that an agent will build from | Size it to the change. For a small fix: what is wrong, what is right, and the check that shows it. Leave the how to the builder, add no requirement the request does not call for, and mark what you assumed. For anything larger, or a request that rests on a linked spec, [instructions.md](references/instructions.md), Specs |
 | A new agent, pipeline, workflow, orchestration or subagent brief | [architecture.md](references/architecture.md) first. [unattended.md](references/unattended.md) as well when no person watches it run. [frameworks.md](references/frameworks.md) when the question is which SDK, framework or runtime |
 | A new or changed skill | [skills.md](references/skills.md) |
+| An agent underperforms and it is unclear why, "a better model or a better harness?", or a repository is being set up for agents | [harness.md](references/harness.md) |
 | A tool or a script that agents will call | [tools.md](references/tools.md). For an MCP server, or connecting to one, [mcp.md](references/mcp.md) as well |
 | "Is it better?", an eval, an LLM judge, a benchmark claim | [evals.md](references/evals.md) |
 | Knowledge for a model: search, RAG, citations, memory across sessions | [retrieval.md](references/retrieval.md) or [memory.md](references/memory.md). First ask whether it fits in the prompt |
@@ -195,6 +196,7 @@ Read what the task needs, not everything. A task usually needs one to three of t
 | [skills.md](references/skills.md) | Writing, changing or testing a skill, one is not picked up, or installing someone else's |
 | [tools.md](references/tools.md) | Designing a tool, script or CLI that agents call; too many tools; choosing between MCP, a CLI and code execution |
 | [mcp.md](references/mcp.md) | Building, deploying or connecting to an MCP server; MCP authorization; trusting a third-party server |
+| [harness.md](references/harness.md) | Telling a harness fault from a model limit; setting up a repository for agents; deciding which part of a harness to add, change or remove |
 | [frameworks.md](references/frameworks.md) | Choosing an SDK, framework, hosted agent service or durable engine, or deciding whether to use one at all |
 | [unattended.md](references/unattended.md) | Anything on a schedule, from a webhook, overnight or for hours; a run that must survive a crash, a deploy or a wait |
 | [approvals.md](references/approvals.md) | A person must confirm, approve or review what an agent does; choosing an approval mechanism; replacing prompts with a classifier |

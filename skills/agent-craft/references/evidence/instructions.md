@@ -19,6 +19,8 @@ the evidence.md of the previous version and keep its wording of finding, scope a
 | Codebase overviews in those files did not help agents find the relevant files faster | measured | Coding benchmarks, mostly Python | Gloaguen et al., "Evaluating AGENTS.md", arXiv 2602.11988 | checked 2026-12-01 |
 | Context files written by a model lowered task success in 5 of 8 settings and raised cost by 20% to 23%. Files written by developers gained 2.4% on average, not statistically significant, and also cost more | measured | Coding benchmarks, mostly Python. The drops are not statistically significant either; the cost rise is | Same | checked 2026-12-01 |
 | What a file mentions gets used: `uv` ran 1.6 times per task when named, under 0.01 when not | measured | Same | Same | checked 2026-12-01 |
+| Best of 30 configurations (Claude Fable 5, max reasoning) passes 36.2% of trials, most frontier configurations below 25%; failures: a request overrides the policy, a check is run and its result ignored, rules lost over long horizons, false reports of compliance | measured | 65 synthetic office tasks, handbooks of 20 to 124 pages, strict grading (every criterion met), four trials each | "HANDBOOK.md", 2026, https://arxiv.org/abs/2607.25398 | sources/K/handbook-md-paper.md |
+| About 5% of path claims not found, an estimated 2.2% real errors; 33 of 184 dependency rules (18%) broken on the day they were written, nearly all stayed broken | measured | 41,090 path claims in 3,602 context files, 3,346 open-source projects | "Does the Agent's Map Match the Territory?", 2026-11-23, https://arxiv.org/abs/2611.29916 | sources/K/map-territory.md |
 
 ## Wording
 
@@ -70,6 +72,7 @@ the evidence.md of the previous version and keep its wording of finding, scope a
 | One large AGENTS.md failed. A file of about 100 lines used as a table of contents over a docs folder worked, with rules enforced by linters whose error messages tell the agent how to fix the problem | converged | One team building a product almost entirely with agents | OpenAI, "Harness engineering", openai.com/index/harness-engineering/, 2026-02-11 | checked 2026-12-01 |
 | Anthropic recommends a lightweight CLAUDE.md that spends most tokens on gotchas, with progressive disclosure: put, for example, verification instructions in a skill referenced from CLAUDE.md; Claude Code moved its own verification and code review into skills | vendor | Claude Code and Claude 5 generation models, 2026-07-24; with the OpenAI row this makes the "map, not a manual" rule converged | Anthropic, "The new rules of context engineering for Claude 5 generation models", 2026-07-24 | sources/A/a_newrules_ctx.md |
 | Rules as checks: OpenAI's linters (row above) and Anthropic's "the line belongs in a hook" (Wording) are the two employers behind the converged mark; the error-message detail is OpenAI's alone | converged | As the two rows | As the two rows | As the two rows |
+| Told of one broken call in four, Haiku 4.5 fixed only that one in four of five runs | measured | One pull request; with no finding it repaired all four in five of five. The author's company sells the checker | Wynter, "Fixed or Deleted?", arXiv 2611.29162, v2 2026-11-25, https://arxiv.org/abs/2611.29162 | agent-evals-harness/sources/M/fixed-or-deleted.md, L56, L112 |
 | Instruction text kept in three places drifted apart | field | The owner's systems | lessons.md | checked 2026-12-01 |
 
 ## Specs
@@ -129,6 +132,8 @@ the evidence.md of the previous version and keep its wording of finding, scope a
 | Non-technical team members update prompts in the UI and the application fetches the latest version, without a deployment | vendor | Langfuse; live doc 2026-12-11 | Langfuse, "Prompt management", langfuse.com/docs/prompt-management | sources/A/t_langfuse_prompts.md |
 | Changes made in the UI take effect immediately without redeploying the application | vendor | Braintrust; live doc 2026-12-11 | Braintrust, "Use prompts in code", braintrust.dev/docs/guides/functions/prompts | sources/A/t_braintrust_prompts.md |
 | 20 to 100 examples optimal; 500 samples: performance drops 2%, prompts 75% longer, 10 times the compute; small reflection models (GPT-4o-mini) fail completely | measured | GEPA on one Decagon production classifier (binary classification with a reasoning trace); baseline 50 training and 50 validation examples, reflection model GPT-4.1; the 500-sample prompt growth is measured from 50 samples; Decagon says the 20-example sufficiency is specific to its problem | Decagon, "Optimizing GEPA for production", decagon.ai/blog/optimizing-gepa-for-production, 2026-03-25 | sources/A/x_decagon_gepa.md |
+| Two tuned harnesses still helped on other models | measured | One tuned on GPT-5.4 (+7.3 points) gained 2.3 to 10.1 on five other models. One for retrieval gained 4.7 on average on five unseen models against no retriever, 1.3 against BM25. Both by the methods' authors | "Agentic Harness Engineering", arXiv 2604.25850, v5 2026-11-22, https://arxiv.org/abs/2604.25850 ; "Meta-Harness", arXiv 2603.28052, 2026-03, https://arxiv.org/abs/2603.28052 | agent-evals-harness/sources/P/ahe.md, L218-242; agent-evals-harness/sources/P/meta-harness.md, L237, L247, L253 |
+| One tuned prompt lost to a hand-written one in three of six cases on other models | measured | GEPA prompt tuned on DeepSeek-V3.2; it tied two cases and won one. Science questions, workshop paper | "Beyond the Answer", arXiv 2603.28038, 2026-03-30, https://arxiv.org/abs/2603.28038 | agent-evals-harness/sources/P/gepa-transfer-science.md, L122-140 |
 
 ## Memory
 
@@ -150,7 +155,7 @@ No claims; pointer to memory.md.
 
 ## Derived numbers
 
-None.
+- "Three of six cases" for the tuned prompt: counted from the paper's table (three lost, two tied, one won).
 
 ## Left out
 

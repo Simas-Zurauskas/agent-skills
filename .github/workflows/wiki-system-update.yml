@@ -5,7 +5,7 @@
 #   on: workflow_dispatch (inputs source, sha, full)
 #   permissions: contents: write
 #   jobs.update.uses: Simas-Zurauskas/agent-skills/.github/workflows/wiki-system-update.yml@wiki-system/stable
-# See README "CI" for the full caller and the per-project settings.
+# See skills/wiki-system/ci-setup.md for the full caller and the per-project settings.
 name: wiki-system update
 
 on:

@@ -52,7 +52,9 @@ components, signature rules, the owner's constraints). Build from it, carry it i
 **Inside another design skill's round** (a mood-board-creator, logo-studio or splash-studio builder or critic):
 the round's brief and your direction card are the person's words. Keep the assigned direction; do not deal or
 propose new ones. That skill sets the scope, the checks and where files go, and wins wherever it differs. Use
-this skill for judgement only: the topic files below, and rendering and looking before you report.
+this skill for judgement only: the topic files below, and rendering and looking before you report. The settings
+in the next section do not apply there: a round's app screens show the direction at full depth, and that skill's
+bar decides what is finished.
 
 ## How loud this screen is
 

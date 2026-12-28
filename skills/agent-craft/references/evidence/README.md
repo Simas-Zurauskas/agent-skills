@@ -4,10 +4,11 @@ Each reference file has its sources in a file of the same name here: `evidence/t
 file repeats the reference file's section headings. Under each is a table with one row per sourced claim, in the
 order the claims appear. A row gives the claim with its exact figure, the mark, the scope, the source with its
 date and URL, and the saved copy: a path under `~/dev/ai/SKILLS/_research/ai-systems-v2/`, or "checked
-2026-12-01" for a row carried from the first round. After the sections come "Unmeasured defaults" (who
-recommends each), "Derived numbers" (the arithmetic) and "Left out" (findings weighed and dropped, with the
-reason). The reference files carry the mark, scope and date of each rule inline, so a task reads this folder
-only when a rule needs its source, two rules conflict, or the skill is being revised.
+2026-12-01" for a row carried from the first round. A path that starts with `agent-evals-harness/` is under
+`~/dev/ai/SKILLS/_research/`, and all paths in `harness.md` are inside that folder. After the sections come
+"Unmeasured defaults" (who recommends each), "Derived numbers" (the arithmetic) and "Left out" (findings weighed
+and dropped, with the reason). The reference files carry the mark, scope and date of each rule inline, so a task
+reads this folder only when a rule needs its source, two rules conflict, or the skill is being revised.
 
 Contents: the marks, how it was checked, shelf life, where sources disagree and what reversed, checked and left
 out.
@@ -57,6 +58,27 @@ holds about 1,460 rows in all (counted with grep).
 
 **Round 3 (2026-12-28).** The Specs section of `instructions.md` was added from six sources, saved under
 `sources/J/`. The writer checked its rows against the saved text; no separate checker did.
+
+**Round 4 (2026-12-28).** Eleven rows were added on review and approval, long policies, context files, tests, and
+cost defaults, from sources saved under `sources/K/`. The writer checked them against the saved text; no separate
+checker did.
+
+**Round 5 (2026-12-28).** `harness.md` was added, and `evals.md` gained the section on letting a loop improve a
+prompt, skill or harness. Nine other files changed, among them the product table in `observability.md`. The
+sources are saved under `~/dev/ai/SKILLS/_research/agent-evals-harness/sources/`. A checker that had not written the
+text opened the saved copy behind every new or changed claim, in two passes:
+
+| Pass | Claims checked | Found as written | Corrected | Removed |
+| --- | --- | --- | --- | --- |
+| First draft of `harness.md` | 51 | 19 | 31 | 1 |
+| Shortened `harness.md` and the other files | 44 | 20 | 24 | 0 |
+
+The later additions on small suites (`evals.md`, Reading a result), on labelling both versions for a judge and on time
+limits were checked by their writer against the saved copies, and the simulations were rerun with separate code.
+No second reader has checked them.
+
+"Corrected" counts claims whose wording, scope or mark changed. The usual faults were a missing scope, a wrong
+denominator and a comparison with the wrong arm.
 
 ## Shelf life
 

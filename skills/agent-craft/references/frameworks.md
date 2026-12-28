@@ -30,14 +30,17 @@ calls the lines blurry. Choose each layer on its own merits. `[converged]`
 
 ## Which layer to buy, which to own
 
-- **Start with the model vendor's SDK and a loop you can read.** Unmeasured default: adopt a harness when you
-  need its context management, tools and permissions, and a runtime only when a trigger in "When a durable
-  engine is needed" applies. No independent study comparing one agent on a plain loop and on a framework was
-  found; every overhead figure below is a vendor measuring its own product.
-- **Expect a vendor harness to be tuned to that vendor's models.** Anthropic: harnesses encode assumptions about
-  what the model cannot do, and those go stale; context resets added for Claude Sonnet 4.5 were dead weight on
-  Opus 4.5. OpenAI: new model capabilities "often" mean reworking the harness, which it maintains alongside its
-  models. That is the case for buying the vendor's harness, and also what ties you to one vendor. `[vendor]`
+- **Start with the model vendor's SDK and a loop you can read.** With seven Claude and GPT models on coding
+  work, a small harness (Pi) lost no detectable success against the vendors' own and cost less in 17 of 21
+  comparisons. `[measured]` A small model or a tight window gains from a fuller one ([harness.md](harness.md)).
+  Unmeasured default: add a runtime only when a trigger in "When a durable engine is needed" applies. No
+  independent study of an orchestration framework such as LangGraph against a plain loop was found; every overhead
+  figure below is a vendor measuring its own product.
+- **A vendor tunes its harness to its own models; do not count on that for a better result.** Anthropic:
+  harnesses encode assumptions about what the model cannot do, and those go stale; context resets added for
+  Claude Sonnet 4.5 were dead weight on Opus 4.5. OpenAI: new model capabilities "often" mean reworking the
+  harness, which it maintains alongside its models. The gain is upkeep you do not do; the price is being tied to
+  one vendor. `[vendor]`
 - **Measure what the harness adds to every turn.** LangChain cut input tokens per default Deep Agents turn by
   65% (5,395 to 1,895) in 0.7, with no regression on its own eval suite. It emptied the base prompt, trimmed
   tool descriptions and made to-dos opt-in. Vercel cut eve's median turn overhead from 3.036 s to 414 ms (p95

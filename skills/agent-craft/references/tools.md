@@ -164,7 +164,9 @@ Pinned versions for anything fetched at run time.
 - The commands in the instructions work inside the agent's sandbox. One that needed a refused permission
   failed one run in three. `[field]`
 - Hooks, sandbox and instructions agree. `[field]`
-- The agent can see the result of its own work: run the thing, read its logs, open its output.
+- **The agent can see the result of its own work.** Do this first: one command that starts the thing and says pass
+  or fail. `[measured]` Have it use the thing once too, because a start check misses pages and queries that break on
+  use ([harness.md](harness.md), What to set up first).
 
 ## Test a tool
 

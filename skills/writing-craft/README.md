@@ -15,11 +15,13 @@ The agent entrypoint is [SKILL.md](SKILL.md). It sizes the task and reads only t
 
 ## Why it is built this way
 
-The research is in [references/research/](references/research/) (report and six source notes, 2026-12). In short:
-the owner's corrections are mostly about padding, ornament, invented facts and the wrong form, not vocabulary;
-word lists go stale while structural habits last; banning words does not work but named defects and concrete
-facts do; models cannot judge their own length, so the script counts; and a reader who has not seen the work is
-the only real test of whether text works.
+- The corrections this skill was built from are mostly about padding, ornament, invented facts and the wrong form, not
+  vocabulary.
+- Word lists go stale; structural habits last. Banning words does not work; naming defects and supplying facts does.
+- Models cannot judge their own length, so the script counts.
+- Only a reader who has not seen the work can tell whether the text works.
+
+The research is in [references/research/](references/research/): a report and five source notes.
 
 ## Making sure it triggers
 
@@ -34,12 +36,12 @@ Before writing or editing text meant to be read outside this chat (documents, re
 
 Node 22+ for `scripts/check.mjs`. No packages.
 
-## Maintaining it
+## Changing this skill
 
-- `references/tells.md` is dated. Review it with each new model generation; word habits move fastest.
+- Review `references/tells.md` with each new model generation; word habits move fastest.
 - `references/lessons.md` collects the owner's corrections as rules. Add to it when a correction teaches
   something general.
 - `node tests/run.mjs` runs the script over `tests/cases/bad` (each file must trip the checks listed for it) and
   `tests/cases/ok` (good text of many kinds, which must come out clear). When the script gets something wrong on
   a real text, add that text as a case before fixing it.
-- `VERSION` holds one integer; bump it with each change and give the reason in the commit message.
+- Bump `VERSION` with each change and give the reason in the commit message.

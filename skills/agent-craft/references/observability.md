@@ -162,22 +162,25 @@ All rows `[spec]` `[vendor]`.
 | Product | What it does | Licence | Runs where | Data out |
 | --- | --- | --- | --- | --- |
 | Promptfoo | Declarative cases and assertions, prompt and model matrices, CI, red-teaming | MIT; part of OpenAI, which names it the replacement for its closed Evals platform | Locally; red-team generation may use hosted services | Config files in the repository |
-| Langfuse | Tracing, prompt management, datasets, experiments, judges on live traces, annotation queues, a CI action that fails a pull request | MIT except `ee/` directories; licence held by ClickHouse | Self-hosted or cloud | Not checked |
-| LangSmith | Tracing, datasets, online judges with filter, sampling rate, backfill and spend limit, annotation queues | Closed; `openevals` and `agentevals` MIT | Cloud, self-hosted, own cloud | Bulk export of traces |
-| Braintrust | Experiments, CI, scoring rules on production logs, scorers and datasets generated from traces, AI SDK tracing via the Vercel Marketplace | Closed; `autoevals` MIT | Not checked | Export to cloud storage |
-| Arize Phoenix | Tracing, evals, datasets, experiments; accepts OTLP, OpenInference instrumentation | Elastic License 2.0 (server); OpenInference Apache-2.0 | Self-hosted | Trace import and export |
+| Langfuse | Tracing, prompt management, datasets, experiments, judges on live traces, annotation queues, a CI action that fails a pull request | MIT except `ee/` directories; licence held by ClickHouse | Self-hosted or cloud | Export from the UI, scheduled export to storage, API; what you get depends on the plan |
+| LangSmith | Tracing, datasets, online judges with filter, sampling rate, backfill and spend limit, annotation queues | Closed; `openevals` and `agentevals` MIT | Cloud; hybrid or self-hosted on the Enterprise plan only | SDK queries. Bulk export needs Enterprise for sign-ups after 2026-08-03; earlier Plus customers keep it until 2027-02-01 |
+| Braintrust | Experiments, CI, scoring rules on production logs, scorers and datasets generated from traces, AI SDK tracing via the Vercel Marketplace | Closed; `autoevals` MIT | Hosted, or in your own cloud; the self-hosted data plane is legacy | Export to S3 on the custom plan only |
+| Arize Phoenix | Tracing, evals, datasets, experiments; accepts OTLP, OpenInference instrumentation | Elastic License 2.0 (server): it may not be offered to others as a hosted service; owned by Dynatrace since 2026-10-01; OpenInference Apache-2.0 | Self-hosted | Trace import and export |
 | Inspect (UK AISI, Meridian Labs) | Agent evals in sandboxes (Docker, Kubernetes, Modal and others); runs Claude Code, Codex CLI, Gemini CLI as agents | MIT | Locally | Log files and data frames |
+| Harbor | Agent tasks in sandboxes with a separate verifier, many agents and models, from the Terminal-Bench authors | Apache-2.0 | Locally; a hosted version exists | Job folders on your own machine |
 | W&B Weave | Evaluations as dataset plus scorers; documented under CoreWeave | SDK Apache-2.0 | Not checked | Query and export of calls |
 | DeepEval; Ragas | Evals as tests with agent metrics; RAG metrics | Apache-2.0 | Locally as libraries | Not checked |
-| MLflow, Opik, OpenLLMetry | Not checked; repositories active in 2026-12 | Apache-2.0 | Not checked | Not checked |
+| Opik (Comet) | Tracing, datasets, experiments; the same area as Langfuse | Apache-2.0 | Self-hosted or cloud | Not checked |
+| MLflow, OpenLLMetry | Not checked; repositories active in 2026-12 | Apache-2.0 | Not checked | Not checked |
 | OpenAI Evals platform | Evals API and dashboard, datasets, prompt optimizer and eval graders closed 2026-11-30 after notice on 2026-06-03; Agent Builder closed the same day | Closed | None | Gone |
 
-Facts in the table `[vendor]`; licences as GitHub reported them on 2026-12-11.
+Facts in the table `[vendor]`; licences as GitHub reported them on 2026-12-11 and 2026-12-28.
 
 - **Unmeasured default:** choose by where the data lives and whether it can leave, not by features; emit
   OpenTelemetry so instrumentation survives a switch, and keep cases in the repository. The features overlap;
   Vercel's test is how quickly a production failure becomes a regression test. `[vendor]` In 2026 one eval
-  platform closed with six months' notice, and two open tools belong to larger companies (table). `[vendor]`
+  platform closed with six months' notice, and Promptfoo, Langfuse and Phoenix now belong to larger
+  companies (table). Before data goes in, try the export on the plan you will pay for. `[vendor]`
 
 ## Traps
 

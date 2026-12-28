@@ -138,10 +138,14 @@ Cheapest change first. Measure cost per task and pass rate on the same eval afte
    and standard requests cannot reuse their cache entries. Batch does not combine with fast mode. `[converged]`
 3. **Cut output:** ask for the format you will read (Effort and output room).
 4. **Cut input.** Defer tool definitions ([tools.md](tools.md), How many, and loading on demand); keep data
-   files out of the prompt and compact earlier ([context.md](context.md), What goes in the window). Keep the
-   main model's context lean, because every turn re-reads all of it: in Anthropic's illustration a turn's cache
-   read on Opus 5.5 costs about $0.004 at 20,000 tokens of context and about $0.03 at 150,000. Send verbose
-   reading (logs, file search, summaries) to a subagent on a smaller model. `[vendor]`
+   files out of the prompt ([context.md](context.md), What goes in the window). Compact earlier only where the
+   window or a price step binds: on 15 long tasks it raised the cost ([harness.md](harness.md)). `[measured]`
+   Keep the main model's context lean, because every turn re-reads all of it: in Anthropic's illustration a
+   turn's cache read on Opus 5.5 costs about $0.004 at 20,000 tokens of context and about $0.03 at 150,000. Send
+   verbose reading (logs, file search, summaries) to a subagent on a smaller model. `[vendor]` For a team, set
+   that default centrally: Uber calls the subagent's default model its strongest cost lever, with a manual
+   override left open. With the main model held fixed, its cost per 1,000 requests fell almost 34% from the peak,
+   all measures together (2026). `[vendor]`
 5. **Lower effort, and where outcomes are checkable, rerun failures at `high`** (Effort and output room).
 6. **Move to the current generation.** Older Claude models often cost more per token than their successors
    (Opus 5 at $5 / $25 against Opus 5.5 at $4 / $20). `[vendor]`

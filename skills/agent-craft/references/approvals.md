@@ -41,6 +41,10 @@ From OpenAI's computer-use guidance, live 2026-12. `[vendor]`
 
 Trap: typing sensitive data into a form counts as sending it. Confirm before typing, not before submitting.
 `[vendor]`
+- **When an agent serves customers, let a person step in before the customer is upset.** In a field experiment at
+  Alibaba, chats handed over after the customer showed frustration ran 40.8% longer than chats people handled from
+  the start, with repeat contacts up 6 points. Where staff stepped in on their own judgement, chats ran 9.5% longer.
+  Give staff a live view and the right to take over. `[measured]`
 
 ## Where the answer is enforced
 
@@ -169,6 +173,23 @@ Traps:
 - **A plain model classifier, told where the risks are,** worked better than a multi-vector decision tree whose
   precision was too low. Test it on past changes with a held-out set before turning it on, and let teams
   override a central default policy, because one cross-cutting policy was too strict or too loose. `[vendor]`
+- **The author and the authoring agent do not set the risk label.** At Rootly 69% of labels were applied under the
+  author's account, mostly by the agent that opened the pull request. On 1,865 pull requests where a separate AI
+  reviewer also gave a rating, it rated the risk higher about 22% of the time and lower about 2% (2026).
+  `[vendor]`
+- **Fence automatic approval with fixed checks first, model judgement last.** Meta (535,000+ changes reviewed,
+  2026) gates on source, scope and content, then a risk score, then a model review, and every step must pass. An
+  agent job qualifies only after 60 days without an incident, and has a daily limit. Its low revert
+  rate compares changes picked for being safe with all the rest, so it supports the fence, not the reviewer.
+  `[measured]`
+- **Bind an approval to the exact commit.** At Rootly 43.3% of 3,661 merged pull requests had their last approval
+  on an earlier commit than the one that went in. Dismiss approvals when new commits arrive. `[vendor]`
+- **Expect a person's attention to fade.** Over seven months, 400 repeat reviewers of agent pull requests went from
+  approving 30.1% to 36.8% and left 22% fewer inline comments; approval of human pull requests fell in the
+  same period (open source, preprint, 2026). `[measured]` Spend people on fewer, riskier changes.
+- **An AI reviewer and a person find different bugs.** On 1,000 open-source review tasks the best agent caught 71.9%,
+  the original reviewers 50% (set by how the benchmark was built) and both together 82.1%. The agents did up to 25.5%
+  worse on a company's private code (Microsoft authors, 2026-10). `[measured]`
 - **An agent's approval never fills a person's slot,** and the person who directed the agent counts as one of
   the required reviewers. `[vendor]`
 - **Revert and incident rates are the guardrail.** If they rise, review time was not saved, only moved.

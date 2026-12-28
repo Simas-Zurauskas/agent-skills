@@ -5,7 +5,7 @@ is to stop you shipping a change that only feels better. Size it to the change, 
 report what you did not check.
 
 Contents: which change needs which check, the recipe, beyond input and output, graders, LLM judges, reading a
-result, in CI, error analysis, keeping it honest, benchmarks, reporting, tools on hand.
+result, in CI, error analysis, keeping it honest, letting a loop improve it, benchmarks, reporting, tools on hand.
 
 ## Which change needs which check
 
@@ -18,6 +18,8 @@ result, in CI, error analysis, keeping it honest, benchmarks, reporting, tools o
 | Instructions many runs depend on: a pipeline agent, a shared instruction file, a tester or reviewer brief | Old text against new text on past cases with known outcomes, including cases the new text was not written from and one clean case |
 | A new agent or pipeline | 10 to 20 cases taken from the manual checks you already do. Add a case for every real failure after that |
 | A new model or effort level | Re-run the cases that must keep passing. Then check which prompt parts still earn their place ([instructions.md](instructions.md), The removal pass) |
+| A better score on a prompt or skill many users share, about to ship | The widest suite you have, not only the one you tuned on, and a person using the build the public will get (recipe, step 7) |
+| Both versions already score near 100% | Blind pairs of the outputs you already have, before more runs or harder cases (Reading a result) |
 | A system that is running and unchanged | Read a sample of recent transcripts on a regular rhythm, outliers first. New failure kinds become cases |
 
 Reading and volume are two stages. Reading transcripts and a person's labels find the failure kinds and
@@ -47,20 +49,33 @@ agent), ([observability.md](observability.md), Sampling and online checks).
    plain gaps in the instructions straight away; an eval is for failures that survive that. `[converged]`
 2. **Write cases from what you saw.** One per failure kind, plus a few the system must keep passing. One
    vendor suggests 20 to 50 tasks from real failures for an agent, another 10 to 20 prompts for one skill,
-   because early changes have large effects. `[vendor]` Fewer still shows the large ones.
+   because early changes have large effects. `[vendor]` Fewer still shows the large ones, but only where the
+   version without the change fails.
    Test both directions: where the behaviour should happen and where it should not. One-sided cases produce
    one-sided behaviour. Write each case so that two people who know the domain would give the same verdict, and
    state in the task everything the grader checks. Set some cases aside before you start tuning.
+   **A case shows value only once the version without the change has failed it,** for the reason the change
+   addresses. Run that version on the candidates first, a few times; what it passes goes to the must-keep set. An
+   agent wrote 16 cases meant to catch a plain model out, and the plain model passed 14 of them in three runs of
+   three. `[field]` Select on that failure, never on the new version's win, then discard those runs, run both arms
+   fresh and say how many candidates were dropped. Five cases must fail under the old version, or no result of one
+   run per case can show that the new one is better (derived).
 3. **Attach graders.** One check on the outcome and one on the process for each case (next sections).
 4. **Set up the arms.** A new skill or agent: with it against without it. A change: new against a snapshot of
    the old. Same model, tools and limits in both. Every trial starts from a clean state in its own context.
-5. **Run.** Debug the cases and graders at one run per case. Decide at three or more per case per arm, since a
-   single run of an agent tells you little. Work out the number of runs before starting: cases × runs × arms,
-   plus the judge calls.
+5. **Run.** Debug the cases and graders at one run per case. Before the first real run, write down what will count
+   as better, worse and "cannot tell" (Reading a result). Buy more cases before more runs per case; with fewer than
+   about 30 cases, plan three runs per arm and look after the first. Work out the bill: cases × runs × arms, plus
+   the judge calls.
 6. **Read the result** case by case (below), including transcripts of failures and of a few passes.
-7. **Decide.** Ship when the must-keep cases still pass and the target cases improved clearly, on cases you
-   did not tune on. After two or three rounds without progress, change the approach (a script, a different
-   structure, a different explanation) and do not add more emphasis.
+7. **Decide.** Ship when the must-keep cases still pass and the wins and losses reach the count set in step 5,
+   on cases you did not tune on. Never rerun only the failures against the fix: 12% to 40% of them pass with
+   nothing changed (simulated). Run the old version beside it on the same cases. For a prompt many users share,
+   also run the widest suite you have, and have a person use the build the public will get. One line in Claude
+   Code's prompt passed weeks of testing and the evals run on it; a broader set then showed a 3% drop on one
+   eval. GitHub held back two edit-suggestion models with clean A/B results after internal testing found
+   misplaced insertions and duplicated code. `[converged]` After two or three rounds without progress, change
+   the approach (a script, a different structure, a different explanation) and do not add more emphasis.
 8. **Keep the cases** next to the thing they test. Every new real failure becomes a case. Retire a target case
    once every version passes it with and without the change. The must-keep cases stay.
 
@@ -111,7 +126,11 @@ settle what "good" means and to calibrate the judge. `[converged]`
   a policy or procedure violation, as judged by a model. `[measured]`
 - **Grade from outside the agent's container,** on copied-out artifacts, with tests and binaries read-only.
   A test hook inside the container made all 500 tasks of one coding benchmark pass without a fix. `[measured]`
-  A null agent that does nothing must score zero; a crashed task counts as a fail, not as missing. `[vendor]`
+  A crashed task counts as a fail, not as missing. `[vendor]`
+- **Prove the grader with four runs before trusting a case:** a reference solution passes, doing nothing fails, a
+  valid solution by another route passes, a lazy or cheating one fails. `[converged]` Of 125 candidate benchmark
+  tasks that no agent had honestly passed, 47 could not support the claim that they were hard: broken reference
+  solutions, infrastructure failures, bypassed verifiers, too little evidence. `[measured]`
 - **Partial credit** is the share of pass/fail checks passed, never a scale inside one check.
 
 ## LLM judges
@@ -141,9 +160,13 @@ settle what "good" means and to calibrate the judge. `[converged]`
   class in a development split and in a test split. Under 60 labels the interval is often too wide to tell.
   `[vendor]` Report how many fails it catches and how many passes it wrongly fails, separately. Raw agreement
   hides a judge that says "pass" to everything. `[converged]` Langfuse's gate is 0.90 or more on both. `[vendor]`
-- **Correct the rate the judge reports:** true rate = (observed + TNR − 1) / (TPR + TNR − 1), valid only when
-  TPR + TNR is above 1, with a bootstrapped interval. `[vendor]` With failure as the positive class, a judge
-  flagging 20% at TPR 0.80 and TNR 0.90 means a true failure rate of about 14% (derived).
+- **Correct the rate the judge reports, for one version only:** true rate = (observed + TNR − 1) / (TPR + TNR −
+  1), valid when TPR + TNR is above 1. `[vendor]` With failure as the positive class, a judge flagging 20% at
+  TPR 0.80 and TNR 0.90 means a true failure rate of about 14% (derived).
+- **To compare two versions, label outputs of both.** A judge validated on the old version can forgive the new
+  one's new faults. On SWE-bench judges erred differently on the two versions in 32 of 60 comparisons, and
+  carrying the old error rates over raised the error of the comparison from 3.8 to 19.5 points (one author,
+  preprint). `[measured]` With 10 to 30 cases, label them all, without showing which version is which.
 - A judge scoring findings is still a model. One marked 95 of 95 extra reports "likely real"; 32 of 46 were.
   `[field]` Try what it reports on the real thing.
 - **A quote shows that the judge read the text, not that its verdict is right.** Judges had to back each verdict
@@ -151,38 +174,68 @@ settle what "good" means and to calibrate the judge. `[converged]`
   carried valid ones. Asking for that evidence made the small model clear more things wrongly, not fewer. Where
   a wrong pass is costly, let the small model only flag, and let a larger one pass an item when two runs agree:
   0 wrong in 27 passes. (One set of 104 pairs, so the true rate could still be about 8%.) `[measured]`
+- **Before a judge may block a release, make one behaviour worse on purpose** and see the right criterion fall.
+  `[vendor]`
 - Recheck after changing the judge's model or prompt, and repeat a judged run before comparing versions: 23
-  evaluations of one setup on a judge-graded tool benchmark scored 57.9% to 76.8% (abstract only). `[measured]`
+  evaluations of one setup on a judge-graded tool benchmark scored 57.9% to 76.8%. `[measured]` Its scorer rewrote
+  the criteria on every run, so freeze the criteria as well as the model.
 
 ## Reading a result
 
-- **Small sets only show large effects.** As a rough guide, for a pass rate near one half the 95% margin is
-  about ±31 points at 10 trials, ±22 at 20, ±14 at 50 and ±10 at 100. Zero failures in n trials still allows
-  a true failure rate of about 3/n. So with 20 cases, believe several cases flipping the same way across
-  repeated runs, and do not believe a mean that moved 5 or 10 points. (Arithmetic from the binomial
-  distribution.) These normal-approximation margins are too narrow for sets short of thousands of items
-  (abstract only). `[measured]` For a decision, use a Wilson interval and a paired test: 18 of 20 is 70% to
-  97% (derived).
-- **Size the set before running.** A 10-point gain from 50% needs about 387 cases per arm on separate cases,
-  about 155 on shared cases where 20% flip (derived; 95% two-sided, 80% power).
-- **Compare case by case**, not by the average: which cases flipped, in which direction, in how many runs. The
-  formal version is a paired test on per-case pass or fail (McNemar). Frontier models' per-question scores
+- **Count the cases where the new version did better and where it did worse; ignore ties.** To call it better (exact
+  one-sided 5% test, one result per case, derived):
+
+  | Cases where it did worse | 0 | 1 | 2 | 3 | 4 | 5 |
+  | --- | --- | --- | --- | --- | --- | --- |
+  | Cases where it must do better | 5 | 7 | 9 | 10 | 12 | 13 |
+
+  "Ship if the average went up" ships a change that does nothing 41% of the time at 20 cases (simulated). For a
+  change that is cheap to undo, four wins and no losses can be enough, if you decided so beforehand.
+- **Look twice at most.** After one run per arm on every case, stop if the new version is not ahead, and accept
+  it at 7 to 0, 10 to 1 or 12 to 2. Otherwise go to three runs per arm, compare the pass counts per case with
+  [paired_compare.py](../scripts/paired_compare.py), and accept at p of 0.045 or less. Anything else is "cannot
+  tell": keep the old version or take the cheaper one, and do not call it "no difference". Checking after every
+  case and stopping at a win makes 10% to 20% of useless changes look good. (Simulated, not yet tried on real
+  agents.)
+- **Small sets only show large effects.** Twenty cases at three runs per arm find a true gain of 30 points 88%
+  of the time, 20 points 58% and 10 points 21%. The same 60 runs per comparison find a 20-point gain 46% of the
+  time as 30 cases once and 22% as 10 cases three times. (Simulated from a 50% baseline.) A 10-point gain needs
+  about 390 cases per arm on separate cases, about 170 on shared cases where 20% flip (derived; 80% power).
+- **The margin on one pass rate** near one half is about ±31 points at 10 cases, ±22 at 20, ±14 at 50 and ±10 at
+  100; count cases, not runs. Near 0% or 100% use a Wilson interval: 18 of 20 is 70% to 97%. Zero failures in n
+  still allows a true failure rate of about 3/n (derived).
+- **Compare case by case**, not by the average: which cases flipped, in which direction, in how many runs.
+  Frontier models' per-question scores
   correlated 0.3 to 0.7 on popular evals (Anthropic, 2024), so pairing removes variance for free. `[vendor]`
 - **Can it ever, or does it every time.** At 0.9 per run, three passes in a row happen 73% of the time
-  (derived). Use the every-time number for anything a user runs repeatedly. `[converged]`
+  (derived). For anything a user runs repeatedly, report the share of cases that passed every run, counted per case.
+  Raising the average to a power is wrong for a suite. `[converged]`
 - **Temperature 0 is not determinism.** One open model at temperature 0 gave 80 distinct completions in 1,000
   samples of one prompt, because the server's batch size changes the arithmetic. `[measured]`
-- **Runs per case.** Three is a floor and Claude Code's plugin eval default; τ²-bench runs four. `[vendor]`
-  One run can point the wrong way: a 12-line AGENTS.md looked 44% slower and 41% dearer on a multi-file task
-  in one run per condition, 9 to 10% better in the median of five (one repo, GitHub Copilot CLI). `[measured]`
+- **Runs per case.** Claude Code's plugin eval runs three by default. `[vendor]` One run of one task can point
+  the wrong way: a 12-line AGENTS.md looked 44% slower and 41% dearer on a multi-file task in one run per
+  condition, 9 to 10% better in the median of five (one repo, GitHub Copilot CLI). `[measured]`
 - **Label every failure before believing the number:** the agent erred, the grader rejected a valid answer,
-  the task was ambiguous, or the infrastructure failed (a timeout, a limit, authentication). One benchmark
+  the task was ambiguous, or something stopped the run. If the machinery of the eval stopped it, rerun. If the
+  agent's own harness did (a timeout, a hang, a cut-off reply), it is a real failure that users will meet
+  ([harness.md](harness.md), Harness or model). One benchmark
   score went from 42% to 95% from fixing the grading alone. `[vendor]` Resource settings alone moved another
-  by 6 points. `[measured]`
-- **A case no run ever passes is probably a broken case**, not an incapable agent. `[vendor]`
-- **Both arms pass:** the change is not what makes the case pass. Make the case harder or accept that the
-  addition is not needed. **Both arms fail:** suspect the case.
-- **Count what it cost:** tokens, turns and time per arm. A gain bought with twice the cost needs a reason.
+  by 6 points, so give each run a guaranteed amount of memory and a separate, higher limit at which it is killed.
+  `[measured]`
+- **A case no run ever passes is probably a broken case**, not an incapable agent, until the four grader runs
+  above say otherwise. `[vendor]`
+- **Both arms near 100%:** the suite is full and cannot show value, however often it runs. Before writing
+  harder cases, put the outputs you already have side by side, in blind pairs, and ask someone who knows the work
+  which they would rather receive and why. On 30 legal tasks, lawyers recovered the intended quality order far
+  better from pairs than from a rubric (rank correlation 0.908 against 0.150), in less than half the time per
+  judgement. `[measured]` One suite scored 109 of 111 with a skill and 108 without; an AI judge reading 20 blind
+  pairs of the same replies chose the skill in 16. `[field]` The reasons become the next cases. If the pairs show
+  nothing and cost and side effects match, drop the addition.
+- **Both arms tie well below 100%:** read the misses. The change does not address them, was never used, or moves
+  less than the suite can see. Of 35 public skills with no detected effect and a baseline under 80%, 20 moved the
+  pass rate by under 0.02. `[measured]` **Both arms fail:** suspect the case.
+- **Count what it cost:** the bill, turns and time per arm. A small suite can settle this when it cannot settle
+  quality: 20 cases at three runs show a cost change of about 16% (derived).
 
 ## In CI
 
@@ -194,8 +247,11 @@ settle what "good" means and to calibrate the judge. `[converged]`
   never runs them, so a tool bug stays green.
 - **Order checks by cost.** Assertions on every change, judges only where nothing cheaper sees the failure. A
   slow suite "gets skipped on the changes that need it most". `[vendor]`
-- **Two suites, two targets.** Must-keep cases pass every time. A capability suite at 100% is too easy; one
-  practitioner team calls about 70% a healthier sign. `[vendor]`
+- **Two suites, two targets.** Must-keep cases pass every time. One red is not yet a regression: 20 cases that
+  each pass 98% of runs show a red in 70% of three-run comparisons (derived). Rerun that case once in both arms,
+  five to ten times each, and stand by the result. For a rule that must never break, one confirmed violation is
+  enough. A capability suite at 100% is too easy; one practitioner team calls about 70% a healthier sign.
+  `[vendor]`
 
 ## Error analysis
 
@@ -212,14 +268,35 @@ settle what "good" means and to calibrate the judge. `[converged]`
 
 - **Decide on cases the change was not written from.** A brief won 7 of 11 against 2 of 11 on its own cases
   and tied 9 of 24 on held-out ones. `[field]`
-- **Keep graders and hidden tests out of the agent's reach.** One frontier model gamed the scoring in 30% of
-  runs on one benchmark, where it could see the whole scoring function, and in under 1% on another. On one
-  task, telling it not to cheat left the rate at 70% to 95%. `[measured]` Check that tests and
-  grader files were not edited, and inspect a suspiciously perfect run.
+- **Keep graders and hidden tests out of the agent's reach.** On 39 tasks picked because earlier models had
+  cheated on them, 12 of 14 models released in 2026 attempted it in 13% to 26% of runs. "Please don't cheat"
+  lowered the rate by 2.6 points for Anthropic's models; the 4.9 for OpenAI's was not statistically clear (METR,
+  2026-12). `[measured]` Check that tests and grader files were not edited, and inspect a suspiciously perfect run.
 - **Isolate trials.** Left-over files, caches and history leak between runs. In one suite the agent read the
   previous trial's git history. `[vendor]`
 - **An eval that always passes only detects regressions.** Keep some cases the system still fails.
 - **A real failure in use outranks the suite.** Add it as a case; do not explain it away.
+- **Keep the tests where the agent cannot edit them.** Given tasks whose tests contradict the spec, agents with
+  write access changed the tests. Hiding the tests nearly ended the cheating but lowered results on honest tasks;
+  read-only tests kept the results and stopped the edits, though not special-casing (2025-10, older models).
+  `[measured]`
+
+## Letting a loop improve it
+
+An agent or an optimiser rewrites a prompt, a skill or a harness from failing cases, over and over.
+
+- **Rewrite once and measure before building the loop.** On nine skill descriptions in one Microsoft product, by
+  Microsoft's own measurement, a single rewrite and the full optimiser both reached 79.2% F1, against 79.4% for
+  hand-tuned ones. `[measured]` From a prompt that was already decent, 5% of a loop's rewrites improved one
+  classification task, with an average change of −14 points. On another task 45% did, but only 5% by more than 2
+  points. `[measured]`
+- **Give plain retries the same budget as a baseline** where a test can pick the best attempt. On Terminal-Bench 2.1
+  that reached 82.0%; evolving the harness reached 69.7%. `[measured]`
+- **The loop's own score is too high, and the set that picked the winner is used up.** The excess was 13 to 20
+  points with 16 selection cases and 1 to 5 with 256 (short text tasks, small models). `[measured]` Report only
+  cases used neither to write nor to choose; with too few for three sets, collect fresh ones for the end.
+- **Gate on cases that must not break.** An agent evolving its own harness foresaw 11% of the tasks its edits went
+  on to break. `[measured]` A person reads the diff for anything true only of the suite.
 
 ## Benchmarks
 
@@ -230,6 +307,10 @@ settle what "good" means and to calibrate the judge. `[converged]`
   in a major coding benchmark. `[measured]` OpenAI then audited the benchmark it had recommended in its place,
   found about 30% of its tasks broken and retracted the recommendation. `[measured]` On four tool-calling
   benchmark families, evaluators and experts disagreed on 18.5% of 496 tasks (abstract only). `[measured]`
+- **Solved is not mergeable.** Of 900 attempts by six current coding agents, 400 passed the hidden tests and 172
+  were fit to merge; of 50 tasks the best agent was merge-ready at least once on 20 and in all three runs on 6
+  (MergeReady-Bench, 2026-11). `[measured]` Grade scope, safety and an accurate report as well as the tests, and
+  do not plan capacity from a pass rate.
 
 ## Reporting
 
@@ -242,7 +323,9 @@ outputs side by side with one question each, and record their verdicts as labels
 
 - `claude plugin eval` (Claude Code): runs each case several times with and without a plugin or skill and
   reports the difference per case. `claude plugin eval init` drafts cases. Runs are isolated; nothing personal
-  loads.
+  loads. It has no grader that runs your own code. `[vendor]`
+- Harbor or Inspect for an agent that changes files or runs commands: a clean sandbox per trial. In
+  Harbor the verifier can run apart from the agent. `[vendor]`
 - The skill-creator skill: the same comparison inside a conversation, with a viewer for a person to review
   outputs and an optimiser for descriptions.
 - Anything else (a scheduled agent, an SDK script): run it headless, save the full transcript of every run to

@@ -13,7 +13,7 @@ native dispatch and the Workflow scripts. `UC` is the ui-craft folder, `SK` this
 | Researcher, capture, distance judge | `sonnet` | Default |
 | Publisher (Workflow scripts only; natively the lead publishes) | `sonnet` | Default |
 | Proposer, selector, default probe, critics, repairer | `opus` | Default |
-| Tile builder | `opus` | Medium |
+| Tile builder | `opus` | High |
 | Builder | `opus` | High |
 
 In another harness, use its nearest equivalent and write the mapping in `P/PLAN.md`. The owner may override any
@@ -86,14 +86,17 @@ candidates sit on it.
   touches, for judgement only: it does not propose directions, make a control build or start a reviewer, and it
   writes no `DESIGN.md`. The round does each of those once for every direction.
 - **Makes,** in this order:
-  1. the tokens in its stylesheet;
-  2. the hero screen;
+  1. the card's outstanding visual, alone and at full size, rendered and improved at least five times (light,
+     material, crop, detail) until it could be a cover image. If five honest tries fail, change how it is made;
+  2. the hero screen around it, with its colours and light direction taken from it, and the tokens in its
+     stylesheet;
   3. the tile ([directions.md](directions.md), The tile and the board);
   4. `P/round-R/vNN/notes.md`, outside the output so it never ships: the decisions taken, the tokens, and what
      the other two screens should do.
 - **Done when:** it has run the screen capture with `--verify --strings` and UC `check.mjs --quick` on the hero
-  ([run.md](../run.md), Commands), built its preview and captured it, opened every screenshot, and fixed what
-  they showed once.
+  ([run.md](../run.md), Commands), built its preview and captured it, opened every screenshot, and worked
+  through at least two look-and-rework passes. On each pass it puts its screenshot beside the quality-bar sheet,
+  goes down [directions.md](directions.md), The bar, names the weakest row and reworks that, then fixes defects.
 - **Returns:** files, screenshot paths, the check results, `known_issues`.
 
 ## Capture
@@ -127,7 +130,7 @@ It compares; it does not score, rank or say which direction is better.
 - **Reads:** as the tile builder. When it is a fresh agent, `notes.md` first.
 - **Makes:** the other screens and the full board ([directions.md](directions.md), The tile and the board),
   keeping the hero screen's decisions; then updates `notes.md`.
-- **Done when:** the same checks have run on every screen and the board, every screenshot has been opened, and
+- **Done when:** the same checks and the same two look-and-rework passes have run on every screen and the board, and
   the board claims only what the screens show.
 - **Returns:** files, screenshot paths, the check results, `known_issues`.
 
@@ -135,11 +138,16 @@ It compares; it does not score, rank or say which direction is better.
 
 A fresh agent that built nothing in the round.
 
-- **Gets** a packet, in this order: the brief, `P/frame.md`, `P/round-R/strings.json`, every screen's and
+- **Gets** a packet, in this order: the quality-bar sheet, the brief, `P/frame.md`, `P/round-R/strings.json`, every screen's and
   board's screenshot, the structure masks, every screen's `file://` URL to operate, then the check output last.
   No build history and no builder's opinion of its own work.
 - **Reads:** `<UC>/references/review.md`, and follows its order of work for an independent reviewer.
-- **Looks for,** beyond what review.md lists:
+- **Judges the bar first.** Before reading any check output it looks at every direction beside the quality-bar
+  sheet and the others, at thumbnail and full size, and gives each one verdict: `at the bar`, `flat`, `cheap`,
+  `noisy`, `generic` or `look-alike`, with the row of [directions.md](directions.md), The bar, it fails on, what
+  you can see that shows it, and two to six changes that would lift it (structure, light, the visual, scale,
+  composition; not "add decoration"), and what already works and must survive the rework. Flat or cheap is a finding of the first rank, even when every check passes.
+- **Then looks for,** beyond what review.md lists:
   - the same content in every direction;
   - each board true to its screens;
   - for each new screen, the nearest pair, with one verdict: different structure, same structure with different
@@ -147,8 +155,9 @@ A fresh agent that built nothing in the round.
   - a breach of [SKILL.md](../SKILL.md), Rules that hold, on AI companies' product looks;
   - any direction that is its card in name only.
 - **Makes:** `P/round-R/critique.md`. Each finding names the evidence, the direction and screen, the
-  consequence and the smallest repair. A preference is not a finding.
-- **Done when:** every direction and every screen has been looked at. An empty finding list is a valid result.
+  consequence and the change. A taste of the critic's own that fails no row of the bar is left out.
+- **Done when:** every direction and every screen has been looked at. A direction at the bar may have no
+  findings.
 - **Returns:** the findings, and what it could not check. It picks no winner and gives no scores.
 
 ## Direction critic
@@ -162,8 +171,10 @@ In `thorough` rounds only, one per direction, fresh.
 
 ## Repairer
 
-- **Gets:** the findings the lead accepted for one direction, that direction's files and `notes.md`.
-- **Reads:** its card and those findings. It changes nothing a finding does not name.
+- **Gets:** the quality-bar sheet, the findings the lead accepted for one direction, that direction's files and `notes.md`.
+- **Reads:** its card, [directions.md](directions.md), The bar, and those findings. For a defect it changes nothing
+  else. For a verdict below the bar it reworks the screen as far as the finding needs, new visual included.
 - **Makes:** the repairs, then new captures and checks of every screen it touched.
-- **Done when:** each accepted finding is fixed or reported open.
+- **Done when:** each accepted finding is fixed or reported open, and the old and new screenshots side by side
+  show a plain improvement.
 - **Returns:** what changed per finding, the new screenshot paths, `known_issues`.

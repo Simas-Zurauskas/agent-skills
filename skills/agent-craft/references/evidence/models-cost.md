@@ -83,12 +83,14 @@ at sources/A/a_cost_intel.md.
 | 2-hour window 30% and 8-hour 40% below Standard on GPT-6.3 Astra, 6.2 Astra, 6.2 Sol, 6.1 Terra, 6 Luna | vendor | OpenAI | OpenAI, "Pricing" (above) | sources/H/openai-pricing.md |
 | `2h` and `8h` requests cannot stream, share the Batch/Background rate limit, and standard requests cannot reuse their cache entries | vendor | OpenAI background mode | OpenAI, "Background mode", https://platform.openai.com/docs/guides/background | sources/H/openai-background.md |
 | Batching does not combine with fast mode | vendor | Claude | Anthropic, Cost and intelligence; "Fast mode", https://platform.claude.com/docs/en/build-with-claude/fast-mode | sources/H/anthropic-cost-intelligence.md; sources/H/anthropic-fastmode.md |
+| Compacting earlier raised the cost on long tasks | measured | 15 Terminal-Bench 4 tasks, Opus 5.5 in Claude Code: 1.47 and 1.70 times the cost at two earlier triggers, statistically clear at one | "HarnessTax", arXiv 2612.05657, 2026-12-03, https://arxiv.org/abs/2612.05657 | agent-evals-harness/sources/L/arxiv_2612.05657.md, L427, L1507, L1525-1533 |
 | At 20K tokens of context a turn's cache read costs about $0.004 on Opus 5.5; at 150K about $0.03 | vendor | Illustration at list prices | Anthropic, "What a task costs on Opus 5.5" (above) | sources/A/a_blog_task_cost.md |
 | Move subagents that search and summarize, read logs and test output to Sonnet or Haiku | vendor | Claude Code | Same | sources/A/a_blog_task_cost.md |
 | Opus 5 $5 / $25 against Opus 5.5 $4 / $20 | vendor | List prices | Anthropic, "Models overview" (above) | sources/H/anthropic-models.md |
 | OpenRouter platform fee 5.5% Standard, 8% Business; BYOK: $25,000 of list-price inference a month with no fee, 5% after | vendor | As of 2026-12 | OpenRouter, "Pricing", https://openrouter.ai/pricing | sources/H/openrouter-pricing.md |
 | Cloudflare AI Gateway: 5% fee on credits bought through Unified Billing | vendor | As of 2026-12 | Cloudflare, "AI Gateway pricing", https://developers.cloudflare.com/ai-gateway/reference/pricing/ | sources/H/cf-aigateway-pricing.md |
 | Vercel AI Gateway: no markup on tokens; 5% of inference cost on regional endpoints; a failed BYOK request is retried with Vercel's keys and charged to credits unless Fallback to Vercel Keys is off | vendor | As of 2026-12 | Vercel, "AI Gateway pricing", https://vercel.com/docs/ai-gateway/pricing | sources/H/vercel-gateway-pricing.md |
+| The subagent model default "has proven to be the most impactful lever"; cost per 1,000 model requests down almost 34% from its peak with one model held fixed, February to July 2026 | vendor | Uber, internal coding agents; the 34% covers all its measures | Uber, "Efficient software factory", 2026-08, https://www.uber.com/sa/en/blog/efficient-software-factory | sources/K/uber-factory.md |
 
 ## Latency
 

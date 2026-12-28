@@ -114,6 +114,7 @@ No sourced claim; text kept from v1, which carried no mark.
 | Claim | Mark | Scope | Source | Saved copy |
 | --- | --- | --- | --- | --- |
 | A setup script the instructions asked for was refused by the permission check on one run in three; a stop hook and the instructions conflicted | field | The owner's systems | lessons.md | checked 2026-12-01 |
+| With one tool that starts the app and reports whether it is listening, 99.5% of apps launched, against 86.5% with nothing | measured | 192 small web apps per setup, six models, one author. Using the thing once is inferred from the faults a start check missed, not tested | Mehta, "The reach of a verification tool decides its value", arXiv 2608.28795, 2026-08-28, https://arxiv.org/abs/2608.28795 | agent-evals-harness/sources/M/verif-reach.md, L14, L26, L420, L473-485 |
 
 ## Test a tool
 

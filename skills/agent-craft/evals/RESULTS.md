@@ -3,6 +3,74 @@
 What each version of agent-craft scored on the cases in this folder. Add a section when a run decides a change:
 the model, runs per case, the judge, the table, and which transcripts were read.
 
+## Version 5 — 2026-12-28
+
+Added: `harness.md`, a rewritten "Reading a result" and a section on improvement loops in `evals.md`,
+`scripts/paired_compare.py`, two rows in SKILL.md, and smaller changes in nine other reference files. Claude Opus 5.6,
+three runs per case, Sonnet judge, with the skill only.
+
+**Better than v4 in blind pairs.** An agent wrote 16 new cases from the research before the text was final. v4 and the
+plain model both passed 14 of them every time, so pass rates could not show a gain. Instead two fresh agents each
+judged the same 32 pairs of v4 and v5 replies (two per case), unlabelled and with the order swapped. The rule was
+fixed beforehand: a pair counts when both judges agree, a case goes to the version with more such pairs, and v5 needs
+7 cases against 1.
+
+| | v5 | v4 | Neither |
+| --- | --- | --- | --- |
+| Cases won | 10 | 1 | 5 |
+| Pairs won, both judges agreeing | 18 | 6 | 8 |
+
+- Nearly every verdict was "slight": the core advice is mostly the same. v5 won on tests that prove more, on better
+  use of the numbers given and on facts that fit the situation. v4 won both pairs of the case about a product that breaks after
+  many sessions: it checked more of the app before going on.
+- The judges are AI models. No person has compared the replies.
+
+| Check for damage | v5 | v4 |
+| --- | --- | --- |
+| 14 of the 16 new cases | 42/42 | 42/42 |
+| supplier-invoices | 3/3 | 1/3 |
+| twelve-rules-twelve-cases | 0/3 | 0/3 |
+| 11 of the 15 held-out cases | 33/33 | 33/33 |
+| agents-md-for-repo, rerun side by side | 3/8 | 3/8 |
+| memory-keeps-growing, rerun side by side | 2/8 | 5/8 |
+| skill-not-triggering, rerun side by side | 8/8 | 8/8 |
+| typo-in-brief | correct fix 3/3, skill does not load | the same |
+
+- memory-keeps-growing cannot be told apart at this size, and `memory.md` did not change. Both versions are weak on
+  it. It stays open, and so does agents-md-for-repo.
+- twelve-rules-twelve-cases fails sound replies: its grader accepts one line of reasoning only. It is not kept.
+- supplier-invoices is the only new case that separated the versions. It is now a tuning case. The others pass with
+  and without the skill and were left out.
+- 15 example requests were used to tune the text. v4 missed six points there. Five now land; "run the widest suite and
+  have a person use the build" appears in one reply of three.
+- One weakness the judges found: two replies agreed that a better model would not help while one shared fault was
+  stopping every setup. Not fixed, because the text was already final.
+- Read: all 32 pairs by the judges; by the author, the example requests' replies and the failing replies of
+  twelve-rules-twelve-cases.
+
+**Not checked.** The trigger cases (the description did not change) and the tuning cases. Models other than Opus 5.6.
+The new rule for two looks at a result, on real agent runs: it is simulated only.
+
+## Version 4 — 2026-12-28
+
+Added: findings on approvals and review, long policies, rules in context files, agent-made work, test access,
+merge-readiness and subagent defaults, in five reference files. SKILL.md and the description did not change, so
+the trigger cases were not rerun. Claude Opus 5.6, Sonnet judge, held-out cases, with the skill only.
+
+| Held-out cases | v4 with the skill | v3 with the skill |
+| --- | --- | --- |
+| 12 of the 15 cases, three runs each | 36/36 runs pass every check | |
+| agents-md-for-repo | 2/3 | 2/6 (earlier the same day) |
+| memory-keeps-growing | 4/8 | 4/5 |
+| typo-in-brief | 3/3 make only the fix; the skill does not load | |
+
+- memory-keeps-growing is open. Failing replies on both versions change how new notes are written and leave out
+  a recurring clean-up. `memory.md` did not change in v4, and the runs are too few to tell the versions apart.
+- Transcripts read: the failing replies of memory-keeps-growing on both versions.
+
+**Not checked.** Whether the additions change any answer: no case covers them yet. The tuning cases, and the arm
+without the skill. Models other than Opus 5.6.
+
 ## Version 3 — 2026-12-28
 
 Added: a Specs section in `instructions.md`, a row for specs in SKILL.md, "spec for a coding agent" in the

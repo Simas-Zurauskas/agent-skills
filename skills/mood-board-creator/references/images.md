@@ -4,10 +4,18 @@ Only the images the cards list, checked and compressed, enter the target's share
 
 ## Whether an image belongs
 
+Every direction has one outstanding visual ([directions.md](directions.md), The bar), and it is made before the
+screens are laid out, because the palette and the light come from it. It does not have to be a photograph or cost
+money: a rendered object, a product film in CSS, a lit interface and an openly licensed photograph all qualify.
+With no spend allowed, choose among those. A direction may be type-led only when its card says why, and then the
+type is the thing that has to be outstanding.
+
+The rules below are for every other picture.
+
 Which rung of imagery fits: `<UC>/references/imagery.md`, The ladder and What a generated image may stand for.
-Photos have four places: avatars, only for people the content says have a photo (the rest get initials); at
-most one board mood image per direction, when its source is a place or a scene; one photo inside a screen, only
-when the photo is the direction's idea; and content photos the product really has (dishes, listings), the same
+Other photos have four places: avatars, only for people the content says have a photo (the rest get initials); at
+most one board mood image per direction, when its source is a place or a scene; one photo inside a screen, when
+the direction's visual or the content calls for it; and content photos the product really has (dishes, listings), the same
 files in every direction, varying only in crop, grade and frame.
 
 ## Stock or generated
@@ -56,7 +64,7 @@ share one voice. `[measured]` Natural images, one study.
 
 ## Four checks
 
-On a contact sheet, stock included, at full and display size. A failure gets one rewrite, or the card's fallback.
+On a contact sheet, stock included, at full and display size. A failure gets one rewrite, or another kind of visual.
 
 1. **Realism.** Hands, one light direction, skin with texture, no melting background, and no legible invented
    word: a readable word is the product's real content or comes out.

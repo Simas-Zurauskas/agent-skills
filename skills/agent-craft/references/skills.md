@@ -75,15 +75,16 @@ It is all the model sees before it decides to load the skill.
   some model and harness combinations and hurt others on 37% of tasks. `[measured]` One skill's second version
   made the work worse than no skill in four of five blind comparisons while passing every check. `[field]`
 - **Outcome:** at least one check that looks at the real result, not at what the assistant says it did.
-- When both arms pass, the skill is not what made the case pass.
+- **Run the plain model on the cases before writing the skill.** Where it already passes, the skill has nothing to
+  add ([evals.md](evals.md), The recipe).
 
 [evals.md](evals.md) has the recipe and the tools.
 
 ## Lifespan
 
-A skill either lifts what the model can do or encodes a preference. A lift may stop being needed: when the
-model passes the skill's cases without it, retire the skill. A preference stays, and needs checking that it
-still matches how the owner works. Re-run a skill's cases on every model change. `[vendor]`
+A skill either lifts what the model can do or encodes a preference. A lift may stop being needed: when the model
+passes, without the skill, cases it used to fail, retire the skill. A preference stays, and needs checking that
+it still matches how the owner works. Re-run a skill's cases on every model change. `[vendor]`
 
 ## Skills from elsewhere
 

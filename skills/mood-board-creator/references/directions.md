@@ -6,7 +6,8 @@ distinctness against 0.90 for two human designs (Design Creativity Bench, 15 mod
 for a UI-generation vendor). `[measured]` A card that names a product truth but no structural consequence gets
 built in the model's house style.
 
-The lead uses all of this file; a proposer reads The ladder, Proposals, The card and Off the table. Marks:
+The lead uses all of this file; a proposer reads The bar, The ladder, Proposals, The card and Off the table; every
+builder and critic reads The bar. Marks:
 `[measured]` a study, with its scope; `[vendor]` one vendor's own product; `[practice]` studio practice or this
 skill's own runs.
 
@@ -21,6 +22,23 @@ The category's poles and the tension); the quality bar, as the apps on the quali
 No cap a guardrail does not require: ban the hue that would mislead, not every saturated colour. In one round,
 guardrails rewritten as chroma caps and a mood default made fifteen directions read as one grey app.
 `[practice]` Later rounds add history lines here ([next-round.md](../next-round.md)).
+
+## The bar
+
+The owner judges every direction beside the best apps they know. A direction that passes every check and still
+looks flat, thin or cheap has failed. Builders hold their screenshots to this table on every pass, next to the
+quality-bar sheet; critics judge it before anything else.
+
+| Quality | What it means on the screen | It fails when |
+| --- | --- | --- |
+| **Depth** | A hero moment on the first screen instead of a stack of equal cards. At least three surface levels (ground, section, raised) made by one light source: tone, edge and shadow agree | Every block is the same card or the same ruled row; flat fields of colour; shadows that point nowhere |
+| **An outstanding visual** | One thing people would show a friend, made for this direction: a lit product stage, a film of the product working, a photograph, a 3D object, an atmosphere, a crafted drawing, a data piece | The first screen is only text and boxes; the picture is filler; two visuals compete |
+| **Character** | One idea you can say in a sentence, grown from a truth of the product, that you can point at on every screen | A UI trend or a costume laid on top; an idea that lives only on the board |
+| **One world** | Picture, palette, type, icons, corners, light and motion look made by one hand. Colours come from the picture or the material, not from a list | The visual could be swapped for another product's; the app screens and the landing page belong to different products |
+| **Professionalism** | A real type pairing and scale, a disciplined palette, buttons that look pressable, data that reads at a glance, exact alignment, few words | Links in place of buttons, tiny meta text, mixed corners and strokes, a mark nobody can decode |
+| **Restraint** | One main thing per view and everything else a step quieter. Rich means deep and finished, not busy | Several loud things, decoration nobody would miss, noise |
+
+Restraint is one row of six. A plain screen does not pass by being quiet.
 
 ## The ladder
 
@@ -91,7 +109,8 @@ The lead selects; under the Workflow scripts a selector agent does ([roles.md](r
 UC's card (`<UC>/references/direction.md`, How many directions): name, source, central idea and the arrangement
 it refuses, colour strategy and four to six hex roles, type, shape and depth, signature, cost. Plus: the slot and
 the axes it moves; an ASCII sketch of the hero screen at the round's canvas; icons (the family or drawing
-approach); image needs, each with a no-image fallback ([images.md](images.md)); one or two questions for the
+approach); the outstanding visual (what it shows, how it is made, its light and material, and
+how the interface joins it) and any other image needs ([images.md](images.md)); one or two questions for the
 owner worded as decisions ("Is the ledger rule too cold for first-time users?"), not "do you like it?".
 
 ## The tile and the board

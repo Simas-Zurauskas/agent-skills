@@ -24,7 +24,8 @@ Then watch the first few runs of anything new.
   run the tests. The agent's summary is not the check. Agents mark work done without trying it end to end.
   `[vendor]`
 - **The harness enforces it,** with a loop condition or a stop hook that blocks finishing until the check
-  passes. Stronger wording does not.
+  passes. Stronger wording does not. The hook runs the check itself; one that sends the agent back to look again
+  buys little for its cost ([harness.md](harness.md), Which part to change first).
 - **A check that reads only the transcript judges the report, not the state.** Claude Code's goal evaluator
   runs no commands and reads no files, so write the condition as output the agent must produce: "all tests in
   `test/auth` pass" works because the test run appears in the transcript. `[vendor]`
@@ -39,7 +40,8 @@ Then watch the first few runs of anything new.
 
 - **A limit on turns, budget or time for every run,** and every loop has an exit. Set it in code. SDK defaults
   range from none to 20 and one was removed between versions, so re-read the limit after every SDK upgrade.
-  `[vendor]`
+  `[vendor]` Give each command a limit too, one the agent can raise, that comes back as an error with the output so
+  far.
 
 ### Default loop limits by SDK, as of 2026-12
 
@@ -76,12 +78,13 @@ All five rows are each vendor's documentation or release notes. `[vendor]`
 
 - **A record of progress outside the conversation:** a file, a list, the board. Updated at every step, so a
   stopped run continues without redoing or skipping anything.
-- **A plan a fresh agent could restart from** with nothing else: what is done, what was decided and why, what
-  comes next, how each part is accepted. `[vendor]` The plan file is rewritten, not appended to; one team
-  rewrote its scratchpad that way to keep agents from drifting over long runs. `[vendor]` A note written from
-  the full record carries more than a note rewritten from the last note. In one study, a chain of eight
-  agents passed 300-character notes through 56 worlds with hidden rules on six models; writing each note from
-  the full record recovered 70% to 82% of what the chain lost (abstract only). `[measured]`
+- **A plan a fresh agent could restart from** with nothing else: how to start the system, what is done, what was
+  tried and failed, what was decided and why, what comes next, how each part is accepted. `[vendor]` The plan
+  file is rewritten, not appended to; one team rewrote its scratchpad that way to keep agents from drifting over
+  long runs. `[vendor]` A note written from the full record carries more than a note rewritten from the last
+  note. In one study, a chain of eight agents passed 300-character notes through 56 worlds with hidden rules on
+  six models; writing each note from the full record recovered 70% to 82% of what the chain lost (abstract
+  only). `[measured]`
 - **State published at every step.** A run that dies loses only the step in flight. `[field]`
 - **Standing duties on a schedule,** not as timers inside one conversation, and written into the note that
   survives compaction. `[field]`
