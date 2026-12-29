@@ -23,7 +23,11 @@ round.
    `P/round-R/PROGRESS.md` (a `Now:` sentence, then one line per step below in words the owner knows, `- <step>:
    done | in progress | next. <files>`) and a `round.json` with `"variants": {}` and `"screens": []`; then assemble
    with `--draft` (Commands, Drafts). The page opens with it ([standalone.md](targets/standalone.md), The
-   overview). Update both files and assemble again whenever a step or a direction changes state, until the handoff.
+   overview). Give `round.json` a `"ready"` list (the ids you have looked at) and a `"making"` list (the ids whose
+   builder is at work), and start `python3 <SK>/scripts/watch-round.py <P>/round-R/round.json` in the background: it
+   assembles again whenever either file changes or a first screen appears, and shows unfinished directions live.
+   Update both files in the same step as every dispatch, return, publication and rejection, until the handoff.
+   Restart the watcher when a session resumes.
 5. If an owner constraint leaves light or dark, hue family, colour intensity, type genre or composition with a
    single legal value, show the owner what that costs the round and ask before writing cards.
 
@@ -122,8 +126,6 @@ measured. Keep `P/round-R/feedback.md` and `P/extraction.md` for [next-round.md]
 
 - A step is done when its files exist and the lead has looked at them; an agent's report is a claim.
 - A draft assembly lists only directions the lead has looked at. A builder never publishes.
-- Only the lead writes `img/CREDITS.json`: add a builder's credit entries when it returns, before publishing
-  its direction ([images.md](references/images.md), Credits).
 - Write only inside `OUT`, `P` and `SCR`; in a lab, `OUT` is `src/explorations/`. Commit nothing unless asked.
 - Servers: [roles.md](references/roles.md), Rules for every role, binds the lead too, but a scratch server is the
   lead's (a free port, a fresh cache). Check what a port serves by its title or a known string, never its status.

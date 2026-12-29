@@ -41,10 +41,10 @@ The lead's own steps sit between the stages, so each is one run:
 | `assemble`, `roundUrl`, `strips` |  | Overrides for the assembly command, the round page's URL and the compare strips' anchors |
 | `done` |  | Resume hints, such as `{ build: ["01"] }`. The builder checks its files; a hint is never a pass |
 
-A builder returns `{ summary, files, final_shots, known_issues, credits?, weakest?, best_earlier? }`; a result
+A builder returns `{ summary, files, final_shots, known_issues, weakest?, best_earlier? }`; a result
 without a file or a screenshot throws.
 
-- **`concepts`** returns `{ stage, concepts: [{ id, name, slot, ok, summary, issues, shots, credits, weakest }],
+- **`concepts`** returns `{ stage, concepts: [{ id, name, slot, ok, summary, issues, shots, weakest }],
   next }`. `thorough` with more than one variant adds the default probe to the queue, then one capture agent and
   one blind judge ([thorough.md](../references/thorough.md)), and returns `distance: { dir, sheets, answered,
   next }`; the lead runs the tally in `next`.

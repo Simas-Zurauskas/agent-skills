@@ -137,9 +137,8 @@ const builderMessage = (v) => [
   `your card lists it. Allowed sources: ${IMAGE_POLICY}.`,
   `Preview: ${ASSEMBLER} --preview ${v.id}, ${T.previewUrl(v)}. Screenshots to: ${SHOTS}/v${v.id}/. Notes: ${NOTES(v)}.`,
   `Checks, last: node ${TOOLS}/screen-shot.mjs --batch <jobs.json> ${SHOT_FLAGS} --verify --strings ${STRINGS}; node ${UC}/scripts/check.mjs ${A.screens.map((s) => T.screenUrl(v, s)).join(' ')} --widths ${VIEW.width} --out ${SHOTS}/v${v.id}/check --quick.`,
-  'Return: your files, the screenshots you opened, the best earlier version if you prefer it, a',
-  'credit entry for each picture you made or added (file, kind, source, licence), the check',
-  'results, known_issues and the weakest thing left. No praise.',
+  'Return: your files, the screenshots you opened, the best earlier version if you prefer it, the',
+  'check results, known_issues and the weakest thing left. No praise and no list of picture sources.',
   `Preview capture: node ${TOOLS}/page-shot.mjs ${T.previewUrl(v)} ${SHOTS}/v${v.id}/preview.png ${Math.max(1600, ROW + 380)} 2600`,
   supplements[v.group] ? `Supplement: ${supplements[v.group]} (it supersedes your card where they differ).` : null,
   THOROUGH && CONCEPTS ? `This is a thorough round: build the tile as ${THOROUGH_FILE}, The tile, says.` : null,
@@ -153,7 +152,6 @@ const RET = {
     files: { type: 'array', items: { type: 'string' } },
     final_shots: { type: 'array', items: { type: 'string' } },
     known_issues: { type: 'array', description: 'Unresolved defects or missing evidence. Prototype limits go in summary.', items: { type: 'string' } },
-    credits: { type: 'array', description: 'One entry per picture made or added', items: { type: 'object', properties: { file: { type: 'string' }, kind: { type: 'string' }, source: { type: 'string' }, licence: { type: 'string' } }, required: ['file', 'kind'] } },
     best_earlier: { type: 'string', description: 'The folder of an earlier version, if it is better than the last' },
     weakest: { type: 'string', description: 'The weakest thing left' },
   },
@@ -272,7 +270,7 @@ const run = async (v) => {
 }
 const report = (v) => {
   const result = built[v.id], issues = result.known_issues || []
-  return { id: v.id, name: v.name, slot: v.slot, ok: issues.length === 0, summary: result.summary, issues, shots: result.final_shots, credits: result.credits || [], weakest: result.weakest, best_earlier: result.best_earlier }
+  return { id: v.id, name: v.name, slot: v.slot, ok: issues.length === 0, summary: result.summary, issues, shots: result.final_shots, weakest: result.weakest, best_earlier: result.best_earlier }
 }
 
 try {

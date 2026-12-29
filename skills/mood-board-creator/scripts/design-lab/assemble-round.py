@@ -3,10 +3,11 @@
 direction with its state), one section per direction (its board above its screens), then one compare strip per screen.
 round.json: "about" {"01": {"idea", "cost", "shot"}}, "cut" [lines], "ask" [lines] and "state" {"01": words} fill the
 overview. With "stage": "concepts" a section is a tile above its first screen, and that
-screen's strip ("All concepts") comes before the sections. "themes" {"01": ["Day", "Night"], …} (1-4 names) adds a theme
+screen's strip ("All concepts") comes before the sections. "devices": ["phone", "desktop"] shows every screen on both, with
+the lab's own switch, in a lab that has one. "themes" {"01": ["Day", "Night"], …} (1-4 names) adds a theme
 switch over a direction and one above the strips, in a lab whose sheet.js drives them.
-Every run but --preview deletes the preview of a direction moved to the round's cut/ folder. When
-src/explorations/img/CREDITS.json exists, a credits list for the images in use closes the page.
+Every run but --preview deletes the preview of a direction moved to the round's cut/ folder.
+A direction still being made is shown too: its unfinished first screen, live, from the moment the file exists.
 usage: python3 assemble-round.py round.json [--draft [--ready 01,03]|--final] [--preview NN] [--keep-previews] [--dry [--print]]
   --draft lists every declared direction, ready or not, and works with none yet; --final requires all files and supplied content_specs.
   --preview NN writes only round-preview-rR-vNN.html.
@@ -14,15 +15,19 @@ usage: python3 assemble-round.py round.json [--draft [--ready 01,03]|--final] [-
 import html, json, os, re, sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from round_support import (atomic_write, content_issues, stage, publication_ids, credits_html, credit_issues,
-                           remove_cut_previews)
-from round_page import caption, compare_html, device, direction_html, overview_html, page_css
+from round_support import (atomic_write, content_issues, stage, publication_ids, remove_cut_previews)
+from round_page import CSS, caption, compare_html, device, devices_of, direction_html, overview_html, page_css
 if len(sys.argv) < 2 or sys.argv[1] in ('-h', '--help'): print(__doc__); sys.exit(2)
 if not os.path.isfile(sys.argv[1]): sys.exit(f'assemble-round.py: round.json not found: {sys.argv[1]}')
 cfg = json.load(open(sys.argv[1]))
 R = cfg['round']; EX = os.path.join(cfg['lab'], 'src/explorations'); P = f'r{R}-v'
 tokens = Path(cfg['lab']) / 'src/_lab/core/tokens.css'
-style = page_css(cfg, 'lab', devices=tokens.is_file() and 'data-lab-device' in tokens.read_text(encoding='utf-8'))
+layout = Path(cfg['lab']) / 'src/_lab/sheet/round.css'  # the lab's own copy of targets/round.css; an older lab has it written into the page
+if layout.is_file() and layout.read_bytes() != CSS.read_bytes():
+    print(f"note: the lab's {layout.name} differs from this skill's targets/round.css; the page uses the lab's", file=sys.stderr)
+if len(devices_of(cfg)) > 1 and not (Path(cfg['lab']) / 'src/_lab/device/device.js').is_file():
+    sys.exit('assemble-round.py: this lab shows a screen on one device only; use "viewport", or a newer lab')
+style = page_css(cfg, 'lab', devices=tokens.is_file() and 'data-lab-device' in tokens.read_text(encoding='utf-8'), shared=layout.is_file())
 concepts = stage(cfg) == 'concepts'
 preview = sys.argv[sys.argv.index('--preview') + 1] if '--preview' in sys.argv else None
 if '--draft' in sys.argv and '--final' in sys.argv: sys.exit('--draft and --final are mutually exclusive')
@@ -41,8 +46,6 @@ if '--final' in sys.argv:
     issues = [f'V{v}: incomplete file set' for v in missing]
     for v in present:
         issues += [f'V{v}: {issue}' for issue in content_issues(cfg, sys.argv[1], lambda n: f'{EX}/screen-{P}{v}-{n}.html', required=True)]
-        issues += [f'V{v}: {issue}' for issue in credit_issues(f'{EX}/img', [open(path, encoding='utf-8').read() for path in
-                   [f'{EX}/{P}{v}.css', f'{EX}/parts/{P}{v}-board.html', *(f'{EX}/screen-{P}{v}-{n}.html' for n, *_ in cfg['screens'])]])]
     if issues: sys.exit('Final assembly refused:\n' + '\n'.join(issues))
 if preview and missing: sys.exit(f'Preview V{preview}: incomplete file set')
 themes = cfg.get('themes') or {}
@@ -81,11 +84,9 @@ compare = [compare_html(cfg, label, cid, len(present), 'lab-sheet-section', 'lab
 themes_all = switch([f'Theme {i}' for i in range(1, max(map(len, themes.values())) + 1)], 'data-lab-themes-all',
                     'Theme of every direction', ' ' * 10) if themes else ''
 started = {v for v in cfg['variants'] if any(EXP.glob(f'*{P}{v}*'))} if (EXP := Path(EX)).is_dir() else set()
-overview = '' if preview else overview_html(cfg, sys.argv[1], present, started, 'lab-sheet-section',
-                                              frames=(Path(cfg['lab']) / 'src/_lab/sheet/frames.js').is_file())
-used = [open(path, encoding='utf-8').read() for v in present
-        for path in [f'{EX}/{P}{v}.css', f'{EX}/parts/{P}{v}-board.html', *(f'{EX}/screen-{P}{v}-{n}.html' for n, *_ in cfg['screens'])]]
-credits = '' if preview else credits_html(f'{EX}/img', used, 'lab-sheet-section rd-sec', 'lab-sheet-title', f'r{R}-credits')
+unfinished = {v: f for v in missing for n, *_ in cfg['screens'][:1] if os.path.isfile(f'{EX}/{(f := f"screen-{P}{v}-{n}.html")}')}
+overview = '' if preview else overview_html(cfg, sys.argv[1], present, started, 'lab-sheet-section', unfinished=unfinished,
+                                              frames=any((Path(cfg['lab']) / 'src/_lab' / f).is_file() for f in ('frame/frame.js', 'sheet/frames.js')))
 order = [themes_all + chr(10).join(compare), chr(10).join(sections)]
 if not concepts: order.reverse()
 page = f'''<!doctype html>
@@ -111,12 +112,12 @@ page = f'''<!doctype html>
       </header>
 
       <!-- LAB CHROME sheet: [data-lab-sheet] and every lab-* class are workbench components (_lab/sheet/,
-           _lab/canvas/canvas.css for screens and boards); rd-* is the round page's own layout, in its <style>.
+           _lab/canvas/canvas.css for screens and boards); rd-* is the round page's layout (_lab/sheet/round.css; its sizes are in the <style>).
            The assembler writes this page: change round.json, PROGRESS.md or a direction's files, not this file. -->
       <div data-lab-sheet class="lab-sheet">
         <div class="lab-sheet-body rd-page">
 {overview}{chr(10).join(part.rstrip(chr(10)) for part in order if part)}
-{credits}        </div>
+        </div>
         <include src="_lab/sheet/sheet.html">{{}}</include>
       </div>
     </main>

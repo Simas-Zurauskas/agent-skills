@@ -1,9 +1,10 @@
 /* ============================================================
-   LAB CHROME — sheet: which frames scroll. Beside a screen's name
-   stands "Scrolls, 3.4 screens" or "Fits the frame", as the screen
-   itself measures it (screen/extent.js). One that scrolls also has a
-   scrollbar that is always there and can be dragged, and says how:
-   a click hands it the wheel, until the pointer leaves the frame.
+   LAB CHROME — sheet: which frames scroll. Beside the name of a
+   screen that does stands one small sign, a mouse in a chip, as the
+   screen itself measures it (screen/extent.js); one that fits its
+   frame says nothing. A screen that scrolls also has a scrollbar
+   that is always there and can be dragged. A click hands it the
+   wheel, until the pointer leaves the frame; the chip is lit then.
    Loaded by sheet/sheet.html, before sheet.js answers the screens.
    ============================================================ */
 
@@ -12,8 +13,9 @@
   if (!(sheet instanceof HTMLElement)) return;
   const frameOf = (figure) => figure.querySelector('iframe');
   const figureOf = (source) => [...sheet.querySelectorAll('.lab-screen')].find((f) => frameOf(f)?.contentWindow === source);
-  const ARROWS =
-    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18M7 8l5-5 5 5M7 16l5 5 5-5"/></svg>';
+  const SIGN = 'Scrolls: click the screen, then scroll';
+  const MOUSE =
+    '<svg viewBox="0 0 18 14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="0.9" y="0.9" width="8" height="12.2" rx="4"/><path d="M4.9 3.6v2.2M12.6 5.4l2.2 2.4 2.2-2.4"/></svg>';
 
   /** what a figure shows of its scrolling @type {WeakMap<Element, { mark: HTMLElement, rail: HTMLElement, thumb: HTMLElement, hint: HTMLElement, top: number, view: number, full: number }>} */
   const parts = new WeakMap();
@@ -34,13 +36,8 @@
       if (!f) continue;
       f.toggleAttribute('data-lab-inside', on);
       Lab.post(frameOf(f)?.contentWindow, 'sheet:inside', { on });
-      say(f, on);
     }
     live = figure;
-  };
-  const say = (figure, on) => {
-    const p = parts.get(figure);
-    if (p) p.hint.textContent = on ? 'Scrolling inside. Move the pointer out to stop' : 'Click, then scroll inside';
   };
 
   const dress = (figure) => {
@@ -49,12 +46,16 @@
     const device = figure.querySelector('.phone-frame');
     const mark = document.createElement('span');
     mark.className = 'lab-extent';
+    mark.setAttribute('role', 'img');
+    mark.setAttribute('aria-label', SIGN);
+    mark.title = SIGN;
+    mark.innerHTML = MOUSE;
     figure.querySelector('figcaption a')?.after(mark);
     const rail = make('div', 'lab-rail', device);
     p = { mark, rail, thumb: make('i', '', rail), hint: make('p', 'lab-inside-hint', device), top: 0, view: 1, full: 1 };
     rail.setAttribute('aria-hidden', 'true'); // the keyboard scrolls the screen itself
     parts.set(figure, p);
-    say(figure, false);
+    p.hint.textContent = 'Click, then scroll';
     device.addEventListener('pointerleave', () => live === figure && setLive(null));
 
     // the thumb is dragged; a press on the rail beside it goes there
@@ -85,9 +86,6 @@
     const scrolls = p.full > p.view;
     if (!scrolls && live === figure) setLive(null);
     figure.setAttribute('data-lab-extent', scrolls ? 'scrolls' : 'fits');
-    const screens = (p.full / p.view).toFixed(1).replace(/\.0$/, '');
-    const text = !scrolls ? 'Fits the frame' : screens === '1' ? 'Scrolls a little' : `Scrolls, ${screens} screens`;
-    if (p.mark.textContent !== text) p.mark.innerHTML = (scrolls ? ARROWS : '') + text;
     const size = Math.max(0.08, p.view / p.full);
     p.thumb.style.height = `${size * 100}%`;
     p.thumb.style.top = `${(p.top / Math.max(1, p.full - p.view)) * (1 - size) * 100}%`;

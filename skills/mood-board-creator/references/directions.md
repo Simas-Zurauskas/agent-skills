@@ -146,5 +146,5 @@ carrier and a layout, rewrite one. Run `node <UC>/scripts/fonts.mjs "Family"` fo
 At concepts a direction has a tile: one root element holding the name with its slot, carrier and kind of look;
 the idea in one sentence; the palette as swatches that read the direction's own tokens, with roles; the type on
 real strings; the cost. It is small and takes minutes. At build it grows into the board, which adds the plain
-list in this world, where the trade-offs bite, the card's questions and the image credits. A board claims only
+list in this world, where the trade-offs bite and the card's questions. A board claims only
 what its screens show. Root element, width and file name are in the target guide.

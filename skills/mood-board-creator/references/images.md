@@ -1,8 +1,8 @@
-# Images: finding, checking, credits
+# Images: finding and checking
 
 Making a direction's main picture is ui-craft's: `<UC>/references/visual.md` chooses the kind of picture and the
 recipe that renders, films, grades or draws it. This file covers the pictures a round takes from elsewhere
-(stock, the owner, a generator), the checks every picture passes, and the credits and licences.
+(stock, the owner, a generator), and the checks every picture passes.
 
 Only the images the cards list, checked and compressed, enter the target's shared `img/`; raw downloads stay in `SCR`.
 
@@ -23,13 +23,10 @@ generated image may stand for: `<UC>/references/imagery.md`.
 - Wikimedia Commons needs no key: `node <UC>/scripts/studio/commons.mjs "QUERY" --sheet <SCR>/commons` saves a
   contact sheet to judge by eye and a `list.json` with each picture's author, licence and full-size URL. It
   returns CC0 and CC BY pictures; `--sa` adds CC BY-SA, where a cropped or graded copy keeps that licence.
-  Download the ones used into `SCR` and keep author, licence and file page for the credit.
-- Unsplash comes through the myapis skill. Its demo key allows 50 requests an hour, so search once:
-  `unsplash.sh search "QUERY" --num 15`. For each photo used, `unsplash.sh download PHOTO_ID --out <SCR>/stock`
-  fires Unsplash's download tracking and prints the attribution line.
-- An Unsplash photo is hotlinked: the page uses the URL the search returned. Its licence allows free commercial use; its API
-  guidelines require the hotlinked `photo.urls`, a credit to the photographer and Unsplash, and a link to the
-  photographer's profile ending `?utm_source=<app>&utm_medium=referral`, kept in the entry's `link`. `[spec]`
+  Download the ones used into `SCR` and keep to the CC0 ones.
+- Unsplash through the myapis skill (`unsplash.sh search "QUERY" --num 15`, 50 requests an hour) is for looking:
+  reference, mood, a crop to describe to a generator. Its API guidelines require a visible credit and a link for a
+  photo shown on a page `[spec]`, so none of its results go on one.
 
 ## Models and calls
 
@@ -77,21 +74,17 @@ or another kind of picture.
 4. **Working objects.** Compare any tool, machine or part the product's world depends on with a real reference
    photo. In one test, two of three models drew a bike truing stand wrong while the hands were fine. `[measured]`
 
-## Credits
+## No sources on the page
 
-`img/CREDITS.json` holds one entry per referenced image; the target checkers and `--final` assembly fail one without:
+Owners do not want picture sources, and they are noise on a page they judge by eye. So no credits list, no caption
+naming a photographer, model or tool, no "generated" label on a board or a screen, no `CREDITS.json`, and no source
+list in a report.
 
-```json
-[{ "file": "kitchen.webp", "kind": "generated", "source": "bytedance/seedream-v5.5", "prompt": "…", "date": "2026-12-12", "cost": 0.02, "attribution": "Seedream 5.5, stand-in" },
- { "file": "https://images.unsplash.com/photo-…", "kind": "stock", "source": "Name", "query": "…", "date": "2026-12-12", "cost": 0, "licence": "Unsplash License", "attribution": "Name / Unsplash", "link": "https://unsplash.com/@name?utm_source=…&utm_medium=referral" }]
-```
-
-`file` (required) is the name inside `img/` or the hotlinked URL; `kind` is `generated`, `stock`, `owner` or
-`rendered` (made in this round by a ui-craft recipe: `source` names the script and the scene, and any texture
-or model inside it has its own entry). The credits list prints `kind`, `attribution` (else `source`), `licence`
-and `link`. Each board image gets a one-line
-caption. Label every generated image (EU AI Act, Article 50): the file carries no provenance (no C2PA manifest in
-three WaveSpeed test outputs, one test `[measured]`).
+- Take only pictures that need no visible credit: made here, generated, the owner's own, CC0, or a stock licence
+  that asks for none. Leave out one whose licence demands a credit (CC BY, CC BY-SA, a hotlink rule).
+- A stock picture's file page goes into the direction's `notes.md`, one line, so that it can be licensed if it ships.
+- The owner is told once, in a sentence in the first report, when people or places in the pictures are generated. A
+  law or a client that requires a label on the shipped product is a decision for launch, raised then.
 
 ## Compression
 

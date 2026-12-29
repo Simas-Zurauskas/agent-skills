@@ -67,9 +67,13 @@ when the answer changes the result; otherwise decide and state the assumption.
   writes shared pages, shared assets, run state and the Figma canvas.
 - **A model never picks the winner.** The critic says what is below the bar and what would lift it. The owner
   chooses.
-- **The owner always sees the progress.** From before the first dispatch to the handoff, the page they were given
-  shows what is done, what is being made and every direction finished so far. Each concept is published when it
-  arrives. The page is never empty.
+- **The owner always sees the work as it develops.** From before the first dispatch to the handoff, the page they
+  were given is true at every moment: what is done, what is being made now, every finished direction, and every
+  unfinished one live from the moment its first screen exists. `watch-round.py` keeps it so. A direction whose
+  builder is at work never reads "Not started", one the owner rejects leaves the page at once, and the page is
+  never empty. Nothing the owner should see exists only in the chat or in a process folder.
+- **No picture sources.** No credits list, no credit captions, no source or licence lines on a page, a board or in
+  a report ([images.md](references/images.md), No sources on the page).
 - **A draft is called a draft,** and concepts are labelled concepts.
 - **A round the owner calls dull is not refined.** The brief is rewritten and the first screens are rebuilt
   ([next-round.md](next-round.md), A dull round).
@@ -81,7 +85,7 @@ when the answer changes the result; otherwise decide and state the assumption.
 | [run.md](run.md) | The lead, first |
 | [references/directions.md](references/directions.md) | The lead, before the brief: carriers, the set, the brief and card templates |
 | [references/roles.md](references/roles.md) | The lead when briefing; a builder reads Rules for every role and Builder |
-| [references/images.md](references/images.md) | Whoever finds or generates an image, or writes a credit |
+| [references/images.md](references/images.md) | Whoever finds or generates an image |
 | [references/lessons.md](references/lessons.md) | The lead: every part but another target's |
 | [references/thorough.md](references/thorough.md) | Only in a `thorough` round: the lead, and each added agent its own section |
 | [workflows/README.md](workflows/README.md) | Only when the harness has a Workflow tool and the lead uses the scripts |
@@ -89,6 +93,5 @@ when the answer changes the result; otherwise decide and state the assumption.
 ## Report
 
 The link or path. One sentence per direction: what carries it and its idea. What was cut or sent back, and why.
-The checks run and their results, and what was not checked. Which images are generated, stock or rendered here.
-Then the page's questions: the best and worst of each screen, and keep, push or kill for each direction. Silence
+The checks run and their results, and what was not checked. Then the page's questions: the best and worst of each screen, and keep, push or kill for each direction. Silence
 on a direction means undecided. A round commits, deploys and implements nothing.

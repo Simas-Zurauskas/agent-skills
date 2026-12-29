@@ -9,9 +9,9 @@ server. The round page needs its script, `moodboard.js`: without it no phone loa
 <OUT>/
   index.html                  opens the latest round (the assembler writes it)
   assets/                     moodboard.css, moodboard.js, phone.js, copied by the assembler when missing
-  img/                        the shared image library, with CREDITS.json; rR-vNN-* are a direction's own pictures
+  img/                        the shared image library; rR-vNN-* are a direction's own pictures
   round-01/
-    index.html                the round page (assembled): overview, directions, compare strips, round tabs, credits
+    index.html                the round page (assembled): overview, directions, compare strips, round menu
     preview-v03.html          a builder's preview (generated)
     v01/
       head.html, style.css    font and icon-font links; everything visual, scoped to .r1-v01
@@ -30,8 +30,8 @@ The round page loads every variant's stylesheet at once, so one unscoped rule re
   `src="../../img/<file>"`. Links follow the round's flow (`href="screen-2.html"`); everything else is `href="#"`
   or `<button aria-pressed="false">`, and an icon-only control gets an `aria-label`. To keep text one press away use
   `<details>`, `popovertarget` or a labelled checkbox; a link to another screen does not count.
-- **Pictures.** A builder writes its direction's own pictures and films as `img/rR-vNN-*` and returns one credit
-  entry per file; only the lead writes `CREDITS.json` and other files in `img/`. A live picture's script and
+- **Pictures.** A builder writes its direction's own pictures and films as `img/rR-vNN-*`;
+  only the lead writes other files in `img/`. A live picture's script and
   the files it loads sit in the variant folder, with a still under it.
 - **Icons are the card's choice**, one family per direction: inline SVG, an icon font linked in `head.html`, or
   Lucide (its two script lines are in the screen template's comment). One icon family across six directions is
@@ -61,7 +61,9 @@ answer. It is written from two files, never by hand.
 
 `idea` is one sentence on what the owner will see, `cost` its real weak point. `shot` is the `-small.jpg` that
 `screen-shot.mjs` saves of the first screen, relative to `round.json`. `state` replaces the page's own word for a
-direction ("Ready to look at", "Being made", "Not started", "Draft, still being checked"). Write all of it for
+direction ("Ready to look at", "Being made now", "Not started", "Draft, still being checked"). `"ready": ["01"]` names
+the directions the lead has looked at (`--ready` overrides it) and `"making": ["02"]` those whose builder is at work.
+One being made whose first screen exists shows it live beside its name, with a link, marked unfinished. Write all of it for
 someone who has not read the cards: no slot names, no carrier, no step numbers.
 
 ## The concepts stage
@@ -85,8 +87,6 @@ final file name. The page says these are concepts, labels every section Concept,
 right after the overview, and shows each tile above its one phone. At build, `"stage": "build"` declares the
 survivors ([run.md](../run.md), 5 Build) and all screens.
 
-Credits: [images.md](../references/images.md), Credits, enforced by `check-standalone.py` and `--final`.
-
 ## Commands
 
 ```sh
@@ -97,7 +97,7 @@ node <SK>/scripts/page-shot.mjs file://<OUT>/round-01/preview-v03.html shots/v03
 # the round page: --draft --ready 01,03 publishes the lead's ready ids; --final refuses missing work
 python3 <SK>/scripts/assemble-standalone.py <P>/round-R/round.json --draft --ready 01,03 --keep-previews
 python3 <SK>/scripts/assemble-standalone.py <P>/round-R/round.json --final
-python3 <SK>/scripts/check-standalone.py <P>/round-R/round.json [--draft|--final]  # files, scope, links, credits, stale previews
+python3 <SK>/scripts/check-standalone.py <P>/round-R/round.json [--draft|--final]  # files, scope, links, stale previews
 ```
 
 Captures, UC `check.mjs`, desktop canvases and when to publish: [run.md](../run.md), Commands. The checker's flow
@@ -110,11 +110,10 @@ is `"flow"` (`[]` means none), else 1 → 2 → … → 1; one declared screen h
   tracker, read 2026-12-12) `[vendor]`, and a 60-phone page loaded all 60 at once in one local test
   `[measured]`. Safari was not tested. A page capture shows only the phones near where it scrolled: use
   `--scroll-to` and a settle time.
-- Assembling a new round rewrites the round tabs on every earlier round's page; the page closes with the credits
-  list for the images in use. The overview, boards, screens and strips share one column, which gets smaller in
+- Assembling a new round rewrites the round menu on every earlier round's page. The overview, boards, screens and strips share one column, which gets smaller in
   steps with the window. A folder from an older version keeps its old `assets/`: delete them before assembling.
-- Beside each screen's name stands how far it scrolls, or that it fits its frame; one that scrolls has a
-  scrollbar. The wheel moves the page until a screen is clicked, then that screen until the pointer leaves. A mouse
+- A screen that scrolls has one small sign beside its name, a mouse in a chip, and a scrollbar; one that fits its
+  frame says nothing. No direction's head sticks to the top while the page scrolls. The wheel moves the page until a screen is clicked, then that screen until the pointer leaves. A mouse
   drag, or Alt and the wheel, always scrolls the screen. Its name opens it alone, full size.
 - Screens wider than 600 px (`"viewport": {"width": 1366, "height": 900}`) stack and compare in pairs.
 

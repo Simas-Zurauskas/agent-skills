@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
 """Mechanical checks for every variant of a round (round.json): the file set, CSS scoped to .rR-vNN, no <script>,
 no @import/@font-face, prefixed keyframes, Lucide icon names that exist, <title> pattern, the flow links (round.json's
-"flow", [] meaning none, else 1 → 2 → … → 1; one declared screen has no flow), an img/CREDITS.json entry for every
-img/ file referenced, no round preview for an undeclared id, no declared id in the round's cut/ folder, then
+"flow", [] meaning none, else 1 → 2 → … → 1; one declared screen has no flow), no round preview for an undeclared id, no declared id in the round's cut/ folder, then
 `yarn links` (read-only; on failure its output is printed). Exit 1 on any problem.
 usage: python3 check-round.py round.json [--draft|--final]
 --final rejects every missing declared variant; --draft checks complete variants, reports incomplete as pending.
@@ -10,8 +9,8 @@ Legacy no-flag behavior skips entirely absent variants. Supplied content_specs i
 import itertools, json, os, re, subprocess, sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from round_page import is_wide
-from round_support import content_issues, credit_issues, flow_pairs, stale_previews, cut_ids
+from round_page import devices_of, is_wide
+from round_support import content_issues, flow_pairs, stale_previews, cut_ids
 if len(sys.argv) < 2 or sys.argv[1] in ('-h', '--help'): print(__doc__); sys.exit(2)
 if not os.path.isfile(sys.argv[1]): sys.exit(f'check-round.py: round.json not found: {sys.argv[1]}')
 cfg = json.load(open(sys.argv[1])); LAB = cfg['lab']; R = cfg['round']; EX = f'{LAB}/src/explorations'; P = f'r{R}-v'
@@ -64,11 +63,12 @@ for v in cfg['variants']:
         t = html.get(f'screen-{vid}-{n}.html', '')
         if t and not re.search(rf'<title>R{R} V{v} · ', t): issues.append(f'screen {n}: <title> is not "R{R} V{v} · …"')
         if t and is_wide(cfg) and 'data-lab-device' not in t: issues.append(f'screen {n}: <html> names no data-lab-device, so the lab opens it as a phone')
+        if t and len(devices_of(cfg)) > 1 and f'data-lab-devices="{" ".join(devices_of(cfg))}"' not in t:
+            issues.append(f'screen {n}: <html> does not say data-lab-devices="{" ".join(devices_of(cfg))}"')
     for a, b in flow_pairs(cfg):
         t = html.get(f'screen-{vid}-{a}.html', '')
         if t and f'href="screen-{vid}-{b}.html"' not in t: issues.append(f'screen {a} has no link to screen {b}')
     issues += content_issues(cfg, sys.argv[1], lambda n: f'{EX}/screen-{vid}-{n}.html', required='--final' in sys.argv)
-    issues += credit_issues(f'{EX}/img', list(srcs.values()))
     bad_any |= bool(issues)
     print(f'V{v}: ok' if not issues else f'V{v}:\n' + '\n'.join(f'   - {i}' for i in issues))
 round_issues = [f'stale preview {f}: its id is not in round.json (move the candidate to cut/ and re-run the assembler, or delete it)' for f, _ in stale_previews(EX, rf'round-preview-r{R}-v(\d+)\.html', cfg['variants'])]

@@ -1,8 +1,8 @@
 /* ============================================================
    LAB CHROME — sheet: what tells a live screen from a picture. A
-   desktop screen stands in a browser window; the name of every
-   screen says whether it scrolls, and one that does has a scrollbar
-   (frames.js). Colors: core/tokens.css only.
+   desktop screen stands in a browser window; one that scrolls has a
+   small sign beside its name and a scrollbar (frames.js). Colors:
+   core/tokens.css only.
    ============================================================ */
 
 /* ---- a desktop screen stands in a browser window, so it reads as a page and not as one more picture ---- */
@@ -18,21 +18,35 @@
     radial-gradient(circle at 60px 18px, var(--lab-line-strong) 5.5px, transparent 6px), var(--lab-surface);
 }
 
-/* ---- which screens scroll (frames.js): said beside the name, shown as a scrollbar that stays ---- */
+/* ---- which screens scroll (frames.js): a mouse in a chip beside the name, and a scrollbar that stays ---- */
 .lab-extent {
   display: inline-flex;
   flex-shrink: 0;
   align-items: center;
-  gap: 4px;
-  color: var(--lab-faint);
-  font-size: 12px;
+  justify-content: center;
+  width: 34px;
+  height: 20px;
+  border: 1px solid var(--lab-line-strong);
+  border-radius: 999px;
+  background-color: var(--lab-surface);
+  color: var(--lab-muted);
+  transition:
+    background-color 0.15s,
+    color 0.15s;
 }
 .lab-extent svg {
-  width: 11px;
-  height: 11px;
+  width: 18px;
+  height: 14px;
 }
-.lab-screen[data-lab-extent="scrolls"] > figcaption > .lab-extent {
-  color: var(--lab-muted);
+/* lit while the screen has the wheel */
+.lab-screen[data-lab-inside] > figcaption > .lab-extent {
+  border-color: var(--lab-strong);
+  background-color: var(--lab-strong);
+  color: var(--lab-on-strong);
+}
+/* on a sheet a reset takes room only when there is something to reset; "Reset all" in the header is always there */
+.lab-sheet .lab-screen > figcaption > [data-reset]:not(.lab-btn-alert) {
+  display: none;
 }
 .lab-sheet .phone-frame {
   position: relative;
@@ -73,12 +87,11 @@
   transform-origin: 50% 100%;
   transition: opacity 0.2s;
 }
-.lab-screen:not([data-lab-extent="scrolls"]) :is(.lab-rail, .lab-inside-hint) {
+.lab-screen:not([data-lab-extent="scrolls"]) :is(.lab-extent, .lab-rail, .lab-inside-hint) {
   display: none;
 }
-/* scrolled once, it is understood: the hint only comes back while the wheel is inside */
-.lab-screen[data-lab-scrolled]:not([data-lab-inside]) .lab-inside-hint,
-.lab-sheet-grid .lab-screen:not(:hover, [data-lab-inside]) .lab-inside-hint {
+/* only under the pointer, and gone once the screen has the wheel or was scrolled */
+.lab-screen:is(:not(:hover), [data-lab-inside], [data-lab-scrolled]) .lab-inside-hint {
   opacity: 0;
 }
 .lab-screen[data-lab-inside] > .phone-frame {

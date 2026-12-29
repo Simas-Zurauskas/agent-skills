@@ -15,11 +15,24 @@ STEPS_WIDE = (1, 0.9, 0.8, 0.75, 0.7, 0.65, 0.6, 0.55, 0.5, 0.45, 0.4, 0.35, 0.3
 STEPS_PHONE = (1, 0.8, 0.7, 0.6, 0.5, 0.4, 0.3, 0.2)
 PAD = 32                 # px of page left and right of the column
 esc = lambda text: html.escape(str(text), quote=True)
+SIZES = {'phone': (390, 844), 'desktop': (1440, 900)}
+
+
+def devices_of(cfg):
+    """round.json's "devices": every screen is drawn for each of them, the first one shown first. [] without the key."""
+    names = cfg.get('devices') or []
+    if not isinstance(names, list) or any(n not in SIZES for n in names) or len(set(names)) != len(names):
+        raise ValueError(f'"devices" is a list of {" and ".join(SIZES)}, each once')
+    if names and cfg.get('viewport'):
+        raise ValueError('"devices" and "viewport" are mutually exclusive')
+    return names
 
 
 def canvas(cfg):
     """(width, height, bezel) of the round's screens."""
     view = cfg.get('viewport')
+    if names := devices_of(cfg):
+        view = dict(zip(('width', 'height'), SIZES[names[0]]))
     if view is None:
         return PHONE
     width, height = view.get('width'), view.get('height')
@@ -37,7 +50,8 @@ def device(cfg):
     width, height, _ = canvas(cfg)
     name = {(390, 844): 'phone', (1440, 900): 'desktop', (1280, 800): 'desktop-small'}.get((width, height))
     if name:
-        return f' data-lab-device="{name}"'
+        several = devices_of(cfg)
+        return f' data-lab-device="{name}"' + (f' data-lab-devices="{" ".join(several)}"' if len(several) > 1 else '')
     return f' data-lab-device="free" style="--lab-device-w: {width}px; --lab-device-h: {height}px"'
 
 
@@ -56,15 +70,18 @@ def board_width(source, cfg):
     return int(found[1]) if found else column(cfg)
 
 
-def page_css(cfg, target, devices=True):
+def page_css(cfg, target, devices=True, shared=False):
     """Sizes for every window, then round.css. target: lab | standalone. devices: the lab sizes
-    frames by data-lab-device itself (an older one does not)."""
+    frames by data-lab-device itself (an older one does not). shared: the lab loads round.css itself."""
     lab = target == 'lab'
+    if len(devices_of(cfg)) > 1 and not lab:
+        raise ValueError('"devices" with two names needs a Design Lab; a standalone page shows one: use "viewport"')
+    if len(devices_of(cfg)) > 1:  # the lab's own column (sheet/sheet.css) follows the device on show
+        return ''
     width, height, bezel = canvas(cfg)
     full, wide = column(cfg), is_wide(cfg)
-    box, token = ('lab-sheet', '--lab-') if lab else ('mb', '--mb-')
-    names = ('bg', 'surface', 'line', 'line-strong', 'text', 'muted', 'faint', 'strong', 'font')
-    colours = ' '.join(f'--rd-{n}: var({token}{n});' for n in names) + (' --rd-accent: rgb(var(--lab-accent));' if lab else ' --rd-accent: var(--mb-accent); --rd-top: 53px;')
+    box = 'lab-sheet' if lab else 'mb'
+    top = '' if lab else ' --rd-top: 53px;'  # the standalone page's own header stands over the top
     outer = width + 2 * bezel
 
     def sizes(k):
@@ -78,15 +95,14 @@ def page_css(cfg, target, devices=True):
                 f'--rd-gap: {between / small:.2f}px;')
 
     steps = STEPS_WIDE if wide else STEPS_PHONE
-    rules = [f'.rd-sec {{ {colours} --rd-w: {full}px; {sizes(steps[0])} }}']
+    rules = [f'.rd-sec {{ --rd-w: {full}px;{top} {sizes(steps[0])} }}']
     for before, k in zip(steps, steps[1:]):
         rules.append(f'@container {box} (width < {full * before + 2 * PAD:.0f}px) {{ .rd-sec {{ {sizes(k)} }} }}')
     # .rd-page doubles the weight of these over the workbench's own zoom steps, which are tuned for other rows
     fit, grid = ('.lab-sheet-fit', '.lab-sheet-grid') if lab else ('.mb-fit', '.mb-grid')
     rules += [f'.rd-page .rd-sec {fit}.rd-fit.rd-fit {{ zoom: var(--rd-k); --k: var(--rd-k); }}',
               f'.rd-page .rd-sec {grid}.rd-grid.rd-grid {{ zoom: var(--rd-g); --k: var(--rd-g); width: var(--rd-gw); '
-              f'gap: calc(60px / var(--rd-g)) var(--rd-gap); padding-top: calc(52px / var(--rd-g)); }}',
-              f'.rd-page.rd-page {{ padding-inline: {PAD}px; overflow-x: clip; }}']
+              f'gap: calc(60px / var(--rd-g)) var(--rd-gap); padding-top: calc(52px / var(--rd-g)); }}']
     if wide:
         rules.append('.rd-page .rd-sec .rd-row.rd-row { flex-direction: column; flex-wrap: nowrap; }')
     if lab and not devices:
@@ -95,7 +111,7 @@ def page_css(cfg, target, devices=True):
     if not lab:
         rules.append(f'.rd-page .mb-frame, .rd-page .mb-frame > iframe {{ width: {width}px; height: {height}px; }}')
         rules.append(f'.rd-page .mb-frame {{ border-width: {bezel}px; border-radius: {12 if wide else 46}px; }}')
-    return '<style>\n' + '\n'.join(rules) + '\n' + CSS.read_text(encoding='utf-8') + '</style>\n'
+    return '<style>\n' + '\n'.join(rules) + '\n' + ('' if shared else CSS.read_text(encoding='utf-8')) + '</style>\n'
 
 
 # ---- progress ----
@@ -152,12 +168,13 @@ def parts_of(cfg, v):
 
 
 def state_of(cfg, v, present, started):
-    """(done|making|waiting, words). round.json's "state" says it in the lead's own words."""
+    """(done|making|waiting, words). round.json's "state" says it in the lead's own words;
+    its "making" lists the directions whose builder is at work, so none of them ever reads "Not started"."""
     own = (cfg.get('state') or {}).get(v)
     if v in present:
         draft = stage(cfg) == 'build' and review_status(cfg, v) == 'draft'
         return ('done' if not draft else 'waiting' if own else 'making'), own or ('Draft, still being checked' if draft else 'Ready to look at')
-    return ('making', own or 'Being made') if v in started else ('waiting', own or 'Not started')
+    return ('making', own or 'Being made now') if v in started else ('waiting', own or 'Not started')
 
 
 def tag_of(cfg, v):
@@ -165,9 +182,23 @@ def tag_of(cfg, v):
     return (cfg.get('state') or {}).get(v) or ('Concept' if stage(cfg) == 'concepts' else review_status(cfg, v).title())
 
 
-def overview_html(cfg, config_path, present, started, section, frames=True):
+def unfinished_html(cfg, v, href):
+    """(live thumbnail, link) of a direction still being made: its real first screen, as it is at this moment."""
+    width, height, _ = canvas(cfg)
+    wide = is_wide(cfg)
+    name = esc(cfg['variants'][v])
+    zoom = (224 if wide else 96) / width
+    return (f'<span class="rd-pic rd-live" aria-hidden="true"{"" if wide else " data-tall"} style="--rd-shape: {width} / {height}">'
+            f'<iframe src="{href}" title="{name}, unfinished" tabindex="-1" loading="lazy" style="width: {width}px; height: {height}px; transform: scale({zoom:.4f})"></iframe></span>',
+            f'<a href="{href}">See it as it is now, unfinished</a>')
+
+
+def overview_html(cfg, config_path, present, started, section, frames=True, unfinished=()):
     """The page's first section: the round's steps, every direction with what is ready, how to read the page, the asks.
-    frames: the workbench marks which screens scroll (an older lab does not)."""
+    frames: the workbench marks which screens scroll (an older lab does not). unfinished: {id: file} of the directions
+    still being made whose first screen exists: the owner sees them grow."""
+    unfinished = dict(unfinished)
+    started = set(started) | set(unfinished) | set(cfg.get('making') or [])
     R, concepts = cfg['round'], stage(cfg) == 'concepts'
     progress = read_progress(config_path)
     out = [f'    <section class="{section} rd-sec" id="r{R}-progress"><div class="rd-over">', f'      <div class="rd-top"><h2>Round {R}</h2>']
@@ -189,7 +220,10 @@ def overview_html(cfg, config_path, present, started, section, frames=True):
             idea, cost = about(cfg, v, 'idea'), about(cfg, v, 'cost')
             text = esc(idea) + (f'<span class="rd-cost"><b>Weak point:</b> {esc(cost)}</span>' if cost else '')
             links = ''.join(f'<a href="#{at}">{esc(part)}</a>' for at, part in parts_of(cfg, v)) if done else ''
-            out.append(f'        <li data-status="{"ready" if done else "pending"}"><span class="rd-n">{v}</span>{picture(cfg, config_path, v) if done else ""}<h3>{title}</h3>'
+            pic = picture(cfg, config_path, v) if done else ''
+            if not done and v in unfinished:
+                pic, links = unfinished_html(cfg, v, unfinished[v])
+            out.append(f'        <li data-status="{"ready" if done else "pending"}"><span class="rd-n">{v}</span>{pic}<h3>{title}</h3>'
                        f'<span class="rd-state" data-state="{state}">{esc(words)}</span>'
                        + (f'<p class="rd-idea">{text}</p>' if text else '')
                        + (f'<nav class="rd-links" aria-label="{esc(name)}">{links}</nav>' if links else '') + '</li>')
@@ -202,7 +236,7 @@ def overview_html(cfg, config_path, present, started, section, frames=True):
         out.append('        <div><h3>How to read this page</h3><ul>'
                    f'<li><b>{"Tile" if concepts else "Board"}</b>: a picture that explains the direction. Nothing in it can be pressed.</li>'
                    f'<li><b>{"Browser window" if is_wide(cfg) else "Phone"}</b>: a live screen. Press anything in it, or click its name to open it full size.</li>'
-                   + ('<li><b>Scrolls</b>: click the screen, then scroll, or drag its scrollbar. The others fit their frame.</li>' if frames else
+                   + ('<li><b>Mouse sign</b> beside a name: the screen scrolls. Click it, then scroll, or drag its scrollbar.</li>' if frames else
                       '<li><b>Scrolling</b>: drag a screen up, as with a finger, to see if there is more below.</li>') + '</ul></div>')
         out.append('        <div><h3>What to tell me</h3><ul>' + ''.join(f'<li>{esc(a)}</li>' for a in asks) + '</ul></div>')
         out.append(f'        <div><h3>One screen, every direction</h3><nav class="rd-links" aria-label="Compare">{strips}</nav></div>')
@@ -218,7 +252,7 @@ def overview_html(cfg, config_path, present, started, section, frames=True):
 # ---- a direction and a strip ----
 
 def direction_html(cfg, v, section, fit, row, board, source, figures, switch=''):
-    """One direction: its head (stays in view), its idea, the board, the screens. board: the markup that shows it;
+    """One direction: its head, its idea, the board, the screens. board: the markup that shows it;
     source: the board's own HTML, for its width; figures: one figure per screen."""
     name = esc(cfg['variants'][v])
     parts = parts_of(cfg, v)

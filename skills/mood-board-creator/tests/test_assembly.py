@@ -15,7 +15,7 @@ ROOT = Path(__file__).resolve().parents[1]
 TMP = Path(os.environ.get('MOOD_TEST_TMP', tempfile.gettempdir())) / 'mood-assembly-tests'
 TMP.mkdir(parents=True, exist_ok=True)
 sys.path.insert(0, str(ROOT / 'scripts'))
-from round_support import atomic_write, relocate_html
+from round_support import atomic_write, content_issues, relocate_html
 from round_page import board_width, page_css
 
 
@@ -100,7 +100,8 @@ class AssemblyTests(unittest.TestCase):
                 self.run_script(script, self.config, '--draft', '--ready', '01')
                 published = page.read_bytes()
                 self.assertEqual(published.count(b'data-status="pending"'), 5)
-                self.assertNotIn((b'iframe src="screen-r1-v02-1.html' if lab else b'iframe data-src="v02/screen-1.html'), published)
+                directions = published.split(b'</div></section>', 1)[1]  # after the overview, which does show it, unfinished
+                self.assertNotIn((b'iframe src="screen-r1-v02-1.html' if lab else b'iframe data-src="v02/screen-1.html'), directions)
                 self.assertIn((b'iframe src="screen-r1-v01-1.html' if lab else b'iframe data-src="v01/screen-1.html'), published)
                 for ids in ('01,01', '01,99', '01,03'):
                     self.run_script(script, self.config, '--draft', '--ready', ids, success=False)
@@ -149,21 +150,13 @@ class AssemblyTests(unittest.TestCase):
             result = self.run_script('check-standalone.py', self.config, '--final', success=False)
             self.assertIn('"show" and "rest" lists', result.stdout + result.stderr)
 
-    def test_a_picture_rendered_for_the_round_is_credited_as_such(self):
-        self.cfg['variants'] = {'01': 'One'}; self.cfg['screens'] = [['2', 'Today', 'compare-today']]; self.save()
-        files = self.hero('01')
-        img = self.out / 'img'; img.mkdir(parents=True)
-        (img / 'stage.webp').write_bytes(b'webp')
-        files['board'].write_text('<article class="r1-v01"><img src="../../img/stage.webp" alt=""></article>')
-        (img / 'CREDITS.json').write_text(json.dumps([{'file': 'stage.webp', 'kind': 'rendered', 'source': 'stage.py, scene v01.py'}]))
-        self.run_script('check-standalone.py', self.config)
-        self.run_script('assemble-standalone.py', self.config, '--draft')
-        self.assertIn('Rendered for this round, stage.py, scene v01.py', (self.out / 'round-01/index.html').read_text())
-        # a film is credited like a picture
-        (img / 'loop.mp4').write_bytes(b'mp4')
-        files['board'].write_text('<article class="r1-v01"><video src="../../img/loop.mp4" muted loop></video></article>')
-        result = self.run_script('check-standalone.py', self.config, success=False)
-        self.assertIn('img/loop.mp4 has no entry in img/CREDITS.json', result.stdout)
+    def test_a_sentence_split_by_inline_tags_is_found_and_separate_blocks_stay_apart(self):
+        page = self.base / 'page.html'
+        page.write_text('<body><p><u>Call</u> them <u>soon</u>.</p><p>One</p><p>two</p><input value="Typed"><b>Next</b></body>')
+        cfg = {'screens': [[1, 'One']], 'content_specs': {'1': ['Call them soon.', 'One two', 'Typed Next']}}
+        self.assertEqual(content_issues(cfg, self.config, lambda n: page), [])
+        cfg['content_specs']['1'] = ['Onetwo']
+        self.assertEqual(len(content_issues(cfg, self.config, lambda n: page)), 1)
 
     def test_final_accepts_native_text_input_content_without_duplicated_labels(self):
         self.cfg['variants'] = {'01': 'One'}
@@ -239,24 +232,36 @@ class AssemblyTests(unittest.TestCase):
         self.cfg['flow'] = []; self.save()
         self.run_script('check-standalone.py', self.config)
 
-    def test_referenced_images_need_credits_and_the_page_lists_them(self):
+    def test_no_picture_source_ever_reaches_the_page(self):
         self.cfg['variants'] = {'01': 'One'}; self.cfg['screens'] = [['2', 'Today', 'compare-today']]; self.save()
         files = self.hero('01')
         img = self.out / 'img'; img.mkdir(parents=True)
         (img / 'dock.webp').write_bytes(b'webp')
         files['board'].write_text('<article class="r1-v01"><img src="../../img/dock.webp" alt=""></article>')
-        result = self.run_script('check-standalone.py', self.config, success=False)
-        self.assertIn('img/dock.webp has no entry in img/CREDITS.json', result.stdout)
-        (img / 'CREDITS.json').write_text(json.dumps([{'file': 'dock.webp', 'kind': 'stock', 'source': 'A. Photographer',
-                                                       'licence': 'Unsplash License', 'attribution': 'Photo: A. Photographer / Unsplash'},
-                                                      {'file': 'unused.webp', 'kind': 'generated', 'source': 'some-model'}]))
         self.run_script('check-standalone.py', self.config)
+        (img / 'CREDITS.json').write_text(json.dumps([{'file': 'dock.webp', 'source': 'A. Photographer'}]))  # left by an older round
         self.run_script('assemble-standalone.py', self.config, '--draft')
         page = (self.out / 'round-01/index.html').read_text()
-        self.assertIn('Image credits', page)
-        self.assertIn('Photo: A. Photographer / Unsplash', page)
-        self.assertNotIn('unused.webp', page)
-        self.assertLess(page.index('id="r1-v01"'), page.index('id="r1-credits"'))
+        self.assertNotIn('credits', page.lower()); self.assertNotIn('Photographer', page)
+
+    def test_an_unfinished_direction_is_shown_live_and_never_reads_not_started(self):
+        """Both targets: at work, first screen on disk, then looked at; the watcher picks each change up."""
+        for tool, lab in (('design-lab/assemble-round.py', True), ('assemble-standalone.py', False)):
+            with self.subTest(lab=lab):
+                self.cfg['variants'] = {'01': 'One', '02': 'Two'}; self.cfg.update(ready=[], making=['01'])
+                config = self.cfg if lab else {k: v for k, v in self.cfg.items() if k != 'lab'}
+                self.config.write_text(json.dumps(config))
+                page = Path(self.cfg['lab']) / 'src/explorations/round-01.html' if lab else self.out / 'round-01/index.html'
+                row = lambda v: page.read_text().split(f'<span class="rd-n">{v}</span>')[1].split('</li>')[0]
+                self.run_script('watch-round.py', self.config, '--once')
+                self.assertIn('Being made now', row('01')); self.assertIn('Not started', row('02'))
+                self.assertNotIn('iframe', row('01'))
+                files = self.variant(lab=lab); files['css'].unlink()  # the screen is there, the rest is not
+                self.run_script('watch-round.py', self.config, '--once')
+                self.assertIn('See it as it is now, unfinished', row('01')); self.assertIn('<iframe', row('01'))
+                self.variant(lab=lab); config['ready'] = ['01']; self.config.write_text(json.dumps(config))
+                self.run_script('watch-round.py', self.config, '--once')
+                self.assertIn('href="#r1-v01"', row('01')); self.assertNotIn('unfinished', row('01'))
 
     def test_the_page_says_what_everything_is(self):
         """Both targets: every link of the overview and of a direction's head lands on something, a screen is named by
@@ -281,6 +286,20 @@ class AssemblyTests(unittest.TestCase):
                 self.assertEqual(page.count('data-lab-device="desktop"' if lab else 'data-window>'), 4)
         (self.base / 'PROGRESS.md').write_text('- Build: nearly there\n')
         self.run_script('assemble-standalone.py', self.config, '--draft', success=False)
+
+    def test_a_round_for_phone_and_desktop_leaves_the_sizes_to_the_lab(self):
+        self.cfg['devices'] = ['phone', 'desktop']; self.save(); self.variant(lab=True)
+        page = Path(self.cfg['lab']) / 'src/explorations/round-01.html'
+        self.run_script('design-lab/assemble-round.py', self.config, '--draft', success=False)  # no switch in this lab
+        switch = Path(self.cfg['lab']) / 'src/_lab/device/device.js'; switch.parent.mkdir(parents=True); switch.write_text('')
+        self.run_script('design-lab/assemble-round.py', self.config, '--draft')
+        self.assertIn('data-lab-device="phone" data-lab-devices="phone desktop"', page.read_text())
+        self.assertNotIn('--rd-col', page.read_text())
+        for wrong in (['phone', 'watch'], ['phone', 'phone']):
+            self.cfg['devices'] = wrong; self.save()
+            self.run_script('design-lab/assemble-round.py', self.config, '--draft', success=False)
+        self.cfg.update(devices=['desktop'], viewport={'width': 390, 'height': 844}); self.save()
+        self.run_script('design-lab/assemble-round.py', self.config, '--draft', success=False)
 
     def test_a_board_is_scaled_from_its_own_width(self):
         self.assertEqual(board_width('<div class="lab-board r1-v01 w-[1286px]"><p style="width:9px">', self.cfg), 1286)
@@ -312,8 +331,11 @@ class AssemblyTests(unittest.TestCase):
         frames = Path(self.cfg['lab']) / 'src/_lab/sheet/frames.js'; frames.parent.mkdir(parents=True); frames.write_text('')
         self.run_script('design-lab/assemble-round.py', self.config, '--draft')
         self.assertIn('drag its scrollbar', page.read_text())
+        frames.unlink(); frames = Path(self.cfg['lab']) / 'src/_lab/frame/frame.js'; frames.parent.mkdir(); frames.write_text('')
+        self.run_script('design-lab/assemble-round.py', self.config, '--draft')
+        self.assertIn('drag its scrollbar', page.read_text())
 
-    def test_lab_checker_reports_missing_credits_and_honours_single_screen_flow(self):
+    def test_lab_checker_asks_for_no_picture_source_and_honours_single_screen_flow(self):
         binary = self.base / 'bin'; binary.mkdir()
         yarn = binary / 'yarn'; yarn.write_text('#!/bin/sh\nexit 0\n'); yarn.chmod(0o755)
         env = {**os.environ, 'PATH': str(binary) + os.pathsep + os.environ['PATH']}
@@ -324,9 +346,6 @@ class AssemblyTests(unittest.TestCase):
         img = Path(self.cfg['lab']) / 'src/explorations/img'; img.mkdir()
         (img / 'dock.webp').write_bytes(b'webp')
         files['css'].write_text('.r1-v01 { background: url(img/dock.webp); }')
-        result = self.run_script('design-lab/check-round.py', self.config, '--draft', success=False, env=env)
-        self.assertIn('img/dock.webp has no entry in img/CREDITS.json', result.stdout)
-        (img / 'CREDITS.json').write_text(json.dumps([{'file': 'img/dock.webp', 'kind': 'generated'}]))
         self.run_script('design-lab/check-round.py', self.config, '--draft', env=env)
 
     def test_lab_checker_allows_only_the_marked_script(self):
@@ -475,29 +494,6 @@ class AssemblyTests(unittest.TestCase):
         result = self.run_script('design-lab/check-round.py', self.config, '--draft', success=False, env=env)
         self.assertIn('yarn links: exit 1', result.stdout)
         self.assertIn('round-01.html: a frame shows null', result.stdout)
-
-    def test_credits_cover_subfolders_and_encoded_names_and_bind_final_assembly(self):
-        self.cfg.update({'variants': {'01': 'One'}, 'screens': [['2', 'Today', 'compare-today']],
-                         'content_specs': {'2': ['Hello Sam']}}); self.save()
-        files = self.hero('01')
-        img = self.out / 'img'; (img / 'stock').mkdir(parents=True)
-        (img / 'stock/shelf.png').write_bytes(b'png'); (img / 'my shelf.png').write_bytes(b'png')
-        files['board'].write_text('<article class="r1-v01"><img src="../../img/stock/shelf.png" alt=""><img src="../../img/my%20shelf.png" alt=""></article>')
-        (img / 'CREDITS.json').write_text('[]')
-        result = self.run_script('check-standalone.py', self.config, '--final', success=False)
-        self.assertIn('img/stock/shelf.png has no entry', result.stdout)
-        self.assertIn('img/my shelf.png has no entry', result.stdout)
-        result = self.run_script('assemble-standalone.py', self.config, '--final', success=False)
-        self.assertIn('has no entry in img/CREDITS.json', result.stderr)
-        (img / 'CREDITS.json').write_text(json.dumps([
-            {'file': 'stock/shelf.png', 'kind': 'stock', 'attribution': 'Photo: A. Photographer / Unsplash',
-             'link': 'https://unsplash.com/@a?utm_source=test&utm_medium=referral'},
-            {'file': 'my shelf.png', 'kind': 'owner'}]))
-        self.run_script('check-standalone.py', self.config, '--final')
-        self.run_script('assemble-standalone.py', self.config, '--final')
-        page = (self.out / 'round-01/index.html').read_text()
-        self.assertIn('href="https://unsplash.com/@a?utm_source=test&amp;utm_medium=referral"', page)
-        self.assertIn('<code>my shelf.png</code>', page)
 
     def test_resume_checks_bytes_not_done_flags_and_preserves_user_work(self):
         state = self.base / 'process/round-1/run-state.json'

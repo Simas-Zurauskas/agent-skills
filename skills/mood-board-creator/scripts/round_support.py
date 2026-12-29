@@ -80,18 +80,23 @@ def relocate_html(source, base):
 
 
 class TextHTML(HTMLParser):
+    # Tags that sit inside a sentence: "<u>soon</u>." reads "soon.", any other tag separates words.
+    INLINE = frozenset('a abbr b bdi cite code del em i ins mark q s small span strong sub sup u wbr'.split())
+
     def __init__(self):
         super().__init__()
         self.text, self.hidden = [], 0
     def handle_starttag(self, tag, attrs):
         if tag in ('script', 'style', 'head'): self.hidden += 1
+        if tag not in self.INLINE: self.text.append(' ')
         fields = dict(attrs)
         if not self.hidden and tag == 'input' and fields.get('type', 'text').lower() not in ('hidden', 'password', 'checkbox', 'radio', 'file'):
-            self.text.append(fields.get('value') or fields.get('placeholder') or '')
+            self.text.append(f" {fields.get('value') or fields.get('placeholder') or ''} ")
         if not self.hidden and tag == 'textarea' and fields.get('placeholder'):
-            self.text.append(fields['placeholder'])
+            self.text.append(f" {fields['placeholder']} ")
     def handle_endtag(self, tag):
         if tag in ('script', 'style', 'head'): self.hidden = max(0, self.hidden - 1)
+        if tag not in self.INLINE: self.text.append(' ')
     def handle_data(self, data):
         if not self.hidden: self.text.append(data)
 
@@ -120,7 +125,7 @@ def content_issues(cfg, config_path, screen_path, required=False):
             continue
         parser = TextHTML()
         parser.feed(path.read_text())
-        text = normalize(' '.join(parser.text))
+        text = normalize(''.join(parser.text))
         issues.extend(f'screen {number}: missing content {value!r}' for value in required if normalize(value) not in text)
     return issues
 
@@ -128,7 +133,12 @@ def content_issues(cfg, config_path, screen_path, required=False):
 def publication_ids(cfg, argv):
     """The lead's completed assignments, separate from files still being written."""
     if '--ready' not in argv:
-        return None
+        if 'ready' not in cfg or '--draft' not in argv:
+            return None
+        ids = cfg['ready']
+        if not isinstance(ids, list) or len(set(ids)) != len(ids) or any(item not in cfg['variants'] for item in ids):
+            raise ValueError('"ready" requires a list of unique declared variant IDs')
+        return set(ids)
     if '--draft' not in argv or '--final' in argv or '--preview' in argv:
         raise ValueError('--ready is only valid for shared --draft assembly')
     at = argv.index('--ready') + 1
@@ -161,70 +171,6 @@ def flow_pairs(cfg):
         return [tuple(pair) for pair in cfg['flow']]
     screens = [n for n, *_ in cfg['screens']]
     return list(zip(screens, screens[1:] + screens[:1])) if len(screens) > 1 else []
-
-
-IMAGE_REF = re.compile(r'img/([\w.%/-]+\.(?:jpe?g|png|webp|avif|gif|svg|mp4|webm))', re.I)  # pictures and films
-
-
-def image_refs(texts):
-    """Picture and film names in img/ (subfolders included, %-escapes decoded) that any of these HTML or CSS sources references."""
-    return sorted({unquote(name) for text in texts for name in IMAGE_REF.findall(text)})
-
-
-def load_credits(img_dir):
-    """img/CREDITS.json: a list of entries, one per image, each with at least "file". None when absent."""
-    path = Path(img_dir) / 'CREDITS.json'
-    if not path.is_file():
-        return None
-    entries = json.loads(path.read_text(encoding='utf-8'))
-    if not isinstance(entries, list) or not all(isinstance(e, dict) and isinstance(e.get('file'), str) and e['file'] for e in entries):
-        raise ValueError(f'{path}: expected a list of entries, each with a "file"')
-    return entries
-
-
-def credited_name(entry):
-    """An entry's file as the name inside img/, or its URL for a hotlinked image."""
-    value = entry['file']
-    return value if urlsplit(value).scheme else value.rsplit('img/', 1)[-1].lstrip('/')
-
-
-def credit_issues(img_dir, texts):
-    """Every referenced img/ file needs an entry in img/CREDITS.json."""
-    names = image_refs(texts)
-    if not names:
-        return []
-    try:
-        entries = load_credits(img_dir)
-    except (ValueError, json.JSONDecodeError) as error:
-        return [str(error)]
-    credited = {credited_name(e) for e in entries or []}
-    return [f'img/{name} has no entry in img/CREDITS.json' for name in names if name not in credited]
-
-
-def credits_html(img_dir, texts, section_class, title_class, section_id):
-    """The page's closing credits list: entries for images these sources use. Empty without CREDITS.json."""
-    try:
-        entries = load_credits(img_dir)
-    except (ValueError, json.JSONDecodeError):
-        entries = None
-    if not entries:
-        return ''
-    joined = '\n'.join(texts)
-    names = set(image_refs(texts))
-    used = [e for e in entries if (credited_name(e) in joined if urlsplit(e['file']).scheme
-                                   else credited_name(e) in names)]
-    if not used:
-        return ''
-    kinds = {'generated': 'Generated', 'stock': 'Stock photo', 'owner': "Owner's image", 'rendered': 'Rendered for this round'}
-    def line(e):
-        parts = [kinds.get(e.get('kind'), str(e.get('kind') or 'Image')), e.get('attribution') or e.get('source'), e.get('licence')]
-        text = html.escape(', '.join(str(p) for p in parts if p))
-        if e.get('link'):
-            text += f' (<a href="{html.escape(e["link"], quote=True)}">profile</a>)'
-        return f'<li><code>{html.escape(credited_name(e))}</code>: {text}</li>'
-    items = '\n'.join('        ' + line(e) for e in used)
-    return (f'    <section class="{section_class}" id="{section_id}">\n'
-            f'      <h2 class="{title_class}">Image credits</h2>\n      <ul>\n{items}\n      </ul>\n    </section>\n')
 
 
 def stale_previews(folder, pattern, declared):

@@ -53,9 +53,8 @@ Images: your own pictures go in <img folder> as rR-vNN-<name>; use no other file
 your card lists it. Allowed sources: <the image policy from PLAN.md>.
 Preview: <command>, <URL>. Screenshots to: <folder>. Notes: <P>/round-R/vNN/notes.md.
 Checks, last: <screen capture with --verify --strings>; <UC check.mjs --quick>.
-Return: your files, the screenshots you opened, the best earlier version if you prefer it, a
-credit entry for each picture you made or added (file, kind, source, licence), the check
-results, known_issues and the weakest thing left. No praise.
+Return: your files, the screenshots you opened, the best earlier version if you prefer it, the
+check results, known_issues and the weakest thing left. No praise and no list of picture sources.
 ```
 
 The two lines that ask for more stay in the message itself. Anthropic's guide for Claude Opus 5.6 says the model

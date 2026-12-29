@@ -1,4 +1,4 @@
-/* mood-board-creator — the round page (standalone target). Marks the current round tab, and makes the phones
+/* mood-board-creator — the round page (standalone target). Makes the list of rounds a menu, and makes the phones
    behave like the Design Lab's: a wheel over a phone scrolls the PAGE (phone.js inside each screen sends it up —
    no scroll traps) until the screen is clicked: then the wheel is its own until the pointer leaves. Each screen says
    how far it scrolls; that stands beside its name, and one that scrolls gets a scrollbar. Dragging scrolls inside
@@ -8,10 +8,32 @@
    Chromium ignores loading="lazy" on file:// and would load every phone at once. Without IntersectionObserver,
    all load. */
 (() => {
-  const here = location.pathname.replace(/index\.html$/, '');
-  for (const a of document.querySelectorAll('.mb-tabs a[href]')) {
-    const target = new URL(a.getAttribute('href'), location.href).pathname.replace(/index\.html$/, '');
-    if (target === here) a.setAttribute('aria-current', 'page');
+  // the list of rounds becomes a menu under one button that names the round you are on
+  const nav = document.querySelector('.mb-tabs');
+  const rounds = [...(nav?.querySelectorAll('a[href]') ?? [])];
+  const page = (href) => new URL(href, location.href).pathname.replace(/index\.html$/, '');
+  const here = rounds.find((a) => page(a.getAttribute('href')) === page(location.href));
+  here?.setAttribute('aria-current', 'page');
+  if (nav && 'popover' in nav) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'mb-menu-button';
+    button.setAttribute('aria-label', here ? `Rounds: ${here.textContent}` : 'Rounds');
+    button.innerHTML = '<span></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
+    button.firstElementChild.textContent = here?.textContent ?? 'Rounds';
+    nav.id ||= 'mb-rounds';
+    nav.popover = 'auto';
+    button.setAttribute('popovertarget', nav.id);
+    nav.before(button);
+    nav.addEventListener('toggle', (e) => { if (e.newState === 'open') (here ?? rounds[0])?.focus(); });
+    nav.addEventListener('keydown', (e) => {
+      const at = rounds.indexOf(document.activeElement);
+      const to = { ArrowDown: at + 1, ArrowUp: at - 1, Home: 0, End: rounds.length - 1 }[e.key];
+      if (to === undefined) return;
+      e.preventDefault();
+      rounds.at(to % rounds.length)?.focus();
+    });
+    addEventListener('pagehide', () => nav.hidePopover());
   }
 
   const waiting = [...document.querySelectorAll('iframe[data-src]')];
@@ -28,7 +50,8 @@
   } else waiting.forEach(load);
 
   const frames = () => [...document.querySelectorAll('iframe')];
-  const ARROWS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18M7 8l5-5 5 5M7 16l5 5 5-5"/></svg>';
+  const SIGN = 'Scrolls: click the screen, then scroll';
+  const MOUSE = '<svg viewBox="0 0 18 14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="0.9" y="0.9" width="8" height="12.2" rx="4"/><path d="M4.9 3.6v2.2M12.6 5.4l2.2 2.4 2.2-2.4"/></svg>';
   const parts = new WeakMap(); // figure → { mark, rail, thumb, hint, top, view, full }
   const post = (figure, message) => figure.querySelector('iframe').contentWindow.postMessage(message, '*');
   const add = (tag, className, parent) => { const el = document.createElement(tag); el.className = className; parent.append(el); return el; };
@@ -39,7 +62,6 @@
       if (!f) continue;
       f.toggleAttribute('data-inside', on);
       post(f, { mb: 'inside', on });
-      parts.get(f).hint.textContent = on ? 'Scrolling inside. Move the pointer out to stop' : 'Click, then scroll inside';
     }
     live = figure;
   };
@@ -48,11 +70,15 @@
     const device = figure.querySelector('.mb-frame');
     const mark = document.createElement('span');
     mark.className = 'mb-extent';
+    mark.setAttribute('role', 'img');
+    mark.setAttribute('aria-label', SIGN);
+    mark.title = SIGN;
+    mark.innerHTML = MOUSE;
     figure.querySelector('figcaption a').after(mark);
     const rail = add('div', 'mb-rail', device);
     rail.setAttribute('aria-hidden', 'true');
     const p = { mark, rail, thumb: add('i', '', rail), hint: add('p', 'mb-hint', device), top: 0, view: 1, full: 1 };
-    p.hint.textContent = 'Click, then scroll inside';
+    p.hint.textContent = 'Click, then scroll';
     parts.set(figure, p);
     device.addEventListener('pointerleave', () => live === figure && setLive(null));
     rail.addEventListener('pointerdown', (e) => {
@@ -74,9 +100,6 @@
     const scrolls = p.full > p.view;
     if (!scrolls && live === figure) setLive(null);
     figure.dataset.extent = scrolls ? 'scrolls' : 'fits';
-    const screens = (p.full / p.view).toFixed(1).replace(/\.0$/, '');
-    const text = !scrolls ? 'Fits the frame' : screens === '1' ? 'Scrolls a little' : `Scrolls, ${screens} screens`;
-    if (p.mark.textContent !== text) p.mark.innerHTML = (scrolls ? ARROWS : '') + text;
     const size = Math.max(0.08, p.view / p.full);
     p.thumb.style.height = `${size * 100}%`;
     p.thumb.style.top = `${(p.top / Math.max(1, p.full - p.view)) * (1 - size) * 100}%`;

@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Standalone target: assemble <out>/round-RR/index.html from round.json — a self-contained static page (no build):
-the overview, one section per variant (its board inlined above its phones), one compare strip per screen, round tabs.
+the overview, one section per variant (its board inlined above its phones), one compare strip per screen, a menu of the rounds.
 With "stage": "concepts" each section is a tile above its first screen, the status reads Concept, and that
 screen's strip ("All concepts") follows the overview. Phones load near the viewport (data-src and assets/moodboard.js).
-When <out>/img/CREDITS.json exists, a credits list for the images in use closes the page.
+A direction still being made is shown too: its unfinished first screen, live, from the moment the file exists.
 The overview (PROGRESS.md beside round.json, then "about", "state", "cut" and "ask" from round.json) is the first section;
 --draft with no variants yet publishes it alone.
 Also writes <out>/index.html (opens the latest round) and copies the skill's page assets into <out>/assets/.
@@ -16,8 +16,7 @@ Every run but --preview deletes the preview of a candidate moved to the round's 
 Layout: <out>/round-RR/vNN/{head.html, style.css, board.html, screen-<n>.html}, <out>/img/."""
 import html, json, os, re, sys
 from pathlib import Path
-from round_support import (atomic_write, relocate_html, content_issues, stage, publication_ids, credits_html,
-                           credit_issues, remove_cut_previews)
+from round_support import (atomic_write, relocate_html, content_issues, stage, publication_ids, remove_cut_previews)
 from round_page import canvas, caption, compare_html, direction_html, is_wide, overview_html, page_css
 if len(sys.argv) < 2 or sys.argv[1] in ('-h', '--help') or sys.argv[-1] == '--preview':
     print(__doc__); sys.exit(2)
@@ -47,8 +46,6 @@ if '--final' in sys.argv:
     issues = [f'V{v}: incomplete file set' for v in missing]
     for v in present:
         issues += [f'V{v}: {issue}' for issue in content_issues(cfg, sys.argv[1], lambda n: f'{RD}/v{v}/screen-{n}.html', required=True)]
-        issues += [f'V{v}: {issue}' for issue in credit_issues(f'{OUT}/img', [open(f'{RD}/v{v}/{f}', encoding='utf-8').read() for f in
-                   ['board.html', 'style.css'] + [f'screen-{n}.html' for n, *_ in cfg['screens']]])]
     if issues: sys.exit('Final assembly refused:\n' + '\n'.join(issues))
 if preview and missing:
     sys.exit(f'Preview V{preview}: incomplete file set')
@@ -73,16 +70,15 @@ for v in present:
     heads.append(read(f'{RD}/v{v}/head.html').strip())
     heads.append(f'<link rel="stylesheet" href="v{v}/style.css">')
 rounds = sorted({d.name for d in Path(OUT).glob('round-*') if d.is_dir() and re.fullmatch(r'round-\d\d', d.name)} | {f'round-{R:02d}'})
-tabs = '\n'.join(f'      <a href="../{d}/index.html">Round {int(d[6:])}</a>' for d in rounds)
+tabs = '\n'.join(f'      <a href="../{d}/index.html">Round {int(d[6:])}</a>' for d in reversed(rounds))
 sections = [direction_html(cfg, v, 'mb-section', 'mb-fit', 'mb-row', board(v), read(f'{RD}/v{v}/board.html'),
                            [figure(v, n) for n, *_ in cfg['screens']]) for v in present]
 compare = [] if preview else [compare_html(cfg, label, cid, len(present), 'mb-section', 'mb-grid', [figure(v, n, True) for v in present])
                               for n, label, cid in cfg['screens'] if present]
 title = f'{cfg.get("project", "Moodboards")} · Round {R}' + (f' · preview V{preview}' if preview else '')
 started = {v for v in cfg['variants'] if os.path.isdir(f'{RD}/v{v}') and os.listdir(f'{RD}/v{v}')}
-overview = '' if preview else overview_html(cfg, sys.argv[1], present, started, 'mb-section')
-used = [read(f'{RD}/v{v}/{f}') for v in present for f in ['board.html', 'style.css'] + [f'screen-{n}.html' for n, *_ in cfg['screens']]]
-credits = '' if preview else credits_html(f'{OUT}/img', used, 'mb-section rd-sec mb-credits', 'mb-title', f'r{R}-credits')
+unfinished = {v: f for v in missing for n, *_ in cfg['screens'][:1] if os.path.isfile(f'{RD}/{(f := f"v{v}/screen-{n}.html")}')}
+overview = '' if preview else overview_html(cfg, sys.argv[1], present, started, 'mb-section', unfinished=unfinished)
 body = [*compare, *sections] if concepts else [*sections, *compare]
 page = f'''<!doctype html>
 <html lang="en">
@@ -102,7 +98,7 @@ page = f'''<!doctype html>
   </header>
   <main class="mb-body rd-page">
 {overview}{chr(10).join(part.rstrip(chr(10)) for part in body if part)}
-{credits}  </main>
+  </main>
   <script src="../assets/moodboard.js"></script>
 </body>
 </html>
@@ -120,7 +116,7 @@ if not preview:
     for f in os.listdir(RD):
         if f in {f'preview-v{v}.html' for v in cfg['variants']} and '--keep-previews' not in sys.argv and '--draft' not in sys.argv: os.remove(f'{RD}/{f}')
     remove_cut_previews(RD, r'preview-v(\d+)\.html', cfg, sys.argv[1])
-    # every earlier round's page gets the new tab list too, so each round links to every other
+    # every earlier round's page gets the new list too, so each round links to every other
     nav = re.compile(r'(<nav class="mb-tabs" aria-label="Rounds">\n).*?(\n    </nav>)', re.S)
     for d in rounds:
         p2 = f'{OUT}/{d}/index.html'

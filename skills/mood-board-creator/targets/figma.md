@@ -45,7 +45,7 @@ owner's other content alone.
 - Screens are components and the compare page is their instances, so a repair shows everywhere.
 - Images go in through `upload_assets` (PNG, JPG, GIF, WebP or SVG, up to 10 MB each and 60 per call; an SVG
   becomes editable vectors) `[vendor]`, rendered here, or from stock or a generator as [images.md](../references/images.md) says, not
-  through Figma's own `generate_image`. The board's credit caption is a text layer.
+  through Figma's own `generate_image`.
 - `save_file_version` once at draft and once at final. Owner feedback comes as comments: read them with
   `get_comments`; resolve a thread only when the owner asks.
 
