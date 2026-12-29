@@ -6,7 +6,6 @@ import os
 from pathlib import Path
 import re
 import tempfile
-import time
 from urllib.parse import unquote, urljoin, urlsplit, urlunsplit
 
 
@@ -109,8 +108,11 @@ def content_issues(cfg, config_path, screen_path, required=False):
     normalize = lambda value: ' '.join(value.translate(str.maketrans('‘’“”', '\'\'""')).split())
     for number, *_ in cfg['screens']:
         required = spec.get(str(number))
+        if isinstance(required, dict):  # {"show": […], "rest": […]}: check-strings.mjs tells the two apart on the render
+            parts = [required.get(key, []) for key in ('show', 'rest')]
+            required = [s for part in parts for s in part] if all(isinstance(part, list) for part in parts) else None
         if not isinstance(required, list) or not required or not all(isinstance(s, str) and s.strip() for s in required):
-            issues.append(f'screen {number}: content_specs requires a nonempty string list')
+            issues.append(f'screen {number}: content_specs requires a nonempty string list, or "show" and "rest" lists')
             continue
         path = Path(screen_path(number))
         if not path.is_file():
@@ -146,16 +148,11 @@ def review_status(cfg, variant):
 
 
 def stage(cfg):
-    """"concepts" (one hero screen and a tile per candidate) or "build" (the default)."""
+    """"concepts" (the first screen and a tile per direction) or "build" (the default)."""
     value = cfg.get('stage', 'build')
     if value not in ('concepts', 'build'):
         raise ValueError('stage must be "concepts" or "build"')
     return value
-
-
-def status_label(cfg, variant):
-    """The label over a direction's section: Concept at the concepts stage, else Draft or Reviewed."""
-    return 'Concept' if stage(cfg) == 'concepts' else review_status(cfg, variant).title()
 
 
 def flow_pairs(cfg):
@@ -166,11 +163,11 @@ def flow_pairs(cfg):
     return list(zip(screens, screens[1:] + screens[:1])) if len(screens) > 1 else []
 
 
-IMAGE_REF = re.compile(r'img/([\w.%/-]+\.(?:jpe?g|png|webp|avif|gif|svg))', re.I)
+IMAGE_REF = re.compile(r'img/([\w.%/-]+\.(?:jpe?g|png|webp|avif|gif|svg|mp4|webm))', re.I)  # pictures and films
 
 
 def image_refs(texts):
-    """File names in img/ (subfolders included, %-escapes decoded) that any of these HTML or CSS sources references."""
+    """Picture and film names in img/ (subfolders included, %-escapes decoded) that any of these HTML or CSS sources references."""
     return sorted({unquote(name) for text in texts for name in IMAGE_REF.findall(text)})
 
 
@@ -218,7 +215,7 @@ def credits_html(img_dir, texts, section_class, title_class, section_id):
                                    else credited_name(e) in names)]
     if not used:
         return ''
-    kinds = {'generated': 'Generated', 'stock': 'Stock photo', 'owner': "Owner's image"}
+    kinds = {'generated': 'Generated', 'stock': 'Stock photo', 'owner': "Owner's image", 'rendered': 'Rendered for this round'}
     def line(e):
         parts = [kinds.get(e.get('kind'), str(e.get('kind') or 'Image')), e.get('attribution') or e.get('source'), e.get('licence')]
         text = html.escape(', '.join(str(p) for p in parts if p))
@@ -228,66 +225,6 @@ def credits_html(img_dir, texts, section_class, title_class, section_id):
     items = '\n'.join('        ' + line(e) for e in used)
     return (f'    <section class="{section_class}" id="{section_id}">\n'
             f'      <h2 class="{title_class}">Image credits</h2>\n      <ul>\n{items}\n      </ul>\n    </section>\n')
-
-
-def progress_html(config_path, section_class, title_class, section_id):
-    """The owner's progress list, first on the round page: one row per "- <stage>: <state>. <files>" line of the
-    PROGRESS.md beside round.json. The files stay out of the page. Empty without that file."""
-    path = Path(config_path).resolve().parent / 'PROGRESS.md'
-    if not path.is_file():
-        return ''
-    rows = []
-    for line in path.read_text(encoding='utf-8').splitlines():
-        if m := re.match(r'\s*[-*]\s+(.+)', line):
-            name, _, state = m[1].partition(': ')
-            state = re.split(r'\.(?:\s|$)', state, maxsplit=1)[0].strip()
-            rows.append(f'        <li style="display:flex;justify-content:space-between;gap:32px;padding:8px 0;border-top:1px solid #8884">'
-                        f'<span>{html.escape(name.strip())}</span><strong>{html.escape(state)}</strong></li>')
-    if not rows:
-        raise ValueError(f'{path}: no "- <stage>: <state>" line, so the owner would see no progress')
-    return (f'    <section class="{section_class}" id="{section_id}">\n      <h2 class="{title_class}">Progress</h2>\n'
-            f'      <p>Updated {time.strftime("%Y-%m-%d %H:%M", time.localtime(path.stat().st_mtime))}</p>\n'
-            f'      <ul style="list-style:none;margin:16px 0 0;padding:0;width:min(720px,80vw);font-size:16px;line-height:24px">\n'
-            + '\n'.join(rows) + '\n      </ul>\n    </section>\n')
-
-
-def viewport_css(cfg, target):
-    """Optional product viewport; legacy phone layouts keep their existing CSS.
-
-    Wider screens stack at native size in each direction and compare in pairs.
-    These round-local overrides do not rewrite shared or user-owned lab styles.
-    """
-    viewport = cfg.get('viewport')
-    if viewport is None:
-        return ''
-    width, height = viewport.get('width'), viewport.get('height')
-    if any(type(n) is not int or n < 200 or n > 4000 for n in (width, height)):
-        raise ValueError('viewport requires integer width/height between 200 and 4000')
-    lab = target == 'lab'
-    scope = '.lab-sheet' if lab else '.mb-page'
-    frame = '.phone-frame' if lab else '.mb-frame'
-    row = '.lab-row' if lab else '.mb-row'
-    fit = '.lab-sheet-fit' if lab else '.mb-fit'
-    grid = '.lab-sheet-grid' if lab else '.mb-grid'
-    container = 'lab-sheet' if lab else 'mb'
-    wide = width > 600
-    block = max(1286, width + 12) if wide else len(cfg['screens']) * (width + 12) + (len(cfg['screens']) - 1) * 40
-    compare = 2 * (width + 12) + 24 if wide else 5 * (width + 12) + 96
-    rules = [f'{scope} {frame}, {scope} {frame} > iframe {{ width:{width}px; height:{height}px; max-width:none; }}',
-             f'{scope} {frame} {{ border-radius:{8 if wide else 36}px; box-sizing:content-box; }}',
-             f'{scope} {fit} {{ zoom:1; }}',
-             f'{scope} {grid} {{ width:{compare}px; zoom:0.4; }}']
-    if wide:
-        rules.append(f'{scope} {row} {{ flex-direction:column; gap:80px; }}')
-    previous = 1
-    for zoom in (0.86, 0.72, 0.6, 0.48, 0.36, 0.24):
-        rules.append(f'@container {container} (width < {int(block * previous + 80)}px) {{ {scope} {fit} {{ zoom:{zoom}; }} }}')
-        previous = zoom
-    # Fit the lower bound of each interval, not its upper bound: otherwise an
-    # 800px window gets a strip sized for 900px and clips the first direction.
-    for upper, lower in ((1200, 900), (900, 600), (600, 400), (400, 240)):
-        rules.append(f'@container {container} (width < {upper}px) {{ {scope} {grid} {{ zoom:{round((lower - 80) / compare, 4)}; }} }}')
-    return '<style>\n' + '\n'.join(rules) + '\n</style>'
 
 
 def stale_previews(folder, pattern, declared):

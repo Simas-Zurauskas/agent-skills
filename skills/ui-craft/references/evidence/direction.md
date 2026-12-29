@@ -2,7 +2,9 @@
 
 One row per sourced claim in [../direction.md](../direction.md), in the order the claims appear. "Saved copy" is
 a path relative to the research archive, which is not part of this repository. "v4 lessons" is
-[../lessons.md](../lessons.md) as it stood in v4.
+the lessons file of version 4, kept in the archive; [../lessons.md](../lessons.md) now holds the same trials in shorter
+form.
+Rows keyed V01 to V07 point to notes in `references/research/2026-12-visual/`.
 
 ## The brief
 
@@ -16,6 +18,7 @@ a path relative to the research archive, which is not part of this repository. "
 | A reference is the single biggest fix: Velox "The biggest single fix is the reference"; Figma's step 3 "Attach a reference image or frame"; Subframe "Give it a reference: a screenshot or a Figma frame" | converged | Practitioner and vendor advice across tools, 2026 | Velox, "How to vibe code a website that doesn't look vibe coded", 2026-11-02, https://veloxthemes.com/blog/how-to-vibe-code-a-website; Figma, "AI design prompts", 2026-08, https://www.figma.com/resource-library/ai-design-prompts; Subframe, "How to use Claude Code for frontend design", 2026, https://www.subframe.com/tips/claude-code-frontend-design | 01 section 2.4: velox-vibe-code-website, figma-ai-design-prompts, subframe-claude-code-fe | `sources/A/velox-vibe-code-website.md`, `sources/A/figma-ai-design-prompts.md`, `sources/A/subframe-claude-code-fe.md` |
 | Take a reference's system, not its layout: prompted for a weather app, Make Designs returned designs that "felt very similar to Apple's first-party app", because new example screens "we simply didn't vet carefully enough. A few of those assets were similar to aspects of real world applications" | vendor | Figma's own account of its 2024 feature; the rule (system, not layout) is note 04's reading | Figma, "Inside Figma: a retrospective on Make Designs", 2024-07, https://www.figma.com/blog/inside-figma-a-retrospective-on-make-designs/ | 04 D-88 | `sources/D/jordan-figma-makedesigns-retro.md` |
 | AI companies' products are visual references only for AI products (stated here as a pointer; the rule's home is working.md, Products whose subject is AI) | practice | The skill owner's standing rule, 2026-12, after earlier rounds; no external measurement | Owner rule given to every v5 writer | none | none |
+| Pictures of the level: past picks, rejects, strong products | practice | Practitioners agree; no controlled test found | The rounds and vendor guidance, 2026-12-28 | V06 f5 | `../research/2026-12-visual/06-process.md` |
 
 ## The scene
 
@@ -45,6 +48,14 @@ a path relative to the research archive, which is not part of this repository. "
 | Citing sources went with more creative ideas, "but conceptually closer rather than farther sources appear more beneficial"; a 1-unit rise in the most distant source predicted a 0.33 drop in the log-odds of shortlisting, with wide uncertainty | measured | Hundreds of concepts (analysed by their text) across a dozen challenges on one web innovation platform | Chan, Dow, Schunn, "Do the best design ideas (really) come from conceptually distant sources of inspiration?", 2014-09, https://doi.org/10.1016/j.destud.2014.08.001 | 03 f9, chan-analogy-distance | `sources/C/chan-analogy-distance.md` |
 | Name specific sources: abeto's references were "videos by YouTuber 'Kira Sensei'" and friends' trip photos | practice | One studio, one project | "Messenger case study by abeto", 2026-01-15, https://www.awwwards.com/messenger.html | 03 f5, M2, abeto-messenger-interview | `sources/C/abeto-messenger-interview.md` |
 | Icon library "had 108 icons, and the site was using only nine of them"; the guide set the display face "as large as 90px", the website "capped display type at around 60px" | practice | One studio rebuilding its own site with Claude | Bits & Letters, "How Claude and I rebuilt B&L's website", 2026-10-24, https://bitsandletters.com/ideas/how-claude-and-i-rebuilt-bnl-website | 02 BL, M4 | `sources/B/case-bitsandletters.md` |
+
+## The carrier
+
+| Claim (with its exact figure) | Mark | Scope | Source: title, date, URL | Note and key | Saved copy |
+| --- | --- | --- | --- | --- | --- |
+| Choose the carrier before any style; one such thing carried the first screen in the designs people kept | practice | One owner's rounds; one judge; several things changed together. "People" is one owner; the same was seen on live sites | One owner's design rounds, read 2026-12-28 | V01 f2 to f5; V02 f1 | `../research/2026-12-visual/01-kept-and-rejected-rounds.md` |
+| Check it can be made at full quality from what exists | practice | Judgement; drawn objects in CSS lost where rendered ones were picked | One owner's design rounds, read 2026-12-28 | V01 f15, f16 | `../research/2026-12-visual/01-kept-and-rejected-rounds.md` |
+| An ornament that could sit on any site is not a carrier | practice | Judgement. Counter-example: the owner's favourite page is led by an abstract sculpture | One owner's design rounds, read 2026-12-28 | V01 f25 | `../research/2026-12-visual/01-kept-and-rejected-rounds.md` |
 
 ## The central idea
 
@@ -82,6 +93,8 @@ a path relative to the research archive, which is not part of this repository. "
 | Always offer "plain category standard, done well" | practice | Carried from v4 | v4 direction.md step 6 | v4 03-community-skills (Impeccable's "category standard, played straight") | `../research/2026-11/03-community-skills.md` |
 | Concept images: "Generate exactly three independent images"; frames by target: mobile app `390 x 844`, desktop app or SaaS `1440 x 1024`, landing or marketing page "`1440` wide and scrollable"; vary "structure, interaction, hierarchy, and emphasis before varying brand style"; compare "the same viewport and the same interaction state" | vendor | OpenAI's product-design plugin skills | OpenAI product-design plugin: ideate, image-to-code, design-qa, live, https://github.com/openai/plugins/tree/main/plugins/product-design/skills | 01 openai-pd-ideate, openai-pd-image-to-code, openai-pd-design-qa | `sources/A/openai-pd-ideate.md`, `sources/A/openai-pd-image-to-code.md`, `sources/A/openai-pd-design-qa.md` |
 | No independent comparison of comp-led against code-led building was found | practice | The research note's search, 2026-12 | Impeccable README and skill source, https://github.com/pbakaus/impeccable | 02 IMP, M8 | `sources/B/impeccable/` |
+| Ideas first, then references | practice | Judgement from an earlier note that references shown first narrow ideas (N = 60) | The rounds and vendor guidance, 2026-12-28 | V06 f4 | `../research/2026-12-visual/06-process.md` |
+| Vary the carrier first, then the kind of look | practice | Six builds and one owner's look-alike rounds | Survey and test builds, 2026-12-28 | V02 f2; V01 f22 | `../research/2026-12-visual/02-range-of-looks.md` |
 
 ## Choosing
 

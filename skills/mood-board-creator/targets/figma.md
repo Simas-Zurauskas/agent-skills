@@ -1,10 +1,10 @@
 # The Figma target
 
-`--target figma` builds the round as native, editable Figma nodes; rasters appear only as image fills where the
-brief asks for an image. It is not an HTML import, and the Workflow scripts reject it. Read Figma's `figma-use`
+`--target figma` builds the round as native, editable Figma nodes; rasters appear only as image fills where a
+card's picture is an image. It is not an HTML import, and the Workflow scripts reject it. Read Figma's `figma-use`
 skill before any `use_figma` call, and `figma-create-new-file` when the round needs a new file.
 
-## Pre-flight, before any research or proposal
+## Pre-flight, before the round
 
 `whoami` for the plan and your seat on the team that owns the file; `create_session` with the file key; then
 `figma.listAvailableFontsAsync()` through `use_figma`, where every face the cards name must appear. Fonts must
@@ -30,8 +30,8 @@ If the plan is Starter, the seat is View or Collab, edit access is missing, or a
 
 ## Who writes
 
-Builders return node and layout specifications and asset paths, not canvas edits ([SKILL.md](../SKILL.md),
-Rules that hold). Write file, page, frame and node ids into `P/round-R/run-state.json` as soon as they exist. On
+Builders make their picture as a file, and return it with node and layout specifications, not canvas edits
+([SKILL.md](../SKILL.md), Rules that hold in every round); the lead writes the canvas. Write file, page, frame and node ids into `P/round-R/run-state.json` as soon as they exist. On
 resume, inspect those ids before creating nodes, update owned nodes instead of duplicating a round, and leave the
 owner's other content alone.
 
@@ -44,14 +44,15 @@ owner's other content alone.
 - One small variable collection per direction (colour roles, type sizes, radius, spacing), bound to its screens.
 - Screens are components and the compare page is their instances, so a repair shows everywhere.
 - Images go in through `upload_assets` (PNG, JPG, GIF, WebP or SVG, up to 10 MB each and 60 per call; an SVG
-  becomes editable vectors) `[vendor]`, from WaveSpeed or stock as [images.md](../references/images.md) says, not
+  becomes editable vectors) `[vendor]`, rendered here, or from stock or a generator as [images.md](../references/images.md) says, not
   through Figma's own `generate_image`. The board's credit caption is a text layer.
 - `save_file_version` once at draft and once at final. Owner feedback comes as comments: read them with
   `get_comments`; resolve a thread only when the owner asks.
 
-**The concepts stage:** one hero frame and one tile frame per candidate, in its Section. For the distance check
-([directions.md](../references/directions.md)), the hero frame's greyscale screenshot is its `structure` image and
-the tile frame's its `style` image. At build, add the other screens and grow the tile into the board.
+**The concepts stage:** one frame for the first screen and one tile frame per direction, in its Section. For a
+`thorough` round's distance check ([thorough.md](../references/thorough.md)), the screen frame's greyscale
+screenshot is its `structure` image and the tile frame's its `style` image. At build, add the other screens and
+grow the tile into the board.
 
 ## Evidence
 

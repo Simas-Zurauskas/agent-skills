@@ -32,9 +32,10 @@ instead of long tables. Written before the build, then corrected to what was bui
 
 ### Direction
 
-<!-- 150 to 250 words. Who it is for and the moment they use it. The source in the subject's world and what was
-taken from it. The central idea in one sentence, and the default arrangement it refuses. The scene. The imagery
-logic. One specific reference, not a list of adjectives. -->
+<!-- 150 to 250 words. Who it is for and the moment they use it. The carrier: the one real thing the first screen
+is made of, and which of the product's data lives in it. The kind of look. Where the light comes from. The central
+idea in one sentence, and the default arrangement it refuses. How other pictures are made. What a plain list, a
+form and an error look like here. One specific reference, not a list of adjectives. -->
 
 ### Signature
 
@@ -48,7 +49,7 @@ logic. One specific reference, not a list of adjectives. -->
 
 | Dial | Low | Mid | High |
 | --- | --- | --- | --- |
-| Signature | <how much shows> | <…> | <…> |
+| Picture and signature | <how much shows> | <…> | <…> |
 | Colour intensity | <share of the screen the accent may take; background treatment> | <…> | <…> |
 | Type contrast | <display-to-body size ratio; display face used or not> | <…> | <…> |
 | Motion budget | <what moves> | <…> | <…> |
@@ -71,7 +72,8 @@ meaning only. -->
 
 ## Elevation & Depth
 
-<!-- Borders or shadows, and the elevation steps. For a flat design, how hierarchy is shown instead. -->
+<!-- The light's direction and colour. Borders or shadows, and the elevation steps. For a flat design, the rich
+thing that carries it and how hierarchy is shown instead. -->
 
 ## Shapes
 

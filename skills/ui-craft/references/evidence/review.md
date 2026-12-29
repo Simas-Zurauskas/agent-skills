@@ -2,7 +2,9 @@
 
 One row per sourced claim in [../review.md](../review.md), in the order the claims appear. "Saved copy" is a path
 relative to the research archive, which is not part of this repository. Rules carried from the skill's previous
-version without a new source are listed under "Carried from v4" at the end.
+version without a new source are listed under "Carried from v4" at the end. "v4 lessons.md" is the archived
+lessons file of version 4, not today's [../lessons.md](../lessons.md), which holds the same trials in shorter form.
+Rows keyed V01 to V07 point to notes in `references/research/2026-12-visual/`.
 
 ## Evidence first
 
@@ -33,6 +35,8 @@ between versions".
 | --- | --- | --- | --- | --- | --- |
 | After the first few turns, vague "improve it" feedback often plateaus or reverses correctness, while targeted prompts reliably shift the intended quality axis | measured | Controlled 12-turn conversations on ideation, code and maths; not design; abstract | "Another turn, better output? A turn-wise analysis of iterative LLM prompting", 2025-09, EMNLP 2026, https://arxiv.org/abs/2509.06770 | 03 f55, llm-iterative-turns | `sources/C/llm-iterative-turns.md` (line 9) |
 | The design-QA loop iterates while P0, P1 or P2 differences remain; P3 is "minor refinement" that "does not block acceptance" and may remain as follow-up polish | vendor | OpenAI's product-design plugin, design-qa skill, fetched 2026-12-12 | OpenAI, product-design plugin: design-qa, https://github.com/openai/plugins/tree/main/plugins/product-design/skills/design-qa | 01 openai-pd-design-qa | `sources/A/openai-pd-design-qa.md` (lines 39-41, 126-129, 176-177) |
+| Name the weakest row of the bar and what would lift it; located lifts and a do-not-touch list | practice | One pass in one owner's rounds. The same pass made one object a third smaller | One owner's design rounds, read 2026-12-28 | V01 f24 | `../research/2026-12-visual/01-kept-and-rejected-rounds.md` |
+| If the idea is weak, start again from a new carrier | practice | Judgement | The rounds and vendor guidance, 2026-12-28 | V06 f7 | `../research/2026-12-visual/06-process.md` |
 
 ## Briefing an independent reviewer
 
@@ -44,7 +48,7 @@ between versions".
 | Grounds the screenshots-only look review: when visual evidence conflicts with text, MLLM judges "reward plausible narratives over perceptually correct answers" and anchor on the text rather than their own perception | measured | ICML 2026; abstract only | Park et al., "Mitigating Perceptual Judgment Bias in Multimodal LLM-as-a-Judge", https://proceedings.mlr.press/v306/park26c.html | 08 H9 | `sources/H/perceptual-judgment-bias.md` |
 | Code helps when the question is whether the page works: code is the most critical modality for web-development judges, and withholding it lowered agreement with expert labels more than withholding the screenshot. Not cited for withholding code from a look review | measured | WebDevJudge, ICLR 2026; web-development quality, older models (GPT-4.1 best) | "WebDevJudge: Evaluating (M)LLMs as Critiques for Web Development Quality", https://arxiv.org/abs/2510.18560 | 08 H7 | `sources/H/webdevjudge.md` (line 204) |
 | A coverage gate rejects a judge's attempt to finish until it has exercised the salient controls, returning the unmet conditions | practice | UXBench's exploration protocol, a benchmark's stated method with no measurement of the gate's own effect; preprint, 2026-06-15 | "UXBench: Measuring the Actionability of LLM-Generated UX Critiques", https://arxiv.org/abs/2606.16262 | 08 H11 | `sources/H/uxbench-actionability.md` (lines 175-207) |
-| A critic that had seen the mechanical findings stopped looking for anything else | practice | The skill's own trials, 2026-11 | [../lessons.md](../lessons.md) | v4 lessons.md | — |
+| A critic that had seen the mechanical findings stopped looking for anything else | practice | The skill's own trials, 2026-11 | Kept in short form in [../lessons.md](../lessons.md) | v4 lessons.md | `v4-snapshot/references/lessons.md` |
 | Each criterion has written anchors; each score carries a 30–120 character evidence string naming screen, region, observable condition and consequence; "Decorative quantity carries no credit by itself" | measured method | FigmaEval rubric; the original prompt asks for 30–120 Chinese characters | FigmaEval: A Benchmark for Evaluating AI Agents in Professional UI Design, 2026-11-25, https://arxiv.org/abs/2611.32321 | 08 H1 | `sources/H/figmaeval.md` (lines 442, 686, 729) |
 | Rubric-based preferences agreed with blinded professional designers' pairwise picks 76.58% of the time with the full 22-criterion rubric, 65.6% with holistic scoring (71.2% with six named dimensions) | measured | 11 agent models, 84 tasks, 783 screens of multi-screen product UI in Figma; three VLM judges; preprint | FigmaEval, 2026-11-25, https://arxiv.org/abs/2611.32321 | 08 H1 | `sources/H/figmaeval.md` (lines 195, 333-337) |
 | Out of the box Claude as evaluator would "identify legitimate issues, then talk itself into deciding they weren't a big deal and approve the work anyway" | vendor | Anthropic's own harness, 2026-03-24; the sentence names Anthropic | Anthropic, "Harness design for long-running application development" | 08 H19 | `sources/H/anthropic-harness-design.md` (line 105) |
@@ -53,6 +57,7 @@ between versions".
 | Five questions for an expressive page: concept in one sentence; ownership ("a stock hero" rather than a maker's signature); motion with meaning, not "random effects"; lineage ("the same horizontal-scroll gallery everyone shipped"); finish weighted most, "Design + Usability is 70% of your score" | practice | One Awwwards juror's guide, 2026-06-27, and the FWA's first-pass critic | Hon Tran, "How to win Awwwards Site of the Day", https://www.hontran.dev/blog/how-to-win-an-awwwards-site-of-the-day ; FWAi 1.3, https://thefwa.com/fwai | 03 M10; awwwards-juror-sotd, fwai | `sources/C/awwwards-juror-sotd.md` (lines 26, 32, 44, 107); `sources/C/fwai.md` (lines 28, 52) |
 | A fresh copy of Claude, asked cold "is this a good website for a photography studio?", answered "Not yet. It is a well-made business site and a weak portfolio", which led to the fix | practice | One studio's rebrand, 2026-11-11 | "How Detroit Photography rebranded with Claude Code and GPT Image", https://detroitphotography.com/blog/2026/11/11/how-detroit-photography-rebranded-with-claude-code-and-gpt-image | 02 DET (M6) | `sources/B/case-detroit-photo.md` (line 59) |
 | Finish in a working product is mostly invisible: of a product refresh, a coworker said "I can't tell what's different, but boy it feels good" | practice | One product team's account of its own refresh, 2026-10, via a summary of the designers' thread | Product "new look" thread and help article, https://support.claude.com/en/articles/18694317 | 04 D-76 | `sources/D/anthropic-aiprimer-design-system.md` (line 23); `sources/D/anthropic-help-new-look.md` |
+| The reviewer is an art director first and gets pictures of the level | practice | Anthropic weighted design quality and originality above craft in its own harness; the rest is judgement | Anthropic, "Harness design for long-running apps", 2026-03-24, https://www.anthropic.com/engineering/harness-design-long-running-apps | V06 f9, ANT-HAR | `../research/2026-12-visual/06-process.md` |
 
 ## The solo second look
 
@@ -89,7 +94,7 @@ between versions".
   covers it.
 - Isotonic calibration of judge scores against designer ratings (08 H2): belongs to validating a judge in a trial,
   not to a single review.
-- Fix-loop round counts (08 H12, H13, H14): their home is SKILL.md, The loop, step 6.
+- Fix-loop round counts (08 H12, H13, H14): their home is SKILL.md, The loop, step 7.
 - Blind peer review for parallel directions (03 f54): the rule's home is direction.md, How many directions, and
   its row is in evidence/direction.md; review.md points there.
 

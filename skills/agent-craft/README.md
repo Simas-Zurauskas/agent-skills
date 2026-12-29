@@ -25,9 +25,9 @@ Each rule is marked with its support: `[measured]`, `[converged]`, `[vendor]`, `
 
 ## Making sure it triggers
 
-Skills are not always picked up from their description, least of all when the request is indirect ("make the builder stop
-asking for approval"). Add this to your always-loaded instructions (`~/.claude/CLAUDE.md`, or a project's `AGENTS.md` or
-`CLAUDE.md`):
+The skill loads from its description. In a test with other skills installed it loaded in 41 of 42 requests it covers and
+in none of 24 it does not. Real sessions miss it more often. If yours do, and you are happy to add a line to your
+always-loaded instructions (`~/.claude/CLAUDE.md`, or a project's `AGENTS.md` or `CLAUDE.md`), use this one:
 
 ```
 Before designing, changing or reviewing an agent, a prompt or instruction file, a skill, a tool or MCP server, a multi-agent workflow, an eval, or how a product uses a model (retrieval, memory, model and cost, approvals, security, voice, computer use), load the agent-craft skill and follow it. When briefing another agent for such work, tell it to do the same.

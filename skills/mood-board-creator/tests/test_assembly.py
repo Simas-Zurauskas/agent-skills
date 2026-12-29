@@ -4,6 +4,7 @@ import importlib.util
 import json
 import os
 from pathlib import Path
+import re
 import subprocess
 import sys
 import tempfile
@@ -14,7 +15,8 @@ ROOT = Path(__file__).resolve().parents[1]
 TMP = Path(os.environ.get('MOOD_TEST_TMP', tempfile.gettempdir())) / 'mood-assembly-tests'
 TMP.mkdir(parents=True, exist_ok=True)
 sys.path.insert(0, str(ROOT / 'scripts'))
-from round_support import atomic_write, relocate_html, viewport_css
+from round_support import atomic_write, relocate_html
+from round_page import board_width, page_css
 
 
 class AssemblyTests(unittest.TestCase):
@@ -81,7 +83,7 @@ class AssemblyTests(unittest.TestCase):
         self.run_script('assemble-standalone.py', self.config, '--draft')
         published = page.read_bytes()
         self.assertEqual(published.count(b'data-status="pending"'), 5)
-        self.assertIn(b'V01 \xc2\xb7 Draft', published)
+        self.assertIn(b'<span class="rd-tag">Draft</span>', published)
         self.run_script('assemble-standalone.py', self.config, '--final', success=False)
         self.assertEqual(page.read_bytes(), published)
         self.run_script('check-standalone.py', self.config, '--draft')
@@ -119,7 +121,7 @@ class AssemblyTests(unittest.TestCase):
         files = self.variant()
         self.run_script('assemble-standalone.py', self.config, '--final')
         page = self.out / 'round-01/index.html'
-        self.assertIn('V01 · Reviewed', page.read_text())
+        self.assertIn('</span> One</h2><span class="rd-tag">Reviewed</span>', page.read_text())
         old = page.read_bytes()
         self.cfg['content_specs']['1'] = ['Missing content']; self.save()
         self.run_script('assemble-standalone.py', self.config, '--final', success=False)
@@ -132,6 +134,36 @@ class AssemblyTests(unittest.TestCase):
         files['css'].unlink()
         self.run_script('assemble-standalone.py', self.config, '--final', success=False)
         self.assertEqual(page.read_bytes(), old)
+
+    def test_content_specs_take_show_and_rest_lists_and_refuse_other_shapes(self):
+        self.cfg['variants'] = {'01': 'One'}
+        self.cfg['content_specs'] = {'1': {'show': ['Hello Sam'], 'rest': ['Home']}}; self.save()
+        self.variant()
+        self.run_script('assemble-standalone.py', self.config, '--final')
+        self.run_script('check-standalone.py', self.config, '--final')
+        self.cfg['content_specs'] = {'1': {'show': ['Hello Sam'], 'rest': ['Waits nowhere']}}; self.save()
+        result = self.run_script('check-standalone.py', self.config, '--final', success=False)
+        self.assertIn("missing content 'Waits nowhere'", result.stdout + result.stderr)
+        for bad in ({'show': 'Hello Sam'}, {'show': [], 'rest': []}, {}, {'rest': ['']}):
+            self.cfg['content_specs'] = {'1': bad}; self.save()
+            result = self.run_script('check-standalone.py', self.config, '--final', success=False)
+            self.assertIn('"show" and "rest" lists', result.stdout + result.stderr)
+
+    def test_a_picture_rendered_for_the_round_is_credited_as_such(self):
+        self.cfg['variants'] = {'01': 'One'}; self.cfg['screens'] = [['2', 'Today', 'compare-today']]; self.save()
+        files = self.hero('01')
+        img = self.out / 'img'; img.mkdir(parents=True)
+        (img / 'stage.webp').write_bytes(b'webp')
+        files['board'].write_text('<article class="r1-v01"><img src="../../img/stage.webp" alt=""></article>')
+        (img / 'CREDITS.json').write_text(json.dumps([{'file': 'stage.webp', 'kind': 'rendered', 'source': 'stage.py, scene v01.py'}]))
+        self.run_script('check-standalone.py', self.config)
+        self.run_script('assemble-standalone.py', self.config, '--draft')
+        self.assertIn('Rendered for this round, stage.py, scene v01.py', (self.out / 'round-01/index.html').read_text())
+        # a film is credited like a picture
+        (img / 'loop.mp4').write_bytes(b'mp4')
+        files['board'].write_text('<article class="r1-v01"><video src="../../img/loop.mp4" muted loop></video></article>')
+        result = self.run_script('check-standalone.py', self.config, success=False)
+        self.assertIn('img/loop.mp4 has no entry in img/CREDITS.json', result.stdout)
 
     def test_final_accepts_native_text_input_content_without_duplicated_labels(self):
         self.cfg['variants'] = {'01': 'One'}
@@ -151,7 +183,7 @@ class AssemblyTests(unittest.TestCase):
             list(pool.map(lambda v: self.run_script('assemble-standalone.py', self.config, '--preview', v), ('01', '02', '03')))
         self.assertEqual(before, {str(p): (p.read_bytes(), p.stat().st_mtime_ns) for p in paths})
         for v in ('01', '02', '03'):
-            self.assertIn(f'V{v} · Draft', (self.out / f'round-01/preview-v{v}.html').read_text())
+            self.assertIn('<span class="rd-tag">Draft</span>', (self.out / f'round-01/preview-v{v}.html').read_text())
         asset = self.out / 'assets/moodboard.css'; asset.write_text('/* user work */')
         unrelated = self.out / 'round-01/preview-v-user-notes.html'; unrelated.write_text('keep')
         other_round = self.out / 'round-01/preview-v99.html'; other_round.write_text('prior user output')
@@ -165,10 +197,10 @@ class AssemblyTests(unittest.TestCase):
         for script in ('assemble-standalone.py', 'design-lab/assemble-round.py'):
             self.run_script(script, self.config, '--draft')
         for page in (self.out / 'round-01/index.html', Path(self.cfg['lab']) / 'src/explorations/round-01.html'):
-            self.assertIn('width:1366px; height:900px;', page.read_text())
-            self.assertIn('flex-direction:column', page.read_text())
-        self.assertEqual(viewport_css({}, 'lab'), '')
-        with self.assertRaises(ValueError): viewport_css({'viewport': {'width': -1, 'height': 900}}, 'lab')
+            self.assertIn('--rd-w: 1370px;', page.read_text())
+            self.assertIn('flex-direction: column', page.read_text())
+        self.assertIn('iframe { width: 1366px; height: 900px; }', (self.out / 'round-01/index.html').read_text())
+        with self.assertRaises(ValueError): page_css({**self.cfg, 'viewport': {'width': -1, 'height': 900}}, 'lab')
         old = (self.out / 'round-01/index.html').read_bytes()
         self.cfg['viewport']['width'] = '1366'; self.save()
         self.run_script('assemble-standalone.py', self.config, '--draft', success=False)
@@ -180,13 +212,12 @@ class AssemblyTests(unittest.TestCase):
         self.save()
         for v in ('01', '02', '03'):
             self.hero(v)
-        (self.out / 'round-01/cover.html').write_text('<div class="mb-board mb-cover">Cover</div>')
         self.run_script('assemble-standalone.py', self.config, '--draft', '--ready', '01,02')
         page = (self.out / 'round-01/index.html').read_text()
         self.assertEqual(page.count('data-status="pending"'), 6)
-        self.assertIn('V01 · Concept', page)
-        self.assertIn('class="mb-stage"', page)
-        self.assertLess(page.index('id="r1-cover"'), page.index('All concepts · Today'))
+        self.assertIn('</span> Candidate 1</h2><span class="rd-tag">Concept</span>', page)
+        self.assertIn('These are concepts', page)
+        self.assertLess(page.index('id="r1-progress"'), page.index('All concepts · Today'))
         self.assertLess(page.index('All concepts · Today'), page.index('id="r1-v01"'))
         self.run_script('assemble-standalone.py', self.config, '--final', success=False)
         for v in ('04', '05', '06', '07', '08'):
@@ -194,7 +225,7 @@ class AssemblyTests(unittest.TestCase):
         self.run_script('check-standalone.py', self.config, '--final')  # one screen: no default flow to fail
         self.run_script('assemble-standalone.py', self.config, '--final')
         page = (self.out / 'round-01/index.html').read_text()
-        self.assertEqual(page.count('· Concept</p>'), 8)
+        self.assertEqual(page.count('<span class="rd-tag">Concept</span>'), 8)
         self.assertEqual(page.count('iframe data-src="v'), 16)  # each hero in its section and in the strip
         self.assertNotIn('<iframe src=', page)
 
@@ -227,25 +258,60 @@ class AssemblyTests(unittest.TestCase):
         self.assertNotIn('unused.webp', page)
         self.assertLess(page.index('id="r1-v01"'), page.index('id="r1-credits"'))
 
-    def test_lab_frames_with_data_src_only_when_its_sheet_loads_them(self):
+    def test_the_page_says_what_everything_is(self):
+        """Both targets: every link of the overview and of a direction's head lands on something, a screen is named by
+        itself in its direction and by the direction in a strip, and the lab's caption text stays the <title>."""
+        self.cfg.update(viewport={'width': 1440, 'height': 900}, variants={'01': 'Day & night', '02': 'Two', '03': 'Three'},
+                        about={'01': {'idea': 'An <idea>', 'cost': 'dim.'}}, cut=['04 Four: like 02'], state={'02': 'Needs work'})
+        self.save()
+        (self.base / 'PROGRESS.md').write_text('Now: Building <two>.\n- Look: done\n- Build: in progress. a.md\n- Pick: next\n')
+        for lab in (False, True):
+            with self.subTest(lab=lab):
+                self.variant('01', lab=lab); self.variant('02', lab=lab)
+                self.run_script('design-lab/assemble-round.py' if lab else 'assemble-standalone.py', self.config, '--draft')
+                page = (Path(self.cfg['lab']) / 'src/explorations/round-01.html' if lab else self.out / 'round-01/index.html').read_text()
+                ids = re.findall(r'\sid="([^"]+)"', page)
+                self.assertEqual(len(ids), len(set(ids)))
+                self.assertEqual(set(re.findall(r'href="#([^"]+)"', page)) - set(ids), set())
+                for text in ('Building &lt;two&gt;.', 'An &lt;idea&gt;', 'dim.', '04 Four: like 02', 'Needs work', 'Day &amp; night',
+                             '<li data-step="next">Pick<small>Next</small></li>', 'data-name="02 Two"'):
+                    self.assertIn(text, page)
+                self.assertEqual((page.count('data-status="ready"'), page.count('data-status="pending"')), (2, 1))
+                self.assertIn('<span class="rd-code">R1 V01 · </span>Home</a>', page)
+                self.assertEqual(page.count('data-lab-device="desktop"' if lab else 'data-window>'), 4)
+        (self.base / 'PROGRESS.md').write_text('- Build: nearly there\n')
+        self.run_script('assemble-standalone.py', self.config, '--draft', success=False)
+
+    def test_a_board_is_scaled_from_its_own_width(self):
+        self.assertEqual(board_width('<div class="lab-board r1-v01 w-[1286px]"><p style="width:9px">', self.cfg), 1286)
+        self.assertEqual(board_width('<div class="mb-board" style="width: 1444px">', self.cfg), 1444)
+        self.assertEqual(board_width('<div class="lab-board"><p class="w-[80px]">', self.cfg), 1286)
+
+    def test_an_older_lab_gets_its_frame_sizes_from_the_page(self):
+        self.cfg['viewport'] = {'width': 1440, 'height': 900}; self.save()
+        page = Path(self.cfg['lab']) / 'src/explorations/round-01.html'
+        size = '.phone-frame > iframe { width: 1440px; height: 900px'
+        self.run_script('design-lab/assemble-round.py', self.config, '--draft')
+        self.assertIn(size, page.read_text())
+        tokens = Path(self.cfg['lab']) / 'src/_lab/core/tokens.css'; tokens.parent.mkdir(parents=True)
+        tokens.write_text('[data-lab-device="desktop"] {}')
+        self.run_script('design-lab/assemble-round.py', self.config, '--draft')
+        self.assertNotIn(size, page.read_text())
+
+    def test_a_direction_shows_its_picture_and_the_reading_help_fits_the_lab(self):
         self.variant(lab=True)
         page = Path(self.cfg['lab']) / 'src/explorations/round-01.html'
+        self.cfg['about'] = {'01': {'idea': 'Opens on the day.', 'shot': 'shots/one.jpg'}}; self.save()
+        self.run_script('design-lab/assemble-round.py', self.config, '--draft', success=False)  # no such file
+        shot = self.base / 'shots/one.jpg'; shot.parent.mkdir(); shot.write_bytes(b'x' * 200_001)
+        self.run_script('design-lab/assemble-round.py', self.config, '--draft', success=False)  # a full screenshot, not the small one
+        shot.write_bytes(b'jpeg')
         self.run_script('design-lab/assemble-round.py', self.config, '--draft')
-        self.assertIn('<iframe src="screen-r1-v01-1.html"', page.read_text())
-        sheet = Path(self.cfg['lab']) / 'src/_lab/sheet'; sheet.mkdir(parents=True)
-        (sheet / 'sheet.js').write_text((ROOT / 'targets/design-lab/sheet/sheet.js').read_text())
-        links = Path(self.cfg['lab']) / 'scripts/links.mjs'; links.parent.mkdir()
-        links.write_text("src: frame?.attrs?.src ?? null,\n")  # yarn links would read every lazy frame as null
+        self.assertIn('<img alt="" src="data:image/jpeg;base64,anBlZw==">', page.read_text())
+        self.assertNotIn('scrollbar', page.read_text().split('</style>')[-1])
+        frames = Path(self.cfg['lab']) / 'src/_lab/sheet/frames.js'; frames.parent.mkdir(parents=True); frames.write_text('')
         self.run_script('design-lab/assemble-round.py', self.config, '--draft')
-        self.assertIn('<iframe src="screen-r1-v01-1.html"', page.read_text())
-        links.write_text("src: frame?.attrs?.src ?? frame?.attrs?.['data-src'] ?? null,\n")
-        self.run_script('design-lab/assemble-round.py', self.config, '--draft')
-        self.assertIn('<iframe data-src="screen-r1-v01-1.html"', page.read_text())
-        self.cfg['stage'] = 'concepts'; self.save()
-        self.run_script('design-lab/assemble-round.py', self.config, '--draft')
-        text = page.read_text()
-        self.assertIn('V01 · Concept', text)
-        self.assertLess(text.index('All concepts · Home'), text.index('id="r1-v01"'))
+        self.assertIn('drag its scrollbar', page.read_text())
 
     def test_lab_checker_reports_missing_credits_and_honours_single_screen_flow(self):
         binary = self.base / 'bin'; binary.mkdir()
@@ -262,6 +328,19 @@ class AssemblyTests(unittest.TestCase):
         self.assertIn('img/dock.webp has no entry in img/CREDITS.json', result.stdout)
         (img / 'CREDITS.json').write_text(json.dumps([{'file': 'img/dock.webp', 'kind': 'generated'}]))
         self.run_script('design-lab/check-round.py', self.config, '--draft', env=env)
+
+    def test_lab_checker_allows_only_the_marked_script(self):
+        binary = self.base / 'bin'; binary.mkdir()
+        yarn = binary / 'yarn'; yarn.write_text('#!/bin/sh\nexit 0\n'); yarn.chmod(0o755)
+        env = {**os.environ, 'PATH': str(binary) + os.pathsep + os.environ['PATH']}
+        self.cfg['variants'] = {'01': 'One'}; self.save()
+        screen = self.variant(lab=True)['screen']
+        page = '<title>R1 V01 · Home</title><body class="r1-v01">Hello Sam<script%s>1</script></body>'
+        screen.write_text(page % ' data-lab-script')
+        self.run_script('design-lab/check-round.py', self.config, '--draft', env=env)
+        screen.write_text(page % ' data-other')
+        result = self.run_script('design-lab/check-round.py', self.config, '--draft', success=False, env=env)
+        self.assertIn('<script> without data-lab-script', result.stdout)
 
     def test_resume_destination_change_invalidates_review_and_keeps_all_node_ids(self):
         state = self.base / 'state.json'; artifact = self.base / 'capture.png'; artifact.write_bytes(b'proof')
@@ -294,24 +373,22 @@ class AssemblyTests(unittest.TestCase):
                 self.run_script(script, self.config, '--draft')
                 text = page.read_text()
                 self.assertIn('id="r1-progress"', text)
-                self.assertIn('<span>Research</span><strong>in progress</strong>', text)
+                self.assertIn('<li data-step="now" aria-current="step">Research<small>Now</small></li>', text)
                 self.assertIn('Concepts &lt;8&gt;', text)
                 self.assertNotIn('secret-file', text)
                 self.assertNotIn('All concepts', text)
-                self.cfg = {**full, 'stage': 'concepts', 'cover': 'explorations/parts/r1-cover.html', 'content_specs': {'1': ['Hello Sam']}}
+                self.cfg = {**full, 'stage': 'concepts', 'content_specs': {'1': ['Hello Sam']}}
                 self.save()
                 self.variant('01', lab=lab)
                 self.run_script(script, self.config, '--draft', '--ready', '01')
                 text = page.read_text()
                 self.assertEqual(text.count('id="r1-progress"'), 1)
                 self.assertLess(text.index('id="r1-progress"'), text.index('All concepts'))
-                self.assertNotIn('r1-cover.html', text)  # declared, not written yet: including it would break the lab's build
                 self.cfg = {**self.cfg, 'variants': {'01': 'Direction 1'}}
-                del self.cfg['cover']
                 self.save()
                 progress.write_text('- Research: done\n')
                 self.run_script(script, self.config, '--final')
-                self.assertIn('<span>Research</span><strong>done</strong>', page.read_text())
+                self.assertIn('<li data-step="done">Research<small>Done</small></li>', page.read_text())
                 self.run_script(script, self.config, '--preview', '01')
                 preview = page.parent / ('round-preview-r1-v01.html' if lab else 'preview-v01.html')
                 self.assertNotIn('r1-progress', preview.read_text())

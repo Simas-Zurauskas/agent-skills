@@ -2,7 +2,9 @@
 
 One row per sourced claim in [../contract.md](../contract.md), in the order the claims appear. "Saved copy" is a
 path relative to the research archive, which is not part of this repository. "v4 lessons" is
-[../lessons.md](../lessons.md) as it stood in v4.
+the lessons file of version 4, kept in the archive; [../lessons.md](../lessons.md) now holds the same trials in shorter
+form.
+Rows keyed V01 to V07 point to notes in `references/research/2026-12-visual/`.
 
 ## The contract
 
@@ -13,6 +15,7 @@ path relative to the research archive, which is not part of this repository. "v4
 | Anthropic's example spec fixes the palette "#E9ECEC, #C9D2D4, #8C9A9E, #44545B, #11171B", buttons with "transition: all 160ms ease out"; generic instructions "tend to shift the model to a different fixed palette rather than producing variety" | vendor | Anthropic's prompting guide for Opus 4.8, fetched 2026-12 | "Prompting Claude Opus 4.8", Design and frontend defaults, https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-4-8 | 02 ANT-o48, M2 | `sources/B/anthropic-prompting-opus-4-8.md` |
 | Rebuilt from an identical prompt: headline, heading font and body font matched on all four sites; unspecified details drifted, at the median "86 percent of section headings, 71 percent of navigation links and 80 percent of button labels matched" | measured | Four Lovable sites, one rebuild each | websiteprompts.ai, "Same prompt, same site? We built four Lovable websites twice", 2026-11-24, https://websiteprompts.ai/blog/same-prompt-same-lovable-site | 02 WP-lov | `sources/B/study-lovable-same-prompt.md` |
 | A vendor's escape palette (`#0B0B0F` page, `#D8492B` vermilion) is cluster 2 in Anthropic's frontend-design calibration list ("a near-black background with a single bright acid-green or vermilion accent") | practice | One third-party tool's recommendation against Anthropic's skill text | Thanor, "GPT-6 Astra for web design", 2026-09-28, https://thanor.ai/blog/gpt-6-astra-web-design; Anthropic frontend-design SKILL.md, last changed 2026-09-03, https://github.com/anthropics/skills | 02 T3, THAN, ANT-fd | `sources/B/thanor-gpt6-astra.md`, `sources/B/anthropic-frontend-design-SKILL-2026-12.md` |
+| Rebuilt from the same prompt, unspecified details drifted | measured | The row and its figures (86, 71 and 80 percent) are in [skill.md](skill.md), Opening; the reference no longer gives them | websiteprompts.ai, 2026-11-24, https://websiteprompts.ai/blog/same-prompt-same-lovable-site | V06 f2 | `../research/2026-12-visual/06-process.md` |
 
 ## The constraint budget
 
@@ -47,13 +50,14 @@ path relative to the research archive, which is not part of this repository. "v4
 | Contour lines, "the same kind of curving blob as the livery on the driver's helmets", "on off-white ... are a light grey (#CBCBB9)", "so they add texture without pulling attention"; off-white is #F8F8F3 | practice | One teardown of one Site of the Year | rickcreates, as above | 03 f35, f36, lando-helmet-rick | `sources/C/lando-helmet-rick.md` |
 | The 404 "shows a gold helmet spinning between two neon-green 4s, with the words PAGE NOT FOUND and VEERED OFF TRACK" | practice | As above | rickcreates, as above | 03 f35, M6, lando-helmet-rick | `sources/C/lando-helmet-rick.md` |
 | Attribution test; "category generic" = familiar but not attributed to the brand | practice | Note 03's method M6, after the Distinctive Asset grid explained by a vendor | "Distinctive Brand Asset Grid", 2022-11-22, https://www.distinctivebat.com/blog/distinctive-brand-asset-grid/ | 03 M6, f62, romaniuk-grid | `sources/C/romaniuk-grid.md` |
+| It is the trace of the carrier on screens that do not show it | practice | Judgement; one kept app withdrew its picture to thin sky bars on the list | One owner's design rounds, read 2026-12-28 | V01 f10 | `../research/2026-12-visual/01-kept-and-rejected-rounds.md` |
 
 ## From brand to interface
 
 | Claim (with its exact figure) | Mark | Scope | Source: title, date, URL | Note and key | Saved copy |
 | --- | --- | --- | --- | --- | --- |
 | The eight-row brand-to-interface map | practice | Note 03's synthesis of section 2.5 | Note 03, M8 | 03 M8 | `03-creative-direction.md` |
-| "Custom letterforms with tight kerning and deliberate overlap—tension built into the mark itself" | practice | Instrument on Highwire | "In Five Weeks, a Brand", 2026, https://www.instrument.com/latest/highwire-brand-sprint | 03 M8, instrument-highwire | `sources/C/instrument-highwire.md` |
+| Highwire: "readiness is forged under pressure", a belief that "could anchor the whole system"; "Custom letterforms with tight kerning and deliberate overlap—tension built into the mark itself" | practice | Instrument on Highwire | "In Five Weeks, a Brand", 2026, https://www.instrument.com/latest/highwire-brand-sprint | 03 M8, instrument-highwire | `sources/C/instrument-highwire.md` |
 | MacroSans, a custom variable face that "emerged from work on the logotype" | practice | Pentagram on MacroFactor | Pentagram source, as above | 03 f29, pentagram-macrofactor | `sources/C/pentagram-macrofactor.md` |
 | Neon green (#D2FF00) "goes mainly to buttons, the driver's signature, focus rings and a few words in the headlines" | practice | One teardown | rickcreates, as above | 03 f36, lando-helmet-rick | `sources/C/lando-helmet-rick.md` |
 | "Food is shot with clarity and restraint"; "Workout photography emphasises bodies in motion" | practice | Pentagram on MacroFactor | Pentagram source, as above | 03 M8, pentagram-macrofactor | `sources/C/pentagram-macrofactor.md` |
@@ -87,6 +91,8 @@ path relative to the research archive, which is not part of this repository. "v4
 | Claim (with its exact figure) | Mark | Scope | Source: title, date, URL | Note and key | Saved copy |
 | --- | --- | --- | --- | --- | --- |
 | Tokens first; the first screen alone, rendered and judged cold, before the rest | practice | Carried from v4 | v4 direction.md step 9 | v4 03-community-skills (Hallmark's hero-first build) | `../research/2026-11/03-community-skills.md` |
+| The picture first, alone, then the first screen around it, before anything else | practice | One owner's rounds; one judge; several things changed together: one page of ten was picked | One owner's design rounds, read 2026-12-28 | V01 f15; V06 f1 | `../research/2026-12-visual/01-kept-and-rejected-rounds.md` |
+| Look at the first screen before building the rest | practice | One round spent 2 h 40 min before the owner called it dull | The rounds and vendor guidance, 2026-12-28 | V06 f7 | `../research/2026-12-visual/06-process.md` |
 
 ## Afterwards
 

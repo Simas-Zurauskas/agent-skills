@@ -1,5 +1,9 @@
 # Migration notes
 
+## v18
+
+- No ID or check changes. Only the skill's description changed, so that agents load it for more code changes.
+
 ## v17
 
 - No ID changes. Workflow step 3 now covers a spec or doc statement that the change makes false.

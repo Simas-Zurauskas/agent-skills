@@ -53,7 +53,7 @@ export const audit = (W, D = {}) => {
   const SKIP = new Set(['SCRIPT', 'STYLE', 'NOSCRIPT', 'TEMPLATE', 'HEAD', 'META', 'LINK', 'TITLE', 'BR', 'WBR']);
   const all = [...document.querySelectorAll('body *')].filter((e) => !SKIP.has(e.tagName) && !e.closest('svg'));
   const rect = (e) => e.getBoundingClientRect();
-  const shown = (e) => { const r = rect(e); if (r.width <= 1 || r.height <= 1) return false; const s = cs(e); return s.visibility !== 'hidden' && s.display !== 'none'; };
+  const shown = (e) => { const r = rect(e); if (r.width <= 1 || r.height <= 1) return false; const s = cs(e); return s.visibility !== 'hidden' && s.display !== 'none' && e.checkVisibility(); }; // checkVisibility: a closed <details> keeps boxes for text nobody sees
   const ownText = (e) => [...e.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent).join(' ').replace(/\s+/g, ' ').trim();
   const clip = (t, n = 36) => { t = String(t).replace(/\s+/g, ' ').trim(); return t.length > n ? t.slice(0, n - 1) + '…' : t; };
   const label = (e) => clip(e.getAttribute('aria-label') || e.textContent || e.getAttribute('placeholder') || e.getAttribute('name') || e.tagName.toLowerCase(), 30) || e.tagName.toLowerCase();

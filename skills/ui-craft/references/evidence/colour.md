@@ -3,6 +3,7 @@
 One row per sourced claim in [../colour.md](../colour.md), in the order the claims appear. "Saved copy" is a path
 relative to the research archive, which is not part of this repository. Rules carried from the skill's previous
 version are listed under "Carried from v4" at the end, not in the section tables.
+Rows keyed V01 to V07 point to notes in `references/research/2026-12-visual/`.
 
 ## Defaults
 
@@ -22,6 +23,7 @@ version are listed under "Carried from v4" at the end, not in the section tables
 | "Pick a color strategy before picking colors: Restrained (neutrals tinted from the world plus one accent; common on screens people operate or read…), Committed (one saturated color carries 30-60% of the surface), Full palette (3-4 named roles), or Drenched (the surface IS the color)"; "Persuade and Experience surfaces have permission for the bolder strategies; take them when the brief allows" | practice | One community design skill's own rule; no published test. Its Persuade and Experience surfaces are this skill's mid and high | Impeccable, `reference/new-work.md`, section 4, fetched 2026-12, https://github.com/pbakaus/impeccable | 02 IMP | `sources/B/impeccable/skill_reference_new-work.md` |
 | A new project defines tokens for "page background, subtle secondary surface, primary text, muted text (meeting WCAG AA `4.5:1` contrast), and one deliberate accent" | vendor | Google's frontend skill for coding agents, v1.0.0; one model maker | Google, gemini-frontend-design SKILL.md, 2026-11-10, https://github.com/google-gemini/demolab/blob/main/skills/gemini-frontend-design/SKILL.md | 01 google-gemini-frontend-design | `sources/A/google-gemini-frontend-design.md` |
 | Colour: "one dominant, one support, one sharp accent", in flat fields to the screen's edges | vendor | Anthropic's guidance for HTML pages Claude publishes as artifacts; one model maker, one surface. Cited as that maker's formula, not as this skill's default | Anthropic, Claude artifacts page guidance, Design topic, served by the claude-artifacts server, captured 2026-12-12, no public URL | 01 anth-artifacts-design-guide | `sources/A/anth-artifacts-design-guide.md` |
+| On 57 of 72 strong first screens 5% or less of the pixels were strongly coloured; a brand ground at 75% was an exception | practice | Highest and lowest RGB channel more than 90 apart, captures at 1440 by 900; some first frames were still animating. The other two named exceptions were 37% and 19% | Survey and test builds, 2026-12-28 | V02 f4 | `../research/2026-12-visual/02-range-of-looks.md` |
 
 "Light or dark from the scene" is carried from v4; see the end of this file. The Defaults line on palette shape
 is a pointer to this section.
@@ -32,6 +34,7 @@ is a pointer to this section.
 | --- | --- | --- | --- | --- | --- |
 | `quantize` turns an image into N colours (Celebi, which runs Wu then WSMeans); `score` ranks colours for suitability for theming | vendor | Google's library README | material-color-utilities README, current, https://github.com/material-foundation/material-color-utilities | 05 E29 | `sources/E/mcu-readme.md` |
 | Photographing the subject's real material and running the library on it as a palette method | practice | The research note's method B, built on the library above | Research note 05, section 3, method B | 05 E29 | `sources/E/mcu-readme.md` |
+| Ground, sheet, quiet text and shadow colour from the main picture's own pixels; surfaces within ΔE 1.5 to 5; button the lightest or darkest colour | practice | Measured on three kept designs; rejected designs were not measured | One owner's design rounds, read 2026-12-28 | V01 f5 | `../research/2026-12-visual/01-kept-and-rejected-rounds.md` |
 
 ## Ramps
 
@@ -69,6 +72,7 @@ is a pointer to this section.
 | "On dark themes depth comes from a lighter surface, not shadow" | converged | One practitioner's agent skill; converged with the Apple row above (base and elevated surfaces), a platform maker, so two independent sources | Benji Taylor, Stageshow skill, references/craft.md, 2026-10-31, https://github.com/benjitaylor/skills/tree/main/stageshow | 04 D-52 | `sources/D/family-benji-stageshow-references-craft.md` |
 | Light and dark themes from one three-input generator, with elevations (background, foreground, panels, dialogs, modals) computed in LCH | practice | Linear about its own product, 2024 | Linear, "How we redesigned the Linear UI (part II)", 2024-03-28, https://linear.app/now/how-we-redesigned-the-linear-ui | 05 E25 | `sources/E/linear-redesign.md` |
 | Together: generated from the same roles, not inverted, with a surface per elevation. "Elevated is lighter" and "dim white-background images" rest on Apple's row alone and carry its `spec` mark | converged | Two employers; the research note's reading | As the two rows above | 05 E25, E27 | as above |
+| A dark screen stays near black over most of the frame | practice | Median L* of 1 and 7 on two live pages | Survey and test builds, 2026-12-28 | V02 f5 | `../research/2026-12-visual/02-range-of-looks.md` |
 
 ## Wide gamut and runtime colour
 

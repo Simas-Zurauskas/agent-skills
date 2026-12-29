@@ -2,7 +2,7 @@
 
 Round 1 goes wide. Later rounds narrow: fewer directions, deeper execution, and the questions only the survivors
 raise. The procedure is [run.md](run.md)'s, with the new round number `R` in every prefix (`rR-vNN`); what changes
-is the brief.
+is the brief. `[practice]` marks this skill's own rounds, judged by one owner with no control runs.
 
 ## 1 Turn the feedback into decisions
 
@@ -20,16 +20,42 @@ before writing the brief. Then write `P/round-R/feedback.md`, one row per previo
 | Keep | Preserve it within the existing scope. More screens, edge states, another mode or motion need the owner to ask |
 | Not mentioned | Undecided. Record that, and neither kill nor promote it |
 | Best of a screen | That screen is the reference for its kind in every survivor: a binding row in the brief with the screen, the file to open and what to take (structure and level, never palette or medium) |
-| A round-wide "never" | The narrowest rule that protects it, in the frame's never-rules. Replace any parent image that breaks it |
+| A round-wide "never" | The narrowest rule that protects it, under "Fixed by the owner" in the brief. Replace any parent image that breaks it |
 
 Thin feedback: ask two or three pointed questions ("V04 or V06 for the black-and-white family?"), not a
-questionnaire. When the owner rejects a round without a reason ("not very good"), ask two multiple-choice
-questions before writing anything. The first is what felt most wrong, with options naming the causes you can see
-(gimmicky, not rich enough, trend skins, layouts all the same). The second is which apps have the feel they want
-(three or four families). Rebuild the quality-bar sheet from the apps picked. In one recorded case those two
-answers rewrote the round's rules, and the next round held the owner's favourites.
+questionnaire.
 
-## 2 Shape the round
+Remake the bar pictures before the brief: the kept directions' screens join the picks, and the killed ones
+are the rejected sheet.
+
+## 2 A dull round
+
+When the owner calls the whole round dull, flat, cheap or ugly, do not refine it. One round took 2 h 40 min to
+build and was called dull; one rewritten brief and a 27-minute pass fixed it. `[practice]` One case.
+
+1. With no reason given ("not very good"), ask two multiple-choice questions before writing anything. The
+   first: what felt most wrong, with options naming the causes you can see (flat, thin, gimmicky, trend skins,
+   noisy, all alike). The second: which apps have the feel they want (three or four families). In one recorded
+   case those two answers rewrote the round's rules, and the next round held the owner's favourites.
+   `[practice]`
+2. Remake the bar pictures: the apps picked, and this round as the rejected sheet.
+3. Find the cause in the brief and the cards, and rewrite them. The fix is in what they ask for, not in more
+   rules:
+
+   | What the round shows | Likely cause in the brief | Rewrite |
+   | --- | --- | --- |
+   | Pale sheets, small text, empty lower halves | "Take something away" read as the main rule | Name each card's picture and its size on the first screen |
+   | Big type on flat colour | The picture was optional, or bans removed the alternatives | A carrier and a recipe on every card; cut the bans to eight traps with replacements |
+   | Glow, glass and gradients everywhere | "Richer" asked for with no recipe | One light source and one material per card |
+   | Fine pictures over a generic app | Picture and interface described apart | The card says which fact lives in the picture and where the colours come from |
+   | Every sentence visible, everything ruled | Strings read as a display list | Fewer `show` strings; the priority order says what is big |
+   | Directions that feel related | One carrier or one kind of picture across cards | Change carrier and light per card, not palette |
+   | A costume | A metaphor applied to the controls | Keep the idea in the picture and the light; controls stay standard |
+
+4. Run the round again from [run.md](run.md), 3 The first direction, with fresh builders and the same ids. The
+   old round stays on its page.
+
+## 3 Shape the round
 
 - Count: the survivors, plus the hybrids the feedback asks for. Do not pad with new directions unless the owner
   asks for fresh ones; more than six is fine when the owner asks.
@@ -44,30 +70,32 @@ answers rewrote the round's rules, and the next round held the owner's favourite
 - Boards: a survivor states Keeps and Changes; a hybrid states its Mix.
 - Scope: the screen set stays as it was. When the owner adds a screen, write its strings first and keep one
   previous screen as a comparison control.
-- The frame changes only where feedback proved a rule wrong or missing. Each board's open questions are
+- The brief changes only where feedback proved a line wrong or missing. Each card's questions to the owner are
   answered or carried into the new cards.
-- Concepts: a round that adds new directions runs them through the concepts step ([run.md](run.md),
-  3 Concepts). Survivors and hybrids go straight to the build.
+- Concepts: a round that adds new directions runs them through [run.md](run.md), steps 3 and 4. Survivors and
+  hybrids go straight to the build, with fresh builders that read the parent's `notes.md` and open its screens.
 - Files: survivors keep their ids. Copying a parent into new `rR-vNN` files renames selectors and keyframes
   only, never image paths; the checkers fail a missing image.
-- Family rounds, when the owner loves one or two directions: one round per parent. Its ladder is two `near` (the
-  parent perfected, or in another light), three `mid` (a neighbouring idea in the same world) and one `far`. A
-  fence per family (photography only, painted media only) keeps families from drifting into each other; a blends
-  round runs only when asked. Builders open the parent's screens, and the cover links the parent's section.
+- Family rounds, when the owner loves one or two directions: one round per parent. Its slots are two `near` (the
+  parent perfected, or in another light), three `mid` (a neighbouring idea in the same world) and one `far`. To
+  get a second strong direction from a kept one, change the light before the layout: in one case a relit copy
+  of a picked page was picked too, from a 221-word brief. `[practice]` A fence per family (photography only,
+  painted media only) keeps families from drifting into each other; a blends round runs only when asked. The
+  `about.NN.idea` names the parent.
 
-## 3 History
+## 4 History
 
-When the owner keeps a direction, add a dated line for it to the history in `P/frame.md`: name, palette family,
-faces, composition, signature. Before the next selection the lead reads those lines for ui-craft's history check
-(`<UC>/references/contract.md`, Checks before build), so new directions differ from the recent ones.
+When the owner keeps a direction, add a dated line for it under History in `P/PLAN.md`: name, carrier, kind of
+look, palette family, faces, composition. Before writing the next cards the lead reads those lines, so new
+directions differ from the recent ones.
 
-## 4 The last round: hand-off
+## 5 The last round: hand-off
 
 When one direction wins, write `P/extraction.md`, the seed of a design system:
 
 - tokens: colour roles with contrast pairs, the type scale, spacing, radii, motion;
 - the components the screens already imply;
-- the signature rules;
+- the carrier and how it is made: the recipe, the source files, the values that worked;
 - the owner's constraints and the product distinctions that must survive;
 - open issues for whoever implements it.
 

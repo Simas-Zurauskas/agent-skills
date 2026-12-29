@@ -15,7 +15,10 @@
     ["2", "Today", "compare-today"],
     ["3", "Done", "compare-done"]
   ],
-  "cover": "explorations/parts/r1-cover.html",
+  "about": {
+    "01": { "idea": "One sentence on what the owner will see.", "cost": "its real weak point.", "shot": "shots/v01-s1-small.jpg" }
+  },
+  "cut": ["Name: why it was dropped"],
   "content_specs": "strings.json",
   "flow": [["1", "2"], ["2", "3"], ["3", "1"]]
 }

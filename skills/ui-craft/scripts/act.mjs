@@ -2,7 +2,8 @@
 // Operates a page so states that need interaction can be seen and checked. Steps run in order:
 //   click=SELECTOR        real mouse click on the element's centre
 //   type=SELECTOR::TEXT   click the field, replace its content with TEXT
-//   key=Enter             Enter, Tab, Shift+Tab, Escape, Space, Backspace, ArrowUp/Down/Left/Right
+//   key=Enter             Enter, Tab, Shift+Tab, Escape, Space, Backspace, ArrowUp/Down/Left/Right,
+//                         PageUp, PageDown, Home, End
 //   hover=SELECTOR        move the pointer over it
 //   scroll=SELECTOR       scroll it into view        wait=MS   pause
 //   shot=PATH.png         screenshot of the viewport full=PATH.png  whole page
@@ -29,7 +30,7 @@ import { dirname, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { launch, sleep, isMain } from './cdp.mjs';
 
-const KEYS = { Enter: [13, '\r'], Tab: [9], Escape: [27], Space: [32, ' '], Backspace: [8], ArrowLeft: [37], ArrowUp: [38], ArrowRight: [39], ArrowDown: [40] };
+const KEYS = { Enter: [13, '\r'], Tab: [9], Escape: [27], Space: [32, ' '], Backspace: [8], PageUp: [33], PageDown: [34], End: [35], Home: [36], ArrowLeft: [37], ArrowUp: [38], ArrowRight: [39], ArrowDown: [40] };
 export const isStep = (a) => a === 'focus' || /^(click|type|key|hover|scroll|wait|shot|full|zoom|text|eval|state)=/.test(a);
 // readSteps(FILE) → the steps in a step file; throws on a line that is not a step
 export function readSteps(file) {

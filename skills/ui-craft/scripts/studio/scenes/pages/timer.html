@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><title>Timer face</title>
+<style>body{margin:0;background:#f4efe3}svg{display:block}text{font:600 46px "Avenir Next","Segoe UI",system-ui,sans-serif;fill:#23211d;text-anchor:middle;dominant-baseline:central}</style>
+<svg id="face" width="600" height="600" viewBox="-300 -300 600 600" role="img" aria-label="A dial from 0 to 60 minutes"></svg>
+<script>
+  // 60 minutes, turned so that 12 is under the knob's mark at the top.
+  const left = 12, parts = [];
+  for (let m = 0; m < 60; m++) {
+    const a = (m - left) * 6, long = m % 5 === 0;
+    parts.push(`<path d="M0 ${long ? -248 : -260}V-280" transform="rotate(${a})" stroke="#23211d" stroke-width="${long ? 7 : 3}" stroke-linecap="round"/>`);
+    if (m % 10 === 0) {
+      const r = (a - 90) * Math.PI / 180;
+      parts.push(`<text x="${Math.cos(r) * 203}" y="${Math.sin(r) * 203}">${m}</text>`);
+    }
+  }
+  document.getElementById('face').innerHTML = parts.join('');
+</script></html>

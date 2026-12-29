@@ -19,7 +19,7 @@
     },
     {
       "name": "eng-rulebook",
-      "description": "Apply engineering guidance before nontrivial development or refactoring, selecting relevant guides for the task. Emphasizes simple maintainable solutions and meaningful tests. Also use for explicit guide requests, reviewing a change (check), a full codebase audit (audit), a priority-check audit (audit basics), or verifying a previous report (recheck). Audit topics are selected by the agent from the codebase.",
+      "description": "Read before the first edit whenever a task changes how code behaves, and before judging whether code is correct or ready. Covers features, bug fixes, tickets, refactors, review fixes, tests, scripts that will be kept and one-line changes to a limit, check or query, in any language, even when the request only describes a symptom. Engineering rules for reuse, scope, security, data, recovery, tests and finding every other place a rule lives. Skip for typos, copy, styling alone, throwaway scripts and questions that change no code. Commands - guide, check (review a change), audit, audit basics, recheck (verify an earlier report).",
       "source": "./",
       "strict": false,
       "skills": [

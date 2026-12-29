@@ -3,6 +3,21 @@
 What each version of agent-craft scored on the cases in this folder. Add a section when a run decides a change:
 the model, runs per case, the judge, the table, and which transcripts were read.
 
+## Version 6 — 2026-12-28
+
+Changed: how to write and test a skill's description, in `skills.md`. The description of this skill did not change. A
+version opening with "Read before the first edit or recommendation" was tested against it and gained nothing that
+could be told apart. Claude Opus 5.6, three runs per request, a small made-up support-inbox repository, all of the
+owner's other skills installed.
+
+| Requests | Current description | Tested alternative |
+| --- | --- | --- |
+| 14 that should load it | 41/42 | 42/42 |
+| 8 that should not | 0/24 | 0/24 |
+
+**Not checked.** Real sessions, where the skill loads less often. Whether the new text in
+`skills.md` changes an answer. Models other than Opus 5.6.
+
 ## Version 5 — 2026-12-28
 
 Added: `harness.md`, a rewritten "Reading a result" and a section on improvement loops in `evals.md`,

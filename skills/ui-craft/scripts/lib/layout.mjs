@@ -12,7 +12,7 @@ export const layoutProbe = () => {
   const vw = document.documentElement.clientWidth, vh = innerHeight;
   const sel = (e) => `${e.tagName.toLowerCase()}${e.id ? '#' + e.id : ''}${e.className && typeof e.className === 'string' && e.className.trim() ? '.' + e.className.trim().split(/\s+/)[0] : ''}`;
   const clip = (t, n = 28) => { t = String(t).replace(/\s+/g, ' ').trim(); return t.length > n ? t.slice(0, n - 1) + '…' : t; };
-  const shown = (e) => { const r = e.getBoundingClientRect(); if (r.width <= 1 || r.height <= 1) return false; const s = cs(e); return s.visibility !== 'hidden' && s.display !== 'none'; };
+  const shown = (e) => { const r = e.getBoundingClientRect(); if (r.width <= 1 || r.height <= 1) return false; const s = cs(e); return s.visibility !== 'hidden' && s.display !== 'none' && e.checkVisibility(); }; // checkVisibility: a closed <details> keeps boxes for text nobody sees
   const opacityOf = (e) => { let o = 1; for (; e && e.nodeType === 1; e = e.parentElement) o *= parseFloat(cs(e).opacity); return o; };
   const ownText = (e) => [...e.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent).join(' ').replace(/\s+/g, ' ').trim();
   const SKIP = /^(SCRIPT|STYLE|NOSCRIPT|TEMPLATE|OPTION|SELECT|TEXTAREA|TITLE)$/;

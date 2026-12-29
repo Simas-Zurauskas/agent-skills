@@ -1,166 +1,150 @@
-# Directions: frame, ladder, proposals, selection, tiles, distance
+# Directions: carriers, the set, the brief, the card
 
-Difference is declared before proposing and checked on renders after building. A model keeps its own design when
-the brief changes: in one benchmark, the same model given two briefs in different product domains scored 0.58 for
-distinctness against 0.90 for two human designs (Design Creativity Bench, 15 models, 80 briefs; its authors work
-for a UI-generation vendor). `[measured]` A card that names a product truth but no structural consequence gets
-built in the model's house style.
+For the lead, before the brief. `UC` is the ui-craft folder, `P` the process folder, `R` the round. Marks:
+`[measured]` a study, with its scope; `[vendor]` one vendor on its own product; `[practice]` this skill's own
+rounds, judged by one owner with no control runs.
 
-The lead uses all of this file; a proposer reads The bar, The ladder, Proposals, The card and Off the table; every
-builder and critic reads The bar. Marks:
-`[measured]` a study, with its scope; `[vendor]` one vendor's own product; `[practice]` studio practice or this
-skill's own runs.
+A model keeps its own design when the brief changes: in one benchmark the same model given two briefs in
+different product domains scored 0.58 for distinctness against 0.90 for two human designs (Design Creativity
+Bench, 15 models, 80 briefs; its authors work for a UI-generation vendor). `[measured]` A card that changes the
+palette and the adjectives gets built as the model's usual screen. A card that changes what the first screen is
+made of does not.
 
-## The frame
+## Choose the carrier first
 
-`P/frame.md`, one page, written by the lead before proposals and read by every proposer and builder. It holds:
-who uses the product, the moment and the job; the owner's pins and never-rules in the owner's words (an older
-`design-guidelines.md` hands its owner rules over to it); five to seven product truths, each with what it could
-mean visually; the category's camps, default build and predictable opposites (`<UC>/references/direction.md`,
-The category's poles and the tension); the quality bar, as the apps on the quality-bar sheet; the hero screen.
+The carrier is the one real thing that carries the first screen: an object, a place, a person at work, a
+changing number, the working screen, a character, a dataset, somebody's work. Ask what the best real thing is
+that this product can put on screen, then take the kind of look that such a thing calls for from
+`<UC>/references/range.md`. Colour, type and layout follow from it; they are not where a direction starts.
 
-No cap a guardrail does not require: ban the hue that would mislead, not every saturated colour. In one round,
-guardrails rewritten as chroma caps and a mood default made fifteen directions read as one grey app.
-`[practice]` Later rounds add history lines here ([next-round.md](../next-round.md)).
+In the rounds this skill was written from, kept directions had one continuous place or one lit thing that the
+first screen was made of, took their colours from it and put the product's own data or state inside it. Killed
+directions had fine pictures in boxes, props and costumes. Type pairing, shadow count and texture were the same
+in both piles. `[practice]`
 
-## The bar
+Hold each carrier to five questions. A "no" sends it back for another:
 
-The owner judges every direction beside the best apps they know. A direction that passes every check and still
-looks flat, thin or cheap has failed. Builders hold their screenshots to this table on every pass, next to the
-quality-bar sheet; critics judge it before anything else.
+1. **Material.** Can a builder make or find it at full quality in this round? The recipe it needs says what was
+   tested (`<UC>/references/visual.md` chooses the recipe).
+2. **Data.** Which fact or state of the product lives inside it? A picture that stays the same when the data
+   changes is wallpaper.
+3. **Use.** Does it survive the fiftieth visit, a list, a form and an error?
+4. **Feeling.** Does it suit the user's state at that moment?
+5. **Owner.** Does it break a stated dislike, or repeat a look they already rejected?
 
-| Quality | What it means on the screen | It fails when |
+## The set
+
+- **Vary the carrier first,** then the kind of look, then the composition. Two directions with one carrier and
+  one layout are one direction, whatever their palettes.
+- **Cover three groups:** at least one direction whose carrier is *seen* (an object on a stage, a room, a
+  place), one that is *used* (an instrument, a working tool, a field of data) and one that is *told* (editorial
+  pictures, an object to handle, a drawn world, a miniature, bold colour with a real thing, light as material).
+  A round of fewer than three directions covers as many groups as it has directions.
+- **One card may be the category's usual screen raised to the bar.** It is the `standard` slot, and its carrier
+  is the working screen itself.
+- **At most one landscape or sky,** unless the product is about places. Most of this skill's evidence is lakes,
+  mountains, skies and phones on a stage; that is what was tested, not a style to repeat. Draw subjects from the
+  product: food, tools, people, paper, sound, streets, machines, cloth, games. An abstract 3D ornament that
+  could sit on any site is not a carrier.
+- **At most two first screens use the same composition,** such as a picture on top with a sheet rising over it.
+- **Leave out a kind the product has no material for.** No object, no product stage.
+- **Every card says what a plain list looks like in it.** A world that lives only on the first screen is a
+  poster for the app, not the app.
+
+## The slot
+
+Each card also declares how far it stands from the category's usual screen, so the owner's pick says how far to
+go. The slot goes on the card and in `round.json`'s `"slots"`. There is no quota, and at most one `standard`.
+
+| Slot | Stays | Changes |
 | --- | --- | --- |
-| **Depth** | A hero moment on the first screen instead of a stack of equal cards. At least three surface levels (ground, section, raised) made by one light source: tone, edge and shadow agree | Every block is the same card or the same ruled row; flat fields of colour; shadows that point nowhere |
-| **An outstanding visual** | One thing people would show a friend, made for this direction: a lit product stage, a film of the product working, a photograph, a 3D object, an atmosphere, a crafted drawing, a data piece | The first screen is only text and boxes; the picture is filler; two visuals compete |
-| **Character** | One idea you can say in a sentence, grown from a truth of the product, that you can point at on every screen | A UI trend or a costume laid on top; an idea that lives only on the board |
-| **One world** | Picture, palette, type, icons, corners, light and motion look made by one hand. Colours come from the picture or the material, not from a list | The visual could be swapped for another product's; the app screens and the landing page belong to different products |
-| **Professionalism** | A real type pairing and scale, a disciplined palette, buttons that look pressable, data that reads at a glance, exact alignment, few words | Links in place of buttons, tiny meta text, mixed corners and strokes, a mark nobody can decode |
-| **Restraint** | One main thing per view and everything else a step quieter. Rich means deep and finished, not busy | Several loud things, decoration nobody would miss, noise |
+| `standard` | The category's skeleton | Finish, light and the product's own material |
+| `near` | The skeleton | The world around it: picture, colour, type, surface |
+| `mid` | The job and the main action | Composition and containment as well |
+| `far` | The facts, the actions, an interface that does the job | Everything else |
 
-Restraint is one row of six. A plain screen does not pass by being quiet.
+## Traps, and what to do instead
 
-## The ladder
+A brief names at most eight traps, each with its replacement, and only those this product is prone to. A long
+list of bans made builders play safe: a round that banned pictures, texture and depth came back as bare type on
+colour. `[practice]`
 
-Each slot declares how far it may move from the category's usual screen, so the owner's pick says how far to go,
-not only which look. Johnson Banks presents "one safe, one adventurous, one scary"; Ragged Edge showed Wise a wild
-card beside the route it expected. `[practice]` Range and aspect names are Google Stitch's variant options.
-`[vendor]` Content never moves.
+| Trap | Do this instead |
+| --- | --- |
+| A picture in a box above ordinary cards | One picture or material runs behind the header, the greeting and the main action, and the content rises over it |
+| A page dressed as an object (a notebook, an atlas, a watch), or a prop as the idea | Take the idea from the moment of use; keep every control standard |
+| A trend skin as the direction (glass, bento, clay, brutalism), or glow and gradients everywhere | A carrier from the product; one light source and one material, used where the light falls |
+| Equal cards in a grid | One large lit block, the rest as a plain list |
+| A pale empty page, or flat fields of colour | A ground with a real gradient, grain or photograph, and a picture that fills the first view |
+| A type poster | Beside a strong picture the headline starts at 56 to 72 px on desktop. Type leads only on a one-off piece (an invitation, a cover) set on one edge-to-edge material |
+| Every sentence on the screen, everything ruled | One thing big, a few small, the rest behind a press |
+| A soft violet glow behind a centred headline; an AI company's product look | Light with a cause and a direction; a palette taken from the picture |
 
-| Slot | Range | May move | Keeps |
-| --- | --- | --- | --- |
-| `standard` | `REFINE` | Character from the product's own material: colour, type, imagery | The category's skeleton |
-| `near` | `EXPLORE` | Style: `COLOR_SCHEME`, `TEXT_FONT`, `IMAGES`, surface | The skeleton |
-| `mid` | `EXPLORE` | Style and `LAYOUT`: composition and containment | The job, the primary action |
-| `far` | `REIMAGINE` | Everything but the content | An interface that does the job, primary action in reach |
+## The brief
 
-For N directions: one `standard`, one `far`, the rest split between `near` and `mid`, `near` taking the odd one.
-The two extra concept tiles are one `mid` and one `far`; for six, the eight tiles are 1 standard, 2 near, 3 mid,
-2 far. Every card states its slot, and the cover shows the ladder. A slot with no reason on the ladder is a lame
-duck the owner may pick. `[practice]`
+`P/round-R/brief.md`, 1,200 words at most, read by every builder and the critic. Write it after looking
+([run.md](../run.md), 1 Look), in the owner's words where they have said it.
 
-## Proposals
+```md
+# Round R · <product>
 
-One proposer per two candidates, three at least and six at most (four for six directions), each in its own
-context, in parallel. Each gets the frame, its group, one lens and the list in Off the table; a borrowed group's
-proposers also get the research note on its source. Nothing else: no screenshots, no generated images, no earlier
-rounds, no other proposals. The reasons are in `<UC>/references/direction.md`, How many directions.
+**What it is.** One sentence. Who uses it, where, in what state of mind.
+**What the owner wants to feel.** Their words, quoted. Then what those words mean here: light,
+temperature, weight, pace.
+**The bar.** <paths of the bar images>. Take their level of finish, never their layout.
+In the picks: <three things you can see>. In the rejected round: <three things you can see>.
 
-Each proposer covers one lens, so no single agent invents the round from one mental model; past about five
-directions, one agent drifts into sameness. In a test on two briefs this split gave more distinct directions than
-the method tried against it ([lessons.md](lessons.md), Proposals). `[practice]` The lenses, in proposer order (a
-fifth or sixth starts again; a group's own `lenses` replace them):
+**Screens and content, in priority order.** Canvas <w × h>.
+1. <Screen>: the main thing is <fact or state>. Then <block>, <block>, <block>. Main action: <label>.
+   Always on the screen: <the strings under "show" in strings.json>.
+2. …
+The order says what matters most. Each direction decides what is big, what is small and what
+waits behind a press.
 
-- **Original:** the core task and usage context, choosing a product-specific visual approach from the verified
-  brief; information hierarchy, navigation and interaction rhythm appropriate to this content; identity and
-  distinguishing character within owner constraints, choosing relevant visual references, with physical sources
-  only when useful; density and emphasis trade-offs for this audience and form factor.
-- **Borrowed:** the facets research found most characteristic; those it found least used so far; a facet pushed
-  to its extreme. Each card leans into a different facet and stays recognisably of the family.
+**Facts that may not change.** <strings.json>: names, numbers, prices, labels. Nothing invented.
+**Fixed by the owner.** <colour, logo, platform, a never>. Everything else is open.
 
-Each proposer writes three cards and stays inside its lens; other proposers cover the others.
+**Traps, and what to do instead** (eight at most).
+- <trap> → <what to make>.
 
-1. Ground each card in a product truth from the frame, and name it. Use a physical-world source only when it
-   helps this product; it is not a quota.
-2. Make the three differ on axes that matter here (structure, type, density, shape, imagery, colour), keeping any
-   axis the owner fixed, and spread them over the ladder's slots.
-3. Before returning, revise anything that reads as a default or sits in Off the table.
-
-## Selection
-
-The lead selects; under the Workflow scripts a selector agent does ([roles.md](roles.md), Selector).
-
-1. **Strike** any card that is the default build or a predictable opposite, a UI trend used as a skin, against
-   [SKILL.md](../SKILL.md), Rules that hold, unable to do the job, built on material the product does not have,
-   or against an owner pin.
-2. **Write the `standard` card** from the category research: the plain category standard, done well. Write any
-   other slot no card fills from the nearest struck or cut card, and mark it lead-written on the cover.
-3. **Place each other card on the ladder** by what it moves.
-4. **Fill the slots greedily.** From the `standard` card, repeatedly add the card that differs from those chosen
-   on the most axes: composition, containment, density, colour strategy, type voice, imagery logic, signature
-   source. Ties go to the source nearer the subject. Stop at N + 2. `[practice]`
-5. **No merging.** A merge before the owner sees anything is a hybrid with no idea behind it. `[practice]` Edit
-   a card only for buildability: run `node <UC>/scripts/fonts.mjs "Family"` for each face.
-6. **Write `P/round-R/brief.md`,** about 300 lines: the frame's path, the ladder, one `### VNN · Name` section
-   per card, and the cut cards with one line each.
+**Directions.** One card each: cards/vNN.md. A builder reads its own card only.
+```
 
 ## The card
 
-UC's card (`<UC>/references/direction.md`, How many directions): name, source, central idea and the arrangement
-it refuses, colour strategy and four to six hex roles, type, shape and depth, signature, cost. Plus: the slot and
-the axes it moves; an ASCII sketch of the hero screen at the round's canvas; icons (the family or drawing
-approach); the outstanding visual (what it shows, how it is made, its light and material, and
-how the interface joins it) and any other image needs ([images.md](images.md)); one or two questions for the
-owner worded as decisions ("Is the ledger rule too cold for first-time users?"), not "do you like it?".
+`P/round-R/cards/vNN.md`, 250 words at most, the sketch not counted. Write a one-line idea for every direction
+first, then open references, then write the cards. In one study of 60 people, those given generated images
+while forming ideas produced fewer and less varied ideas. `[measured]`
+
+```md
+### VNN · <plain name>
+<slot> · carried by <carrier> · <kind of look, as range.md names it>
+**Idea.** One sentence, from a truth of the product: <truth>.
+**The picture.** What we see. Recipe: <one name from UC references/recipes/, `working`
+where the working screen is the carrier, `light` for a control that is handled>. Its size on the first screen. Which fact or state of the
+product lives in it.
+**Light and material.** Where the light comes from, warm or cool, what the surfaces are.
+**First screen.** An ASCII sketch at the canvas. What is big, what is small, what waits behind
+a press.
+**Type and colour.** Family, four or five sizes, the one large moment. Four to six colours
+taken from the picture, with roles.
+**What moves.** One movement that belongs to the picture, and its still version.
+**A plain list here.** How a list, a form and an error look in this world without the picture.
+**Costs.** What this direction is worse at.
+**Avoid here.** Two or three traps special to this idea, each with what to do instead.
+**Level.** One sentence, in this card's own words, on what would make a person show it to a
+friend. It goes into the builder's message.
+**Ask the owner.** One or two decisions ("Is the dark ground too heavy for a morning app?").
+```
+
+The Level line differs per card on purpose: one ambition phrase given to every builder pulls every direction
+toward one look (Anthropic's report on its own design harness, where "museum quality" did this). `[vendor]` Read the finished cards side by side. If two share a
+carrier and a layout, rewrite one. Run `node <UC>/scripts/fonts.mjs "Family"` for each face.
 
 ## The tile and the board
 
-A tile is one root element with a fixed block order, so that tiles differ in style and not in layout: name and slot,
-in one element marked `data-distance-hide` so the distance capture hides it; thesis ("<Product> as ___, because
-___"); palette swatches that read the direction's own tokens, with roles; type on real strings, including the
-longest name and the hero figures; the signature on real content; cost. The board is the tile grown at build: it
-adds the rejected defaults, where the trade-offs bite, the card's questions and the image credits. It claims only
-what the screens show. Root element, width and file name are in the target guide.
-
-## The distance check
-
-Two passes over the concepts, judged as lineups by a fresh agent ([roles.md](roles.md), Distance judge):
-
-- **Structure:** each hero's text-masked capture, `mask-<w>.png` from UC `check.mjs --out`, in greyscale.
-- **Style:** each tile's capture, clipped to the tile. The default probe writes a tile too, so no image stands out.
-
-A recolour of one skeleton differs in style only, and whole-screenshot embeddings told a recolour from a
-structural change barely above chance. `[measured]` (The same benchmark.) The probe is the item at `round.json`'s
-`"probe"` → `"screen"` path, and `"slots"` gives each id its slot. `P/round-R/distance/items.json` lists them:
-`[{ "id": "03", "slot": "mid", "structure": "…/mask-390.png", "style": "…/tile.png" }, { "id": "probe", … }]`.
-
-`distance.mjs sheets` builds the lineups ([run.md](../run.md), Commands). Each sheet shows one reference on top
-and every other item under a letter, twice in different shuffles. The judge names, per sheet, the two letters
-closest to the reference; `distance.mjs tally` counts a pick only when both shuffles agree.
-
-The judge compares and never scores. In the benchmark, a model choosing which of two pairs was more distinct
-matched the pooled human label on 88.5% of 78 cases, where three human reviewers agreed with each other 85% of
-the time; as a graded score it plateaued or reversed on 3 of 18 edit ladders. `[measured]` The lineup is derived
-from that pairwise question and is not validated itself. `[practice]`
-
-## Reading the result
-
-`tally` prints nearest neighbours per pass and three lists. They are leads: look at both renders before acting.
-
-- **Siblings** (nearest to each other on both passes): keep the one that fits its slot and fails fewer checks.
-  Cut the other or, with no spare left, send it back once with the axis to move and how far.
-- **Same structure:** expected between `standard` and `near`. A `mid` or `far` candidate that shares structure
-  with another is cut or reworked.
-- **Near the probe** on both passes: cut. The `standard` slot may sit near the probe in structure, never in
-  style.
-- **The AI-product tell** (`cream-serif-terracotta` in UC `check.mjs` output): apply [SKILL.md](../SKILL.md),
-  Rules that hold; a breach goes back to its tile builder.
-- **Fewer than N distinct:** build fewer and say so.
-
-Each cut candidate gets one line on the cover; [run.md](../run.md), 3 Concepts, says where its files go.
-
-## Off the table
-
-Unless an owner pin asks for one: the current model's documented defaults (`<UC>/references/tells.md`, By model
-family); UI trends worn as a skin; the frame's never-rules; and AI companies' product looks, as
-[SKILL.md](../SKILL.md), Rules that hold, defines them.
+At concepts a direction has a tile: one root element holding the name with its slot, carrier and kind of look;
+the idea in one sentence; the palette as swatches that read the direction's own tokens, with roles; the type on
+real strings; the cost. It is small and takes minutes. At build it grows into the board, which adds the plain
+list in this world, where the trade-offs bite, the card's questions and the image credits. A board claims only
+what its screens show. Root element, width and file name are in the target guide.

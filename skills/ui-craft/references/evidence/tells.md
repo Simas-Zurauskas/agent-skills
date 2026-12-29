@@ -4,6 +4,7 @@ One row per sourced claim, in the order the claims appear in [../tells.md](../te
 research note in [../research/2026-12/](../research/2026-12/) and the source key inside it. "Saved copy" is a path
 relative to the research archive, which is not in this repository. Rows carried from the skill's earlier version
 are listed under "Carried from v4".
+Rows keyed V01 to V07 point to notes in `references/research/2026-12-visual/`.
 
 ## How to use this list
 
@@ -13,6 +14,7 @@ are listed under "Carried from v4".
 | Median 2026 top Product Hunt launch without a tell: 465 upvotes; with one: 456 | measured | Ten most upvoted launches per week since 2023-01, 1,248 sites; same detector and vendor | Slop Patterns, "Half the Hunt", 2026-10, https://sloppatterns.com/research/half-the-hunt | 02 LAM-ph | `sources/B/study-lamahewa-half-the-hunt.md` |
 | From January to October 2026, gold-and-serif luxury pages fell −0.49 and earthy beige serif pages with a rounded right panel −0.46 in voter preference, "even as models kept generating them in October" | measured | Design Arena head-to-head votes on generated sites, neighbourhoods of 184 and 196 pages | Design Arena, "When does taste become slop?", 2026-10-15, https://intelligence.ai/blog/when-does-taste-become-slop | 02 DA-slop | `sources/B/da-when-does-taste-become-slop.md` |
 | Random hits for 29 rules judged by hand; on whole live pages most rules were wrong too often; nine reached 75% or better | measured | Slop Patterns' own detector; the 29 include defect rules (three of the nine are defects); hand audit of false hits only | As LAM-same above | 02 LAM-same | `sources/B/study-lamahewa-same-page.md` |
+| Use it once, after the first render and the raise passes; rounds briefed with long ban lists came back as bare type on colour | practice | One owner's rounds; one judge; several things changed together | One owner's design rounds, read 2026-12-28 | V01 f23; V06 f3, f8 | `../research/2026-12-visual/01-kept-and-rejected-rounds.md` |
 
 ## Naming patterns
 
@@ -21,6 +23,7 @@ are listed under "Carried from v4".
 | "a general instruction such as 'avoid a generic AI look' mostly swaps one default for another… Work iteratively: check which styles the first result used instead, and extend the list if needed" | vendor | Anthropic's guidance for Opus 5.5, frontend work without design direction | Anthropic, "Prompting Claude Opus 5.5", read 2026-12, https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5-5 | 01 anth-opus-5-5; 02 ANT-o55 | `sources/A/anth-opus-5-5.md` |
 | With Google's skill, text under 13px went 173→0, 15→0, 19→0, 29→0, 22→0 and ALL CAPS labels 12→0, 3→0, 10→0, 2→0, 2→0 on Kimi K3.1 Pro, DeepSeek V4.1 Flash, Claude Opus 5.5, GPT-6.2 Sol and Gemini 4 Neon | measured | One docs-page redesign, one run per model per condition, element counts at desktop size by the author's script | sulat, "Google's frontend skill redesigns Google's own docs page", 2026-11-28, https://news.sulat.com/2026/11/28/gemini-frontend-skill-test/ | 01 sulat-gemini-skill-test | `sources/A/sulat-gemini-skill-test.md` |
 | After one avoid-clichés sentence, two thirds of headings came from Fraunces, Space Grotesk, Syne, Bricolage Grotesque: 39 of 60 (pilot), 55 of 84 (Kaggle) | measured | 12 briefs, 7 models in the pilot | Poli, "Do all AI-generated apps look the same? I measured it", 2026-10-06, https://dev.to/hellomathieup/do-all-ai-generated-apps-look-the-same-i-measured-it-5h44 | 02 POLI | `sources/B/study-poli-apps-same.md` |
+| In a brief for another agent, name at most eight | practice | Judgement | The rounds and vendor guidance, 2026-12-28 | V06 f3 | `../research/2026-12-visual/06-process.md` |
 
 ## By model family
 
@@ -143,11 +146,22 @@ are listed under "Carried from v4".
 | Quantity UI on a campaign page that cannot sell: Impeccable and taste-skill 3 of 3 runs, no skill 2 of 3, UI UX Pro Max 0 of 3 | measured | One brief, 18 pages, one human judge (Japanese) | Trellis, "UI skills compared under the same conditions", 2026-11-02, https://trellis-grow.com/tech/2026/11/ui-skill-same-prompt-comparison/ | 02 CMP-tre | `sources/B/cmp-trellis.md` |
 | A training streak on four of five boxing gyms; "By drawing the screen, the model also sets the scope of the product" | measured | Pilot, 12 briefs | As POLI above | 02 POLI | `sources/B/study-poli-apps-same.md` |
 
-## Emerging
+## Emerging (cut from tells.md in version 6)
 
 | Claim (with its exact figure) | Mark | Scope | Source: title, date, URL | Note and key | Saved copy |
 | --- | --- | --- | --- | --- | --- |
 | Predicted next: text-scramble reveals, oversized editorial type with a tiny caption, WebGL shader heroes; variable-weight "breathing" headlines | practice | One essay's forecast | As Reizoko above | 05 E34 | `sources/E/reizoko-expiry.md` |
+
+## New in version 6
+
+Changes to the "Do instead" cells of the tables above.
+
+| Claim (with its exact figure) | Mark | Scope | Source: title, date, URL | Note and key | Saved copy |
+| --- | --- | --- | --- | --- | --- |
+| Pages dressed as an object: all ten in one design round were rejected | practice | One owner's rounds; one judge; several things changed together | One owner's design rounds, read 2026-12-28 | V01 f17 | `../research/2026-12-visual/01-kept-and-rejected-rounds.md` |
+| A split hero, a flat field with no depth, one hue with nothing it comes from: the cure is a carrier | practice | The tells keep their rows above; the replacement is judgement | One owner's design rounds, read 2026-12-28 | V01 f2, f3; V02 f1 | `../research/2026-12-visual/01-kept-and-rejected-rounds.md` |
+| At most one pinned stage, about 1.5 screens | practice | See [motion.md](motion.md) | Eleven pages built, 2026-12-28 | V07 f9 | `../research/2026-12-visual/07-techniques.md` |
+| Glow only on things that emit light; glass tinted dark enough to read; shadows in the ground's hue | practice | Light studies; see [light.md](light.md) | Sites read and studies built, 2026-12-28 | V03 f5, f7, f8 | `../research/2026-12-visual/03-light-and-surfaces.md` |
 
 ## Fading
 
@@ -168,7 +182,7 @@ are listed under "Carried from v4".
 | Liquid Glass keeps "clear separation from the content layer"; avoid glass in the content layer | vendor | Apple, WWDC25 session 219 | Apple, "Meet Liquid Glass", 2025-06, https://developer.apple.com/videos/play/wwdc2025/219 | 04 D-30 | `sources/D/apple-meet-liquid-glass.md` |
 | Tailwind's steps acceptable on working surfaces only | practice | The research note's recommendation | Note 05 section 6 item 1 | 05 section 6 item 1; 05 E19 | `sources/E/tailwind-v4-theme-extract.md` |
 
-## When a tell is earned
+## When a tell is earned (one line in tells.md since version 6)
 
 | Claim (with its exact figure) | Mark | Scope | Source: title, date, URL | Note and key | Saved copy |
 | --- | --- | --- | --- | --- | --- |
@@ -181,6 +195,13 @@ are listed under "Carried from v4".
 | --- | --- |
 | "Most" reflex faces are in Google Fonts' top 100 | Of the 16 listed Google families with a rank in `gf-metadata-extract.md`, 14 rank 100 or better (DM Serif Display 103 and Syne 201 do not); Satoshi is not on Google Fonts |
 | "Fell 0.49", "+0.78" | Design Arena's own average shift per page neighbourhood, quoted as published; the unit is the arena's preference score |
+
+## Cut from the reference in version 6
+
+These still have rows above and are no longer in tells.md, for length: "tasteful, slightly askew" primaries, the
+tinted near-black reflex as a row of its own, the mixed menu icons, everything centred, raw Gemini 4 Neon and Hydrogen,
+the house-style index of 0.92, the 2026-11 page shared by Sonnet 5.5, Opus 5.5 and Fable 5.2, who owns cream, and the
+exact counts behind the fading tells and several percentages.
 
 ## Left out
 

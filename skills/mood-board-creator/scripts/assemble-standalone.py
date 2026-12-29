@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """Standalone target: assemble <out>/round-RR/index.html from round.json — a self-contained static page (no build):
-cover, one section per variant (its board inlined above its phones), one compare strip per screen, round tabs.
-With "stage": "concepts" each section is a tile above its one hero screen, the status reads Concept, and the hero
-strip ("All concepts") follows the cover. Phones load near the viewport (data-src and assets/moodboard.js).
+the overview, one section per variant (its board inlined above its phones), one compare strip per screen, round tabs.
+With "stage": "concepts" each section is a tile above its first screen, the status reads Concept, and that
+screen's strip ("All concepts") follows the overview. Phones load near the viewport (data-src and assets/moodboard.js).
 When <out>/img/CREDITS.json exists, a credits list for the images in use closes the page.
-The PROGRESS.md beside round.json is the first section of every round page; --draft with no variants yet publishes it alone.
+The overview (PROGRESS.md beside round.json, then "about", "state", "cut" and "ask" from round.json) is the first section;
+--draft with no variants yet publishes it alone.
 Also writes <out>/index.html (opens the latest round) and copies the skill's page assets into <out>/assets/.
   python3 assemble-standalone.py round.json               # the whole round (deletes preview-*.html)
 Every run but --preview deletes the preview of a candidate moved to the round's cut/ folder (beside round.json).
@@ -12,18 +13,19 @@ Every run but --preview deletes the preview of a candidate moved to the round's 
   python3 assemble-standalone.py round.json --draft --ready 01,03  # lead-confirmed drafts; early stable pending positions, retain previews
   python3 assemble-standalone.py round.json --final      # require all files and supplied content_specs
   python3 assemble-standalone.py round.json --preview 03  # round-RR/preview-v03.html: one variant, for its builder
-Layout: <out>/round-RR/vNN/{head.html, style.css, board.html, screen-<n>.html}, <out>/round-RR/cover.html, <out>/img/."""
+Layout: <out>/round-RR/vNN/{head.html, style.css, board.html, screen-<n>.html}, <out>/img/."""
 import html, json, os, re, sys
 from pathlib import Path
-from round_support import (atomic_write, relocate_html, content_issues, status_label, stage, viewport_css,
-                           publication_ids, credits_html, credit_issues, remove_cut_previews, progress_html)
+from round_support import (atomic_write, relocate_html, content_issues, stage, publication_ids, credits_html,
+                           credit_issues, remove_cut_previews)
+from round_page import canvas, caption, compare_html, direction_html, is_wide, overview_html, page_css
 if len(sys.argv) < 2 or sys.argv[1] in ('-h', '--help') or sys.argv[-1] == '--preview':
     print(__doc__); sys.exit(2)
 if not os.path.isfile(sys.argv[1]): sys.exit(f'assemble-standalone.py: round.json not found: {sys.argv[1]}')
 cfg = json.load(open(sys.argv[1]))
 OUT = cfg['out']; R = cfg['round']; RD = f'{OUT}/round-{R:02d}'; P = f'r{R}-v'
 SKILL = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-viewport_style = viewport_css(cfg, 'standalone')
+style = page_css(cfg, 'standalone')
 concepts = stage(cfg) == 'concepts'
 preview = sys.argv[sys.argv.index('--preview') + 1] if '--preview' in sys.argv else None
 
@@ -52,13 +54,15 @@ if preview and missing:
     sys.exit(f'Preview V{preview}: incomplete file set')
 
 def read(p): return open(p, encoding='utf-8').read()
-def figure(v, n):
+def figure(v, n, compare=False):
     f = f'v{v}/screen-{n}.html'
     m = re.search(r'<title>(.*?)</title>', read(f'{RD}/{f}'), re.S)
     if not m: sys.exit(f'{RD}/{f}: no <title> (the caption comes from it; expected "R{R} V{v} · <Screen>")')
     t = m.group(1).strip()
     short = re.sub(r'^[^·]*·\s*', '', t)
-    return (f'<figure class="mb-phone"><figcaption><a href="{f}">{html.escape(t, False)}</a></figcaption>'
+    at = '' if compare else f' id="{P}{v}-s{n}"'
+    window = ' data-window' if is_wide(cfg) else ''
+    return (f'<figure class="mb-phone"{at}{window}><figcaption>{caption(cfg, v, n, t, f, compare)}</figcaption>'
             f'<div class="mb-frame"><iframe data-src="{f}" title="{html.escape(short)}" loading="lazy"></iframe></div></figure>')
 def board(v):
     b = read(f'{RD}/v{v}/board.html')
@@ -70,40 +74,16 @@ for v in present:
     heads.append(f'<link rel="stylesheet" href="v{v}/style.css">')
 rounds = sorted({d.name for d in Path(OUT).glob('round-*') if d.is_dir() and re.fullmatch(r'round-\d\d', d.name)} | {f'round-{R:02d}'})
 tabs = '\n'.join(f'      <a href="../{d}/index.html">Round {int(d[6:])}</a>' for d in rounds)
-sections = [f'''    <section class="mb-section" id="{P}{v}">
-      <p class="mb-status">V{v} · {status_label(cfg, v)}</p>
-      <div class="mb-fit">
-{board(v)}
-        <div class="mb-row">
-''' + '\n'.join(f'          {figure(v, n)}' for n, *_ in cfg['screens']) + '''
-        </div>
-      </div>
-    </section>''' for v in present]
-if '--draft' in sys.argv and not preview:
-    built = dict(zip(present, sections))
-    sections = [built[v] if v in built else f'<section class="mb-section" id="{P}{v}" data-status="pending"><h2>V{v} · {html.escape(str(cfg["variants"][v]))}</h2><p>Pending</p></section>' for v in want]
-compare = [] if preview or not present else [f'''    <section class="mb-section" id="{cid}">
-      <h2 class="mb-title">{"All concepts" if concepts else "Compare"} · {html.escape(label)}</h2>
-      <p>The same screen in all {len(present)} {"concepts" if concepts else "variants"}, at about half size. Click a name to open it full size.</p>
-      <div class="mb-grid">
-''' + '\n'.join(f'        {figure(v, n)}' for v in present) + '''
-      </div>
-    </section>''' for n, label, cid in cfg['screens']]
-cover = ''
-if not preview and os.path.exists(f'{RD}/cover.html'):
-    cover = f'''    <section class="mb-section" id="r{R}-cover">
-      <div class="mb-fit">
-{read(f"{RD}/cover.html")}
-      </div>
-    </section>
-'''
+sections = [direction_html(cfg, v, 'mb-section', 'mb-fit', 'mb-row', board(v), read(f'{RD}/v{v}/board.html'),
+                           [figure(v, n) for n, *_ in cfg['screens']]) for v in present]
+compare = [] if preview else [compare_html(cfg, label, cid, len(present), 'mb-section', 'mb-grid', [figure(v, n, True) for v in present])
+                              for n, label, cid in cfg['screens'] if present]
 title = f'{cfg.get("project", "Moodboards")} · Round {R}' + (f' · preview V{preview}' if preview else '')
-note = ('  <p class="mb-stage">Concepts: one hero screen and a style tile per direction. The other screens are built '
-        'for the directions you keep.</p>\n') if concepts and present and not preview else ''
-progress = '' if preview else progress_html(sys.argv[1], 'mb-section', 'mb-title', f'r{R}-progress')
+started = {v for v in cfg['variants'] if os.path.isdir(f'{RD}/v{v}') and os.listdir(f'{RD}/v{v}')}
+overview = '' if preview else overview_html(cfg, sys.argv[1], present, started, 'mb-section')
 used = [read(f'{RD}/v{v}/{f}') for v in present for f in ['board.html', 'style.css'] + [f'screen-{n}.html' for n, *_ in cfg['screens']]]
-credits = '' if preview else credits_html(f'{OUT}/img', used, 'mb-section mb-credits', 'mb-title', f'r{R}-credits')
-body = [cover, *compare, *sections] if concepts else [cover, *sections, *compare]
+credits = '' if preview else credits_html(f'{OUT}/img', used, 'mb-section rd-sec mb-credits', 'mb-title', f'r{R}-credits')
+body = [*compare, *sections] if concepts else [*sections, *compare]
 page = f'''<!doctype html>
 <html lang="en">
 <head>
@@ -112,8 +92,7 @@ page = f'''<!doctype html>
   <title>{html.escape(title)}</title>
   <link rel="stylesheet" href="../assets/moodboard.css">
   {chr(10).join("  " + h if i else h for i, h in enumerate(heads))}
-  {viewport_style}
-</head>
+{style}</head>
 <body class="mb-page">
   <header class="mb-header">
     <h1>{html.escape(cfg.get("project", "Moodboards"))} · Explorations</h1>
@@ -121,8 +100,8 @@ page = f'''<!doctype html>
 {tabs}
     </nav>
   </header>
-{note}  <main class="mb-body">
-{progress}{chr(10).join(part.rstrip(chr(10)) for part in body if part)}
+  <main class="mb-body rd-page">
+{overview}{chr(10).join(part.rstrip(chr(10)) for part in body if part)}
 {credits}  </main>
   <script src="../assets/moodboard.js"></script>
 </body>

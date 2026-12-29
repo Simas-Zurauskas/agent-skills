@@ -1,17 +1,18 @@
-<!-- The direction's tile, grown into its board at build. ONE root element, 1286 px wide (three 402 px devices and two
-     40 px gaps, so it sits exactly above the phones). Static: no links, no buttons. Style it in style.css under
+<!-- The direction's tile, grown into its board at build. ONE root element, as wide as its screens: 1286 px for three
+     phones, the screen's width plus 4 px for a desktop one. Static: no links, no buttons. Style it in style.css under
      .r{R}-v{NN}.board: it is a sample of the direction. Rules: references/directions.md, The tile and the board. -->
 <div class="mb-board r{R}-v{NN} board" style="width:1286px">
-  <!-- The tile, in this order, so tiles differ in style and not in layout:
-       1. name and slot (V{NN} and the slot as separate elements, not a dot-joined string), both inside one
-          element with the attribute data-distance-hide: the distance check hides it so its judge stays blind;
-       2. thesis;
+  <!-- The tile:
+       1. the name with its slot, carrier and kind of look (V{NN} and the others as separate elements, not a
+          dot-joined string). In a thorough round they sit inside one element with the attribute
+          data-distance-hide, and every tile keeps this order (references/thorough.md, The tile);
+       2. the idea, in one sentence;
        3. palette: swatches reading the direction's own tokens, with their roles;
-       4. type: the faces on real strings (the longest name, the hero figures);
-       5. the signature, on real content;
-       6. cost: what this direction is worse at.
-       At build the board adds, below: the rejected defaults; where the trade-offs bite; the card's questions.
-       It claims only what the screens show.
+       4. type: the faces on real strings (the longest name, the key figures);
+       5. cost: what this direction is worse at.
+       At build the board adds, below: a plain list in this world; where the trade-offs bite; the card's
+       questions. It claims only what the screens show.
        Every image carries a one-line credit caption under it, from img/CREDITS.json:
-       <figcaption>Generated, {model id}, stand-in</figcaption> or <figcaption>Photo: {Name} / Unsplash</figcaption> -->
+       <figcaption>Rendered for this round</figcaption>, <figcaption>Generated, {model id}, stand-in</figcaption> or
+       <figcaption>Photo: {Name} / Unsplash</figcaption> -->
 </div>

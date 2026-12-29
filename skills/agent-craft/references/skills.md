@@ -19,14 +19,22 @@ failure is noticing, not choosing. That was one author, one model and 22 prompts
   `next dev` writes a managed AGENTS.md block pointing at docs bundled for the installed version. Its guide
   keeps skills for workflows, not lookups. `[vendor]` ([retrieval.md](retrieval.md), Docs for coding agents)
 - **A procedure for a recognisable kind of task** is a skill.
-- **A skill that has to fire** gets a one-line pointer in the always-loaded file naming the kind of work and
-  the skill. A louder description is not the fix. A hook that forces a yes or no on each skill reaches 100%
-  and costs time on every prompt, so keep it for cases where a miss is expensive.
+- **A skill that is missed** first gets a better description, tested as below. That took one coding skill from 3 to
+  18 loads in 18 runs on kept-aside requests. `[field]` If it still misses where a miss costs something, and the
+  owner agrees, add a one-line pointer in the always-loaded file naming the kind of work and the skill. A hook that
+  forces a yes or no on each skill reaches 100% and costs time on every prompt.
 
 ## The description is the trigger
 
-It is all the model sees before it decides to load the skill.
+It is all the model sees before it decides to load the skill. Agents mostly skip a skill for work they believe they
+can do alone `[vendor]`, so ordinary work such as coding is the hardest to trigger on.
 
+- **Open with the moment to read it:** "Read before the first edit whenever a task changes how code behaves". Of
+  seven new wordings tried for one coding skill, this did best. Naming what the agent usually misses came second.
+  Presenting the skill as the user's own standard did about as badly as the original. None loaded when it should
+  not. `[field]`
+- **Length is not the lever.** A version of 880 characters full of example requests loaded about as often as one of
+  388. `[field]` OpenAI advises the shortest text that makes the moment of use clear. `[vendor]`
 - Say what the skill does and when to use it, in the words a person would use when asking, including the
   indirect ways they ask. Say what it is not for.
 - **Within the limits of the standard.** The Agent Skills specification (read 2026-12-11) allows a name of at
@@ -71,6 +79,13 @@ It is all the model sees before it decides to load the skill.
 - **Triggering:** about ten prompts that should load the skill and about ten near-misses that share its words
   but need something else. Phrase them as a person would and never name the skill. Run each three times. Keep
   some aside to decide on. `[vendor]`
+  - Run them in a small real repository with every skill the user has installed and the editing tools available,
+    and stop a run at the first edit. First check that the description is in the listing at all.
+  - Read the runs that miss. In one test the agent had loaded a design skill and a writing skill for the visible part
+    of a change and then treated itself as covered: "allow 10 instead of 5" never loaded the coding skill under any
+    wording. `[field]`
+  - A test of single first requests flatters the skill. One skill loaded in 41 of 42 such runs, and in fewer than
+    half of a month's real sessions that edited files it covers. `[field]` Count real sessions as well.
 - **Value:** the same tasks with and without the skill, or against the previous version. The same skill helped
   some model and harness combinations and hurt others on 37% of tasks. `[measured]` One skill's second version
   made the work worse than no skill in four of five blind comparisons while passing every check. `[field]`

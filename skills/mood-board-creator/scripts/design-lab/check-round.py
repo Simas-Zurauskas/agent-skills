@@ -10,6 +10,7 @@ Legacy no-flag behavior skips entirely absent variants. Supplied content_specs i
 import itertools, json, os, re, subprocess, sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from round_page import is_wide
 from round_support import content_issues, credit_issues, flow_pairs, stale_previews, cut_ids
 if len(sys.argv) < 2 or sys.argv[1] in ('-h', '--help'): print(__doc__); sys.exit(2)
 if not os.path.isfile(sys.argv[1]): sys.exit(f'check-round.py: round.json not found: {sys.argv[1]}')
@@ -43,12 +44,12 @@ for v in cfg['variants']:
             parts.append(cur)
             issues += [f'unscoped selector: {p.strip()[:60]}' for p in parts if f'.{vid}' not in p]
     html = {f: open(f'{EX}/{f}').read() for f in files if f.endswith('.html') and os.path.exists(f'{EX}/{f}')}
-    issues += [f'<script> in {f}' for f, t in html.items() if '<script' in t]
+    issues += [f'<script> without data-lab-script in {f}' for f, t in html.items() if re.search(r'<script(?![^>]*\sdata-lab-script\b)', t)]
     # build traps that broke whole-lab builds or static renders in real rounds
     css_raw = open(css_path).read() if os.path.exists(css_path) else ''
     srcs = {f'{vid}.css': css_raw, **html}
     for f, t in srcs.items():
-        for img in sorted(set(re.findall(r'img/[\w.-]+\.(?:jpe?g|png|webp|svg|avif)', t))):
+        for img in sorted(set(re.findall(r'img/[\w.-]+\.(?:jpe?g|png|webp|svg|avif|gif|mp4|webm)', t))):
             if not os.path.exists(f'{EX}/{img}'): issues.append(f'{f}: missing image {img} (renamed when copying a parent?)')
         if re.search(r'mask(?:-image)?\s*:[^;{}]*url\(\s*["\']?img/', t):
             issues.append(f'{f}: CSS mask from an image file (Chrome drops it on file://): inline it as a data URI')
@@ -62,6 +63,7 @@ for v in cfg['variants']:
     for n in screens:
         t = html.get(f'screen-{vid}-{n}.html', '')
         if t and not re.search(rf'<title>R{R} V{v} · ', t): issues.append(f'screen {n}: <title> is not "R{R} V{v} · …"')
+        if t and is_wide(cfg) and 'data-lab-device' not in t: issues.append(f'screen {n}: <html> names no data-lab-device, so the lab opens it as a phone')
     for a, b in flow_pairs(cfg):
         t = html.get(f'screen-{vid}-{a}.html', '')
         if t and f'href="screen-{vid}-{b}.html"' not in t: issues.append(f'screen {a} has no link to screen {b}')

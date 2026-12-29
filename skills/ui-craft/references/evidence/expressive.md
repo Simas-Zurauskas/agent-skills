@@ -3,6 +3,7 @@
 One row per sourced claim, in the order the claims appear in `references/expressive.md`. "Note and key" names the
 research note in `references/research/2026-12/` and the source's key in it. "Saved copy" is a path in the research
 archive, which is not part of the repository. Rules carried from version 4 are listed under "Carried from v4".
+Rows keyed V01 to V07 point to notes in `references/research/2026-12-visual/`.
 
 ## Structure from the job
 
@@ -24,8 +25,10 @@ archive, which is not part of the repository. Rules carried from version 4 are l
 | The two above together: one primary action per section is converged | converged | Two employers (Google, OpenAI) | As above | 01 | As above |
 | One real proof (a price, a date, a real review count) near the action on the first phone screen | practice | The research note's first-screen method; no single source measures it | Research note 07, method M8 | 07 M8 | `07-ux-evidence-floor.md` section 3 |
 | Price is the #1 information need on any website, including B2B; when exact costs are unrealistic, show typical scenarios, a range or MSRP | practice | NN/g usability studies with business customers, 2013 | NN/g, "State the price to give B2B sites a competitive advantage", 2013-12-01, https://www.nngroup.com/articles/show-price/ | 07 NNG-PRICE | `sources/G/nng-show-price-b2b.md` |
+| Picked desktop first screens held 46 to 120 words, kept phone screens 63 to 94, seven of twelve rejected desktop screens 200 or more | practice | One owner's rounds; one judge; several things changed together. Desktop picks are from a portfolio site and the rejects from a learning platform; the phone range is from the third round on of one app. Some rejected pages held 49 to 86 words | One owner's design rounds, read 2026-12-28 | V01 f11, f19 | `../research/2026-12-visual/01-kept-and-rejected-rounds.md` |
+| Few words without a picture read as a poster or an empty page | practice | Judgement from the same rounds: later rejects also had about 65 words | One owner's design rounds, read 2026-12-28 | V01 f11, f23 | `../research/2026-12-visual/01-kept-and-rejected-rounds.md` |
 
-## The anchor
+## The carrier
 
 | Claim (with its exact figure) | Mark | Scope | Source: title, date, URL | Note and key | Saved copy |
 | --- | --- | --- | --- | --- | --- |
@@ -39,6 +42,9 @@ archive, which is not part of the repository. Rules carried from version 4 are l
 | A praised page built its whole first screen around a working tide clock (the visitor drags an "out by" marker round the bezel); another treated a wine bar as a timetable of its hours with a live "now" marker | practice | One practitioner's comparison, three briefs, one run per arm, 2026-11-07 | ddewhurst.com, "Hallmark vs Impeccable vs Taste Skill", 2026-11-07, https://ddewhurst.com/blog/hallmark-vs-impeccable-vs-taste-skill/ | 02 CMP-dew | `sources/B/cmp-dewhurst.md` |
 | "The world may be the carrier of the page, never a picture of it" | practice | A public design skill's own rule | Impeccable, `skill_reference_mode-persuade.md`, fetched 2026-12, https://github.com/pbakaus/impeccable | 02 IMP | `sources/B/impeccable/skill_reference_mode-persuade.md` |
 | A made-up product screen beside the headline on 18 of 18 pages by the author's count; in the 2026-10-21 update, two independent checkers counted 58% on those 18 pages and 61% on 54 rerun pages (brief only) | measured | 18 pages from ten models across nine labs, one landing-page brief, 2026-10-20; rerun of 54 pages from eleven models, 2026-10-21 | mustafab.com, "Asking AI models to design the same page", 2026-10-21, https://mustafab.com/lab/ten-models-one-landing-page | 02 BAG-10 | `sources/B/study-bagdatli-ten-models.md` |
+| The picture may lead whether it works or only depicts | practice | Changed in version 6: v5 asked for an object that works. Picked pages led with a depicting picture; one brief demanded that the first screen make sense without it | One owner's design rounds, read 2026-12-28 | V01 f25 | `../research/2026-12-visual/01-kept-and-rejected-rounds.md` |
+| All ten pages that pretended to be something were rejected | practice | One owner's rounds; one judge; several things changed together | One owner's design rounds, read 2026-12-28 | V01 f17 | `../research/2026-12-visual/01-kept-and-rejected-rounds.md` |
+| A one-off piece may be type-led on one material that runs edge to edge; an app screen may not | practice | Kept invitations; the same approach was rejected in one app | One owner's design rounds, read 2026-12-28 | V01 f13 | `../research/2026-12-visual/01-kept-and-rejected-rounds.md` |
 
 ## Display size
 
@@ -50,6 +56,8 @@ archive, which is not part of the repository. Rules carried from version 4 are l
 | News fronts, blogs, dashboards, analytics consoles, documentation, search or directory indexes, utility tools and minimal CVs open "directly into the live content" with no hero | vendor | Google's frontend skill | Google, gemini-frontend-design SKILL.md, 2026-11-10 | 01 google-gemini-frontend-design | `sources/A/google-gemini-frontend-design.md` |
 | "Tools open mid-use" | vendor | Anthropic's artifact guidance | Anthropic, Claude artifacts page guidance, Design topic | 01 anth-artifacts-design-guide | `sources/A/anth-artifacts-design-guide.md` |
 | The two above together: no hero on working pages is converged | converged | Two employers (Google, Anthropic); also v4's working-surface rule | As above | 01 | As above |
+| Picks beside a picture at 56 to 65px, weight 500, tracking about -0.03 to -0.04em; rejects up to 179px | practice | One owner's rounds; one judge; several things changed together. The reference's 72px is derived | One owner's design rounds, read 2026-12-28 | V01 f20 | `../research/2026-12-visual/01-kept-and-rejected-rounds.md` |
+| Very large type picked in one round only, at 104 and 168px; the larger sentence turned into the working product | practice | One owner's rounds; one judge; several things changed together | One owner's design rounds, read 2026-12-28 | V01 f20 | `../research/2026-12-visual/01-kept-and-rejected-rounds.md` |
 
 ## Sections
 
@@ -58,6 +66,7 @@ archive, which is not part of the repository. Rules carried from version 4 are l
 | Pricing on 78% of AI pages against 13% of human sites; numbered steps 61% against 0%; testimonials 61% against 63% | measured | 18 AI-built pages against 8 human-designed sites, one brief, 2026-10 | mustafab.com, 2026-10-21, URL above | 02 BAG-10 | `sources/B/study-bagdatli-ten-models.md` |
 | News or changelog 0% against 38%; letter or manifesto 0% against 25%; customer stories 0% against 13%. "Only one AI page has any of these" counts the stats band (6% of AI pages), not these three | measured | Same study | As above | 02 BAG-10 | `sources/B/study-bagdatli-ten-models.md` |
 | "Design a focused primary screen, not a feature inventory" | vendor | OpenAI's product-design plugin, ideate skill | OpenAI, product-design plugin: ideate, URL above | 01 openai-pd-ideate | `sources/A/openai-pd-ideate.md` |
+| A quiet second screen after a loud first; rejected pages went straight into ruled lists and tables | practice | One owner's rounds; one judge; several things changed together | One owner's design rounds, read 2026-12-28 | V01 f27 | `../research/2026-12-visual/01-kept-and-rejected-rounds.md` |
 
 ## Transactional pages
 
@@ -95,6 +104,7 @@ archive, which is not part of the repository. Rules carried from version 4 are l
 
 | Number | How it was derived |
 | --- | --- |
+| "56 to 72px" | The picks measured 56 to 65px; 72 is the upper limit chosen for the skill |
 | "Words a 12-year-old reads easily" | Unbounce reports US school grades 5 to 7; US pupils in those grades are about 10 to 13 years old. Note 07's method M8 states the age; the reference keeps the source's grade figures beside it |
 
 ## Left out

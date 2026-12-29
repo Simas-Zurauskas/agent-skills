@@ -4,6 +4,7 @@ One row per sourced claim, in the order the claims appear in [../type.md](../typ
 research note in [../research/2026-12/](../research/2026-12/) and the source key inside it. "Saved copy" is a path
 relative to the research archive, which is not in this repository. Rows carried from the skill's earlier version
 are listed under "Carried from v4".
+Rows keyed V01 to V07 point to notes in `references/research/2026-12-visual/`.
 
 ## Defaults
 
@@ -34,6 +35,8 @@ Measure, body line-height and tabular figures are carried from v4.
 | Söhne chosen in two of the three studio identities read (Herman Miller by Order, Mews by Koto); "a studio-grade default for 'serious, warm tech'" that "could become the next reflex" | practice | Three identities read by the research note; the reflex warning is the note's judgement | as in the f29 row | 03 section 6 item 11 | `sources/C/order-hermanmiller.md`, `sources/C/koto-enterprise-2026.md` |
 | Geist Serif: Vercel's display serif, "a second voice" for headlines, aimed "toward fashion, editorial design, and magazine headlines", released 2026-10-30 | vendor | Vercel's announcement of its own face | Vercel, Introducing Geist Serif, 2026-10-30, https://vercel.com/blog/introducing-geist-serif | 04 D-22 | `sources/D/vercel-geist-serif.md` |
 | Nothing OS 5.0 made Geist the system typeface | vendor | Nothing's design post about its own OS, 2026-08 | Nothing OS Evolution, 2026-08-25, https://nothing.community/d/61774-nothing-os-evolution | 04 D-46 | `sources/D/nothing-community-os5-design-evolution.md` |
+| Kept and rejected designs used about the same number of families and sizes | practice | Medians 2 and 2 families, 8 and 9 sizes; 59 phone screens, one owner | One owner's design rounds, read 2026-12-28 | V01 f1 | `../research/2026-12-visual/01-kept-and-rejected-rounds.md` |
+| Strong products ship Inter or a system font beside a strong picture | practice | Linear, Attio, Flighty and Things. 69 of 76 sites used another face, so this is allowed and not usual | Survey and test builds, 2026-12-28 | V02 f9 | `../research/2026-12-visual/02-range-of-looks.md` |
 
 ## Licence
 

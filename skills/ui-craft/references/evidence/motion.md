@@ -4,15 +4,19 @@ One row per sourced claim, in the order the claims appear in [../motion.md](../m
 research note in `references/research/2026-12/` and the source's key in it. "Saved copy" is a path in the research
 archive, which is not in this repository. Rows whose source is a v4 research note are under "Carried from v4" at
 the end, not repeated in the sections.
+Rows keyed V01 to V07 point to notes in `references/research/2026-12-visual/`.
 
 ## Defaults
 
 | Claim (with its exact figure) | Mark | Scope | Source: title, date, URL | Note and key | Saved copy |
 | --- | --- | --- | --- | --- | --- |
-| Motion by setting: low, feedback only; mid, at most one small moment; high, one authored moment required | practice | A decision reconciling v4's "stillness by default" with the rows below; see "Derived numbers" | The rows below; v4 `craft.md` Motion | 02 TASTE, CMP-ade, DA-o48; 04 D-50; 05 E48 | see rows |
+| Motion by setting: low, feedback only; mid, at most one small moment; high, at most one authored moment (version 5 required one) | practice | A decision reconciling v4's "stillness by default" with the rows below; see "Derived numbers" | The rows below; v4 `craft.md` Motion | 02 TASTE, CMP-ade, DA-o48; 04 D-50; 05 E48 | see rows |
 | "ten pages built with the first v2 carried no real pictures at all and almost no motion"; the skill now requires motion ("The old 'one moment and nothing else' budget is gone") | practice | One community skill's own testing, release 2.0.0, 2026-10-13 | taste-skill CHANGELOG, 2026-11-07 (v2.5.1), https://github.com/Leonxlnx/taste-skill | 02 TASTE | `sources/B/taste-skill/CHANGELOG.md` |
 | Opus 4.8 "sees significant win rate lifts (up to +35.9 percentage points)" when it uses "libraries like Bootstrap and GSAP" | measured | Design Arena votes, Opus 4.8, single-turn web dev; one model; the libraries named include Bootstrap, which is not a motion library | "Opus 4.8's Hyperfocus on Agents is Making It Worse at Design", 2026-06-12, https://intelligence.ai/blog/opus-4-8s-hyperfocus-on-agents-is-making-it-worse-at-design | 02 DA-o48 | `sources/B/da-opus-4-8s-hyperfocus-on-agents-is-making-it-worse-at-design.md` |
 | Emil Kowalski's motion skills used alone ranked 11th (Opus judge) and 9th (Astra judge); "Clean but bland: almost no color or imagery, a very short page, and only faint blur fades for motion" | measured | 12 pages in round one, one run per skill, two model judges, one practitioner's test | "Which Claude Code Design Skill to Use: I Tested 11 Blind, and Half Did Not Beat Using None", 2026-10-22, https://ianodad.medium.com/which-claude-code-design-skill-to-use-i-tested-11-blind-and-half-did-not-beat-using-none-4d9d5c3bf2d7 | 02 CMP-ade | `sources/B/cmp-adera-11-blind.md` |
+| Whether a high page moves is decided from what the visitor should feel; none is valid beside a strong picture | practice | Changed in version 6. Six live product pages looked at were mostly still | Eleven pages built, 2026-12-28 | V07 f1 | `../research/2026-12-visual/07-techniques.md` |
+| Most kept app screens were still | practice | Kept phone screens; one owner's rounds; one judge; several things changed together | One owner's design rounds, read 2026-12-28 | V01 f12 | `../research/2026-12-visual/01-kept-and-rejected-rounds.md` |
+| Picked web pages that moved showed a cause and its result | practice | True of two picked loops. Other picks moved without a story: a device film under moving light and a slowly waving object | One owner's design rounds, read 2026-12-28 | V01 f21, f25 | `../research/2026-12-visual/01-kept-and-rejected-rounds.md` |
 
 ## Purpose and frequency
 
@@ -22,6 +26,8 @@ the end, not repeated in the sections.
 | The simplest way to judge whether an animation is worth it: keep using it while building; if you tire of it quickly, it is unnecessary | practice | Werner Jainek (Things), one interview, translated from Chinese | "Interview with Things", sspai, 2017-06-26, https://sspai.com/post/39724 | 04 D-61 | `sources/D/things-sspai-interview-2017.md` |
 | "Agents add motion by default ... each one is defensible alone while together they make the product feel slow"; motion that bridges a jarring change ("a toast that would otherwise teleport in, a panel that needs to show where it came from") earns its place | practice | One practitioner's agent skill | Emil Kowalski, remove-animations skill, 2026-10-28, https://www.skills.sh/emilkowalski/skills/remove-animations | 05 E48 | `sources/E/emil-remove-animations.md` |
 | A motion brief asks for "Three words for how the brand moves, such as 'precise, calm, confident'"; "motion that matches the subject. Speed for a racing driver" | practice | One agency's client brief | Cannyworx, "Scroll animation website examples: 10 award winners and what to take from each", 2026-12-02, https://www.cannyworx.com/blog/scroll-animation-websites | 05 E39 | `sources/E/cannyworx-scroll-winners.md` |
+| One slow thing that belongs to the picture: 1.6 to 2.4 s, and 21 to 51 s | practice | Two kept examples, a voice light and falling petals; timings read from code | One owner's design rounds, read 2026-12-28 | V01 f12 | `../research/2026-12-visual/01-kept-and-rejected-rounds.md` |
+| Beats on one clock; the finished state is the base style | practice | Two picked loops and one built film; separate timers gave double exposures | One owner's design rounds, read 2026-12-28 | V01 f21; V04 f6, f7; V07 f2 | `../research/2026-12-visual/01-kept-and-rejected-rounds.md` |
 
 ## Mechanics
 
@@ -53,6 +59,7 @@ the end, not repeated in the sections.
 | Web: "Use springs when possible, otherwise use curves that mimic the springs for animations without interruptions or gestures" | spec | Material 3, web row of the platform table | Material Design 3, "Motion: specs", https://m3.material.io/styles/motion/overview/specs | 05 E47 | `sources/E/m3-motion-specs.md` |
 | A `visualDuration` spring "incorporates the velocity of any animation or gesture it interrupts"; `bounce` default 0.25, 0 is no bounce | vendor | Motion library docs, fetched 2026-12-12 | Motion, "spring", https://motion.dev/docs/spring | 05 E46 | `sources/E/motion-spring.md` |
 | Conversion table: standard fast, default and slow spatial `0.27, 1.06, 0.18, 1.00` at 350, 500 and 750ms; expressive default spatial `0.38, 1.21, 0.22, 1.00` at 500ms; default effects `0.34, 0.80, 0.34, 1.00` at 200ms | spec | Material 3 web conversion table | Material Design 3, "Motion: specs", https://m3.material.io/styles/motion/overview/specs | 05 E47 | `sources/E/m3-motion-specs.md` |
+| A CSS `linear()` spring reverses abruptly when interrupted; use a real spring where a finger can arrive | practice | A practitioner's article, and one sheet built | Josh Comeau, springs in CSS, updated 2026-05-05, https://joshwcomeau.com/animation/linear-timing-function | V07 f6, COMEAU | `../research/2026-12-visual/07-techniques.md` |
 
 ## What the browser does natively
 
@@ -64,6 +71,10 @@ the end, not repeated in the sections.
 | `animation-range: 0% 50%` so the element slides in and then stays; the animation wrapped in `@media not (prefers-reduced-motion)` | vendor | WebKit's guide | WebKit, "A guide to scroll-driven animations with just CSS", 2025-06-20, https://webkit.org/blog/17101/a-guide-to-scroll-driven-animations-with-just-css | 05 E42 | `sources/E/webkit-sda-guide.md` |
 | "Firefox 159 landed on 27 October 2026", moving `animation-timeline` with `scroll()` and `view()` to Baseline newly available; gate with `@supports (animation-timeline: scroll())` | none | A news report, which fits none of the five marks. Used only for the Firefox version and the `@supports` gate; the month of Baseline is sourced to MDN in the row above | InfoQ, "Firefox 159 Enables CSS Scroll-Driven Animations", 2026-12-04, https://www.infoq.com/news/2026/12/firefox-159-scroll-animations/ | 05 E40 | `sources/E/infoq-firefox159-sda.md` |
 | "The majority of our study participants were at least mildly disoriented by scrolljacking"; excessively long scrolljacks were sometimes read "as a bug"; BBC's progressive-disclosure scrolljack "was very successful in our testing" | measured | Qualitative usability study, participant count not stated | NN/g, "Scrolljacking 101", 2023-08-06, https://www.nngroup.com/articles/scrolljacking-101/ | 05 E49 | `sources/E/nng-scrolljacking.md` |
+| Page-to-page view transitions Baseline newly available since 2026-12-08 | spec | Chrome 126, Safari 18.2, Firefox 162. Checked 2026-12-28 in web-features 3.51.0, MDN browser data 8.1.14 and the release notes; older pages still say limited availability | MDN, Firefox 162 release notes, https://developer.mozilla.org/en-US/docs/Mozilla/Firefox/Releases/162; web-features explorer, https://web-platform-dx.github.io/web-features-explorer/features/cross-document-view-transitions/ | V07 f7, FF162 | `../research/2026-12-visual/07-techniques.md` |
+| Same-page view transitions Baseline since 2025-10-14 | spec | The exact day, missing from the row above; the reference says October 2025 | npm `web-features` 3.51.0 | V07 f7, WF | `../research/2026-12-visual/07-techniques.md` |
+| Pin at most one section, about 1.5 screens | practice | The one pinned build | Eleven pages built, 2026-12-28 | V07 f9 | `../research/2026-12-visual/07-techniques.md` |
+| One picked page pinned one stage for a long stretch while four plates changed | practice | A one-screen stage in a section 560svh tall: about 4.6 screens of scrolling, not "more than five" | One owner's design rounds, read 2026-12-28 | V01 f26 | `../research/2026-12-visual/01-kept-and-rejected-rounds.md` |
 
 ## Checking motion
 
@@ -73,6 +84,7 @@ the end, not repeated in the sections.
 | "Both Meng To builds came out with invisible headlines on the first try, because the masked reveal got stuck hidden. Each builder's own screenshot check caught it" | practice | One practitioner's comparison | As in Defaults, CMP-ade, 2026-10-22 | 02 CMP-ade | `sources/B/cmp-adera-11-blind.md` |
 | Capture with Playwright and ffmpeg, "page-load frames at fixed times from 0.1 to 3.0 seconds", mid-scroll frames and a video | practice | One practitioner's method | As above | 02 CMP-ade, M11 | `sources/B/cmp-adera-11-blind.md` |
 | Fluidity removed from some Family flows for demonstration: "With the animation removed, the sense of connection is lost" | practice | Family's designer about his own app | Benji Taylor, "Family Values", 2024-07-08, https://benji.org/family-values | 04 D-50 | `sources/D/family-family-values.md` |
+| Judge from the middle frames | practice | Eleven technique pages; most defects were invisible in the first and last frame | Eleven pages built, 2026-12-28 | V07 f10 | `../research/2026-12-visual/07-techniques.md` |
 
 ## Sound and haptics
 
@@ -87,7 +99,7 @@ the end, not repeated in the sections.
 
 | Number | How it was derived |
 | --- | --- |
-| The low, mid and high budgets | A decision, not a measurement: v4's frequency rule for low; Family's delight-impact curve (delight potential rises as frequency falls, 04 D-50) for mid; the three Defaults rows for high. Two of those rows tested landing pages (TASTE, CMP-ade); DA-o48 covers single-file web pages of every kind, so it supports the requirement only loosely |
+| The low, mid and high budgets | A decision, not a measurement. Since version 6 high allows a moment and no longer requires one, because most kept screens and the strongest product pages were still. Before that: v4's frequency rule for low; Family's delight-impact curve (delight potential rises as frequency falls, 04 D-50) for mid; the three Defaults rows for high. Two of those rows tested landing pages (TASTE, CMP-ade); DA-o48 covers single-file web pages of every kind, so it supports the requirement only loosely |
 | `bounce` between 0 and 0.25 | Motion's docs give 0 as no bounce and 0.25 as the default (05 E46); the range keeps overshoot no stronger than the library's own default. v4's note gave 0.1 to 0.3, "usually none" (05 #23) |
 | Overshoot only in expressive moments | This skill's rule, not Material's: Material makes the overshooting expressive scheme its default "for most situations"; the frequency rows and the low setting keep it off working surfaces |
 | "The standard curve's 1.06 overshoots slightly" | In `cubic-bezier(x1, y1, x2, y2)`, a y value above 1 takes the curve past its end value before it settles; Material's standard spatial curve has y1 = 1.06 |
@@ -107,7 +119,7 @@ the end, not repeated in the sections.
 | `@starting-style` first-class in Tailwind v4 (05 E18) | Not in the plan for this file |
 | Interaction to next paint at 200ms or under (05 E39) | Owned by `floor.md`, Motion |
 | WebKit: a plain crossfade may stay under reduced motion; zooming, scaling and parallax are reduced or stopped (05 E44) | A reduced-motion requirement, owned by `floor.md`, Motion; the reference points there |
-| Same-document view transitions Baseline "since 2025-10-14" (plan) | The source gives only "earlier this week" in a post dated 2025-10-16; written as October 2025 |
+| Same-document view transitions Baseline "since 2025-10-14" (plan) | That source gives only "earlier this week" in a post dated 2025-10-16; written as October 2025. The day is now sourced (V07 f7) |
 | A settled screenshot misses reveals stuck hidden (plan, citing CMP-ade) | In CMP-ade a screenshot check caught the stuck reveals; the rule now says to render before judging, and cites D-51 for what stills miss |
 
 ## Carried from v4

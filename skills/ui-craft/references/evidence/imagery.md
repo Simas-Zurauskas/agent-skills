@@ -3,6 +3,7 @@
 One row per sourced claim in [../imagery.md](../imagery.md), in the order the claims appear. "Saved copy" is a path
 relative to the research archive, which is not part of this repository. Rules carried from the skill's previous
 version are listed under "Carried from v4" at the end, not in the section tables.
+Rows keyed V01 to V07 point to notes in `references/research/2026-12-visual/`.
 
 ## The ladder
 
@@ -68,6 +69,8 @@ the v4 part.
 | "Our original branding and illustrations were all created in black and white"; "The minimalist illustrations with gestural lifework [sic] stood out among the vector illustrations that most companies were beginning to use" | vendor | Notion about its own brand, quoting its illustrator, Roman Muradov | Notion, "The thinking behind our latest brand campaign", 2024, https://notion.com/blog/the-thinking-behind-our-latest-brand-campaign | 04 D-29 | `sources/D/notion-brand-campaign-thinking.md` |
 | "Choose one light direction; each form gets a base, a shadow plane clipped to it, and a light edge"; "Three to five depth layers"; "Two-stop gradients between neighbouring hues" | vendor | Anthropic's guidance for HTML pages Claude publishes as artifacts; one model maker. Cited as one technique of three, not as this skill's default | Anthropic, Claude artifacts page guidance, Design topic, captured 2026-12-12, no public URL | 01 anth-artifacts-design-guide | `sources/A/anth-artifacts-design-guide.md` |
 | A set held as one system: fixed palette, "every SVG is named and tagged", "so anything can sit next to anything" | practice | The ModuLine row above | As above | 05 E67 | `sources/E/moduline-illustration.md` |
+| Figures, objects and lit material are raster; geometry, diagrams and motion stay vector | vendor | One design skill's rule, after its heroes were downgraded to "silhouette in SVG" | Impeccable changelog 4.0.4, 2026-07-29, https://impeccable.style/changelog | V06 IMP | `../research/2026-12-visual/06-process.md` |
+| Builders with a renderer made lit objects; objects drawn in CSS read as diagrams | practice | One owner's rounds; one judge; several things changed together | One owner's design rounds, read 2026-12-28 | V01 f16 | `../research/2026-12-visual/01-kept-and-rejected-rounds.md` |
 
 ## Icons
 
@@ -87,6 +90,8 @@ the v4 part.
 | Texture only from the subject's real, scanned material | practice | Carried from v4's research | v4 03-community-skills [I] | v4 03 | `../research/2026-11/03-community-skills.md` |
 | Product viewers and configurators "can explain spatial information. They need optimised assets, deliberate loading, a device budget and an accessible fallback"; "WebGL only when the brand justifies the performance cost" | practice | One studio's editorial assessment, explicitly not a market study | Studio Meyer, "Web design trends 2026, the May reality check", 2026-05-08, https://studiomeyer.io/en/blog/webdesign-trends-2026-reality-check | 05 E33 | `sources/E/studiomeyer-reality-check.md` |
 | 2025 award winners built with WebGL and 3D used lazy-loading and optimised asset delivery | practice | One agency's review citing Awwwards | Cannyworx, "Scroll animation website examples, 10 award winners", 2026-12-02, https://www.cannyworx.com/blog/scroll-animation-websites | 05 E39 | `sources/E/cannyworx-scroll-winners.md` |
+| Grain to stop banding is a tool | practice | A noise tile brought a compressed sky's longest flat run from 17px to 6px | Studies built, 2026-12-28 | V04 f9 | `../research/2026-12-visual/04-main-picture.md` |
+| 3D loads after the first screen is usable, with a still behind it | vendor | GitHub swaps an SVG for its globe over 600 ms | GitHub, "How we built the GitHub globe", https://blog.github.com/engineering/engineering-principles/how-we-built-the-github-globe/ | V04 GH | `../research/2026-12-visual/04-main-picture.md` |
 
 ## Derived numbers
 

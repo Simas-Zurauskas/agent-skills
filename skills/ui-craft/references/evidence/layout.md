@@ -4,6 +4,7 @@ One row per sourced claim, in the order the claims appear in [../layout.md](../l
 the research note in [../research/2026-12/](../research/2026-12/) and the source key inside it. "Saved copy" is a
 path relative to the research archive, which is not in this repository. Rows marked practice and carried from
 the skill's earlier version are listed under "Carried from v4" with the key in that round's notes.
+Rows keyed V01 to V07 point to notes in `references/research/2026-12-visual/`.
 
 ## Defaults
 

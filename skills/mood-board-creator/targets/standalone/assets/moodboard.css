@@ -1,8 +1,6 @@
 /* mood-board-creator — the round page's own chrome (standalone target). Boards and screens bring their own styles;
-   this file only lays the round out: header + round tabs, the cover, one section per variant (its board above a row
-   of phones at true device size), and compare strips (one screen across every variant at ~55 %).
-   Sizes: a screen is 390 × 844; the bezel adds 6 px a side → a device is 402 wide; three devices + two 40 px gaps =
-   1286 px, which is every board's width, so a board sits exactly above its phones. */
+   round.css, written into each page,
+   lays the round out; this file has the header, the device frames, and their scrollbars. */
 
 :root {
   --mb-bg: #f3f4f6;
@@ -10,7 +8,9 @@
   --mb-line: #e5e7eb;
   --mb-line-strong: #d1d5db;
   --mb-text: #111827;
-  --mb-muted: #6b7280;
+  --mb-muted: #4b5563;
+  --mb-faint: #646b78;
+  --mb-accent: #3b82f6;
   --mb-strong: #111827;
   --mb-on-strong: #ffffff;
   --mb-bezel: #1f2937;
@@ -26,6 +26,8 @@
     --mb-line-strong: #3a404b;
     --mb-text: #e8eaed;
     --mb-muted: #9aa1ad;
+    --mb-faint: #8b93a1;
+    --mb-accent: #60a5fa;
     --mb-strong: #e8eaed;
     --mb-on-strong: #111318;
     --mb-bezel: #3b414c;
@@ -81,36 +83,38 @@ body.mb-page {
   padding: 48px 40px 160px;
   container: mb / inline-size;
 }
-/* No content-visibility here: its reserved section height made the page shrink during a cover link's smooth
+/* No content-visibility here: its reserved section height made the page shrink during a link's smooth
    scroll, and the jump landed sections away from its target. Phones already load only near the viewport. */
 .mb-section { scroll-margin-top: 72px; }
 .mb-fit { display: flex; flex-direction: column; align-items: flex-start; gap: 72px; }
-@container mb (width < 1370px) { .mb-fit { zoom: 0.86; } }
-@container mb (width < 1190px) { .mb-fit { zoom: 0.72; } }
-@container mb (width < 1000px) { .mb-fit { zoom: 0.6; } }
 
 .mb-board { position: relative; flex: none; box-shadow: 0 24px 48px -16px var(--mb-shadow); }
 
 .mb-row { display: flex; align-items: flex-start; gap: 40px; }
 
 .mb-phone { position: relative; margin: 0; }
+/* the name keeps one size on screen, however far its frame is scaled down (--k) */
 .mb-phone > figcaption {
   position: absolute;
   bottom: 100%;
   left: 0;
-  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: calc(100% * var(--k, 1));
   padding-bottom: 8px;
-  overflow: hidden;
   color: var(--mb-muted);
   font-size: 13px;
   font-weight: 500;
   line-height: 20px;
-  text-overflow: ellipsis;
   white-space: nowrap;
+  transform: scale(calc(1 / var(--k, 1)));
+  transform-origin: 0 100%;
 }
-.mb-phone > figcaption a { color: inherit; text-decoration: none; }
-.mb-phone > figcaption a:hover { color: var(--mb-text); text-decoration: underline; }
+.mb-phone > figcaption a { overflow: hidden; text-decoration: none; text-overflow: ellipsis; }
+.mb-phone > figcaption a:hover { text-decoration: underline; }
 .mb-frame {
+  position: relative;
   box-sizing: content-box;
   width: 390px;
   height: 844px;
@@ -122,45 +126,28 @@ body.mb-page {
 }
 .mb-frame > iframe { display: block; width: 390px; height: 844px; border: 0; }
 
-/* ---- compare strips ---- */
-.mb-title { margin: 0 0 12px; font-size: 22px; line-height: 28px; font-weight: 700; }
-.mb-title + p { max-width: 72ch; margin: 0 0 32px; color: var(--mb-muted); font-size: 14px; line-height: 20px; }
-.mb-grid {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 96px 24px;
-  width: calc(5 * 402px + 4 * 24px);
-  padding-top: 40px;
-  zoom: 0.55;
+/* a wide screen stands in a browser window */
+.mb-phone[data-window] { --mb-window: 36px; }
+.mb-phone[data-window] > .mb-frame {
+  padding-top: var(--mb-window);
+  border-color: var(--mb-line-strong);
+  background: radial-gradient(circle at 20px 18px, var(--mb-line-strong) 5.5px, transparent 6px), radial-gradient(circle at 40px 18px, var(--mb-line-strong) 5.5px, transparent 6px), radial-gradient(circle at 60px 18px, var(--mb-line-strong) 5.5px, transparent 6px), var(--mb-surface);
 }
-.mb-grid .mb-phone > figcaption { font-size: 22px; line-height: 32px; }
-@container mb (width >= 1370px) { .mb-grid { zoom: 0.6; } }
-@container mb (width < 1190px) { .mb-grid { zoom: 0.5; } }
-@container mb (width < 1000px) { .mb-grid { zoom: 0.42; } }
 
+/* ---- which screens scroll (moodboard.js): said beside the name, shown as a scrollbar that stays ---- */
+.mb-extent { display: inline-flex; flex: none; align-items: center; gap: 4px; color: var(--mb-faint); font-size: 12px; }
+.mb-extent svg { width: 11px; height: 11px; }
+.mb-phone[data-extent="scrolls"] .mb-extent { color: var(--mb-muted); }
+.mb-rail { position: absolute; top: calc(var(--mb-window, 28px) + 8px); right: calc(3px / var(--k, 1)); bottom: 36px; width: calc(7px / var(--k, 1)); border-radius: 999px; background: rgb(128 128 128 / 0.18); cursor: pointer; touch-action: none; }
+.mb-phone[data-window] .mb-rail { bottom: 8px; }
+.mb-rail > i { position: absolute; inset-inline: 0; border: calc(1px / var(--k, 1)) solid rgb(255 255 255 / 0.7); border-radius: inherit; background: var(--mb-faint); }
+.mb-hint { position: absolute; bottom: calc(12px / var(--k, 1)); left: 50%; margin: 0; padding: 5px 12px; border-radius: 999px; background: #1f2937; color: #fff; font: 500 12px/16px var(--mb-font); white-space: nowrap; pointer-events: none; transform: translateX(-50%) scale(calc(1 / var(--k, 1))); transform-origin: 50% 100%; transition: opacity 0.2s; }
+.mb-phone:not([data-extent="scrolls"]) :is(.mb-rail, .mb-hint) { display: none; }
+.mb-phone[data-scrolled]:not([data-inside]) .mb-hint, .mb-grid .mb-phone:not(:hover, [data-inside]) .mb-hint { opacity: 0; }
+.mb-phone[data-inside] > .mb-frame { outline: calc(1px / var(--k, 1)) solid var(--mb-faint); }
 
-/* ---- the concepts line under the header, and the closing image credits ---- */
-.mb-stage { margin: 0; padding: 10px 24px; border-bottom: 1px solid var(--mb-line); background: var(--mb-surface); color: var(--mb-muted); font-size: 14px; line-height: 20px; }
-.mb-credits { width: min(1286px, 100%); }
+.mb-title { margin: 0 0 12px; font-size: 22px; line-height: 28px; font-weight: 700; }
+
+/* ---- the closing image credits ---- */
 .mb-credits ul { margin: 0; padding-left: 20px; color: var(--mb-muted); font-size: 14px; line-height: 22px; }
 .mb-credits code { color: var(--mb-text); font-size: 13px; }
-
-/* ---- the round's cover (round-RR/cover.html): deliberately plain, the variants carry the character ---- */
-.mb-cover { width: 1286px; padding: 48px 56px 56px; border-radius: 28px; background: #fff; color: #15171a; font: 15px/23px var(--mb-font); }
-.mb-cover-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 48px; padding-bottom: 40px; border-bottom: 1px solid #e4e5e7; }
-.mb-cover-meta { margin: 0; color: #5d6167; font-size: 15px; font-weight: 500; }
-.mb-cover h2 { margin: 8px 0 0; font-size: 72px; line-height: 76px; font-weight: 700; letter-spacing: -0.03em; }
-.mb-cover-lede { max-width: 440px; margin: 0 0 8px; color: #3d4147; font-size: 17px; line-height: 26px; }
-.mb-cover h3 { margin: 0; font-size: 15px; font-weight: 600; }
-.mb-cover ul, .mb-cover ol { margin: 16px 0 0; padding-left: 20px; color: #3d4147; }
-.mb-cover-ladder { width: 100%; margin-top: 40px; border-collapse: collapse; font-size: 15px; line-height: 22px; }
-.mb-cover-ladder th { padding: 8px 16px 8px 0; border-bottom: 1px solid #e4e5e7; color: #5d6167; font-size: 14px; font-weight: 500; text-align: left; }
-.mb-cover-ladder td { padding: 12px 16px 12px 0; border-bottom: 1px solid #f0f1f2; color: #3d4147; vertical-align: top; }
-.mb-cover-ladder td:first-child { color: #5d6167; white-space: nowrap; }
-.mb-cover-ladder td a { color: #15171a; font-weight: 600; text-decoration: underline; text-decoration-color: #c9cbcf; text-underline-offset: 4px; }
-.mb-cover-ladder td a:hover { text-decoration-color: #15171a; }
-.mb-cover-cut { margin-top: 32px; }
-.mb-cover-cut li + li { margin-top: 4px; }
-.mb-cover-foot { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; margin-top: 48px; padding-top: 40px; border-top: 1px solid #e4e5e7; }
-.mb-cover-foot li + li { margin-top: 8px; }
-.mb-cover-foot a { color: #15171a; font-weight: 500; }

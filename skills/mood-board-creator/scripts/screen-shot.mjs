@@ -1,11 +1,13 @@
 // node screen-shot.mjs URL OUT_PREFIX [--dpr 2] [--reduced-motion] [--verify] [--strings FILE] [--width W] [--height H] [--desktop]
 // node screen-shot.mjs --batch jobs.json [same flags]; jobs: [{url, prefix}]
+// Saves PREFIX-top.png, PREFIX-scrolled.png and PREFIX-small.jpg (500 px wide, for round.json's about.NN.shot).
 // One owned browser; each screen is visited once for capture and optional final checks.
+// --strings: check-strings.mjs on the same visit, after both captures, because it presses the screen's controls.
 // Floor checks (targets, overlaps, contrast) are ui-craft's: node <UC>/scripts/check.mjs <screens> --quick --widths W.
-import { readFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { launch, sleep } from './cdp.mjs';
 import { collectErrors, verifyPage } from './verify-screens.mjs';
-import { requiredStrings, checkStrings } from './check-strings.mjs';
+import { screenSpec, checkStrings, stringProblems } from './check-strings.mjs';
 const args = process.argv.slice(2);
 if (args.includes('--audit')) {
   console.error("screen-shot.mjs has no --audit. The floor checks are ui-craft's: node <UC>/scripts/check.mjs <screens> --quick --widths W");
@@ -53,7 +55,7 @@ try {
     const { logs, stop } = collectErrors(b);
     try {
       await b.send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: dpr, mobile });
-      if (strings) requiredStrings(strings, url);
+      if (strings) screenSpec(strings, url);
       const target = new URL(url);
       if (!target.search) target.search = 'bare';
       const loadError = await b.goto(target.href, 5000);
@@ -69,17 +71,20 @@ try {
         fontsLoaded: [...document.fonts].filter(f => f.status === 'loaded').map(f => f.family + ' ' + f.weight).slice(0, 12),
       })`);
       const problems = [];
-      const content = strings ? await checkStrings(b, strings, url) : null;
-      if (content?.missing.length || content?.hiddenOnly.length) problems.push('required content missing or hidden (see strings result)');
       if (await b.eval('location.href') !== target.href) throw new Error('Page navigated away before capture');
       await b.shot(prefix + '-top.png');
+      // the round page's small picture of the direction (round.json, about.NN.shot)
+      const small = await b.send('Page.captureScreenshot', { format: 'jpeg', quality: 80, clip: { x: 0, y: 0, width, height, scale: Math.min(1, 500 / width) / dpr } });
+      writeFileSync(prefix + '-small.jpg', Buffer.from(small.result.data, 'base64'));
       const scrolled = await b.eval(`(${toEnd.toString()})()`);
       await sleep(400);
       if (await b.eval('location.href') !== target.href) throw new Error('Page navigated away before scrolled capture');
       await b.shot(prefix + '-scrolled.png');
       if (args.includes('--verify')) problems.push(...await verifyPage(b, logs));
+      const content = strings ? await checkStrings(b, strings, url) : null;
+      if (content && stringProblems(content)) problems.push('required content missing, not shown or unreachable (see strings result)');
       if (problems.length) process.exitCode = 1;
-      console.log(JSON.stringify({ url, ...facts, scrolled, consoleErrors: logs, problems, strings: content, saved: [prefix + '-top.png', prefix + '-scrolled.png'] }, null, 1));
+      console.log(JSON.stringify({ url, ...facts, scrolled, consoleErrors: logs, problems, strings: content, saved: [prefix + '-top.png', prefix + '-scrolled.png', prefix + '-small.jpg'] }, null, 1));
     } catch (error) { process.exitCode = 1; console.error(`✗ ${url}: ${error.message}`); }
     finally { stop(); }
   }

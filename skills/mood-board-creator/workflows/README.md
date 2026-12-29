@@ -1,21 +1,72 @@
 # Workflow scripts
 
 Use these only when the harness has a Workflow tool; otherwise the lead dispatches the same roles natively from
-[run.md](../run.md). Each agent's brief is a block of paths and values plus "Read `references/roles.md`, <role>, and
-follow it", so both routes share one text. Every agent names its model from the [roles.md](../references/roles.md)
-Models table; `models` overrides a row, keyed `researcher`, `proposer`, `selector`, `tileBuilder`, `defaultProbe`,
-`capture`, `distanceJudge`, `builder`, `roundCritic`, `directionCritic`, `repairer`, `publisher`. Figma runs
-natively; both scripts refuse it. `mode` is `normal` (default; `speed` is accepted as normal) or `thorough`; any
-other mode refuses before dispatch.
+[run.md](../run.md). `build.js` sends the builder's and the critic's messages of
+[roles.md](../references/roles.md), with the paths filled in; a test fails when the two texts drift apart. Every
+agent names its model. `models` overrides a row, keyed `builder`, `critic`, `publisher`, and in a thorough round
+`researcher`, `proposer`, `selector`, `defaultProbe`, `capture`, `distanceJudge`, `directionCritic`; a builder on
+`fable` is refused. Figma runs natively; both scripts refuse it. `mode` is `normal` (default) or `thorough`.
 
-## foundations.js: research, then proposals and selection
+Two things differ from the native route. A script's builders are fresh agents at each stage, so each reads its
+direction's `notes.md` first. And a direction is published when its builder returns, before the lead has looked
+at it; the lead looks when the stage returns.
 
-`stage` is required. `research` runs the lanes and returns; the lead then writes `frame.md` and `strings.json`.
-`directions` runs the proposers and the selector. `both` runs all of it, for a round whose frame already stands.
+## build.js: concepts, build, finish
+
+The lead's own steps sit between the stages, so each is one run:
+
+| Stage | Run it | Then the lead |
+| --- | --- | --- |
+| `concepts`, one variant | The first direction, to its first screen | Checks it against the bar ([run.md](../run.md), 3) |
+| `concepts`, the others, with `firstChecked` | Three at a time, each published when it returns | Looks for look-alikes, writes `cut` and `ask`, assembles with `--final`, stops for the owner |
+| `build` | The other screens and the board, three at a time; then one critic | Checks each finding, writes `decisions.md` ([run.md](../run.md), 7) |
+| `finish` | One finishing pass per direction | Looks at old and new, sets `review_status`, assembles with `--final` |
 
 | Arg | Req | What |
 | --- | --- | --- |
-| `product`, `task`, `skill`, `scratch`, `sources`, `screens` | ✓ | One paragraph on the product; the process folder `P`; this skill's folder; scratch; where the sources are; `[{ n, name, wireframe? }]` |
+| `stage` | ✓ | `concepts`, `build` or `finish` |
+| `product`, `task`, `skill`, `shots` | ✓ | The product in a few words (it completes "for …" in the messages); `P`; this skill's folder; a scratch folder for screenshots |
+| `target` | ✓ | `{ kind: "standalone", out, roundJson }` or `{ kind: "lab", lab, roundJson, devUrl? }` |
+| `variants` | ✓ | `[{ id: "03", name, level, recipe, slot?, group?, owner? }]`. `level` is the card's Level line; `recipe` the card's recipe name, or `working` or `light`; `owner` the owner's words on the direction, for `build`. Ids keep their number across stages |
+| `screens` | ✓ | `[{ n, name }]`. At `concepts`, exactly one: the first screen |
+| `bar` | ✓ | `{ picks?, admired?, rejected? }`, the bar pictures; at least one |
+| `imagePolicy` |  | The image policy from `PLAN.md`, in one phrase. Without it the message allows only pictures the builder renders or draws and openly licensed photographs |
+| `flow` | build, finish | The links in words: "1 rows → 2; 2 Back → 1, primary → 3" |
+| `firstChecked` | concepts | The id of the direction the lead already built and checked. More than one variant without it is refused |
+| `ready` |  | Ids already on the page that this run does not build; default the `firstChecked` id. At `finish`, the directions with nothing to change |
+| `round`, `viewport`, `platform` |  | Default 1, 390 × 844, mobile |
+| `supplements`, `preBuild` |  | `{ A: "/abs/supplement.md" }` per group; `[{ group, prompt }]`, an agent that group waits for |
+| `maxBuilders` |  | 1 to 3, default 3 |
+| `onVariantReady` |  | A host callback `async ({ id, name, stage, result, readyIds })`. Without it, one publisher agent per returned direction runs the assembler with `--draft --ready <readyIds>` |
+| `assemble`, `roundUrl`, `strips` |  | Overrides for the assembly command, the round page's URL and the compare strips' anchors |
+| `done` |  | Resume hints, such as `{ build: ["01"] }`. The builder checks its files; a hint is never a pass |
+
+A builder returns `{ summary, files, final_shots, known_issues, credits?, weakest?, best_earlier? }`; a result
+without a file or a screenshot throws.
+
+- **`concepts`** returns `{ stage, concepts: [{ id, name, slot, ok, summary, issues, shots, credits, weakest }],
+  next }`. `thorough` with more than one variant adds the default probe to the queue, then one capture agent and
+  one blind judge ([thorough.md](../references/thorough.md)), and returns `distance: { dir, sheets, answered,
+  next }`; the lead runs the tally in `next`.
+- **`build`** returns `{ stage, directions, critique: { file, verdicts: [{ id, verdict, why, lift, do_not_touch,
+  broken }], directions, not_checked }, next }`. The critic must cover every id. `thorough` adds a critic per
+  direction, returned under `critique.directions`. No repair follows: the lead decides first.
+- **`finish`** returns one `{ id, name, ok, status, summary, issues, shots }` per direction; `status` is
+  `incomplete` while it has `known_issues`.
+
+Agent runs for six directions with a publishing callback: 6 at `concepts`, 7 at `build`, 6 at `finish`, 19 in
+all. Without the callback each returned direction adds a publisher: 37.
+
+## foundations.js: a thorough round's research, proposers and selector
+
+A normal round has none of these agents, and the script refuses `mode: "normal"`. In a thorough round `stage` is
+required. `research` runs the lanes and returns; the lead then writes the brief without cards and `strings.json`.
+`directions` runs the proposers and the selector. `both` runs all of it, for a round whose brief already stands.
+
+| Arg | Req | What |
+| --- | --- | --- |
+| `mode` | ✓ | `thorough` |
+| `product`, `task`, `skill`, `scratch`, `sources`, `screens` | ✓ | One paragraph on the product; the process folder `P`; this skill's folder; scratch; where the sources are; `[{ n, name }]` |
 | `stage` | ✓ | `research`, `directions` or `both` |
 | `count` |  | Default 6, or the sum of `groups`. The selector returns `count + 2` candidates |
 | `groups` |  | `[{ key, label, want, kind: "original" \| "borrowed", source?, guidance?, lenses? }]`. Quotas bind: each group gets at least `want` candidates and at least one proposer. `lenses` replaces the default lenses for its kind. A borrowed group adds a research lane on its source, and its proposers get that note |
@@ -23,58 +74,23 @@ other mode refuses before dispatch.
 | `target`, `round`, `viewport`, `platform` |  | As in build.js; they only tell agents what is feasible |
 
 Proposers: one per two candidates, three at least, six at most, each with one lens
-([directions.md](../references/directions.md), Proposals). In round 1 without groups the script refuses a
-selection that does not fill the ladder exactly ([directions.md](../references/directions.md), The ladder); with
-groups, the quotas bind instead. `refreshResearch` and `finalize` are accepted, ignored and logged. Returns `{ mode,
-stage, frame, brief, notes, selection: { selected: [{ vid, name, slot, group, first_line, last_line }], cut,
-image_needs } }`, or after `research` the notes and the next step.
+([thorough.md](../references/thorough.md), Proposer). The script refuses a selection that is not `count + 2`
+distinct ids, has more than one `standard`, lacks a slot, a recipe or a Level line, or, without `groups`, does not
+hold something seen, something used and something told; with `groups`, the quotas bind instead. Returns `{ mode,
+stage, brief, cards, notes, selection: { selected: [{ vid, name, slot, set, group, recipe, level }], cut } }`, or
+after `research` the notes and the next step. For six directions, `both` makes 7 runs: 2 researchers, 4
+proposers, 1 selector.
 
-## build.js: concepts, or the full build
-
-| Arg | Req | What |
-| --- | --- | --- |
-| `stage` |  | `tiles` or `complete` (default) |
-| `product`, `task`, `skill`, `shots` | ✓ | One line on the product; `P`; this skill's folder; a scratch folder for screenshots |
-| `target` | ✓ | `{ kind: "standalone", out, roundJson }` or `{ kind: "lab", lab, roundJson?, devUrl? }`; `tiles` needs `roundJson`, whose `"probe"` field names the probe's files |
-| `variants` | ✓ | `[{ id: "03", name, slot?, group?, lines? }]`. Ids keep their number across stages |
-| `screens` | ✓ | `[{ n, name, wireframe? }]`. At `tiles`, exactly one: the hero screen |
-| `flow` | complete | The links in words: "1 rows → 2; 2 Back → 1, primary → 3" |
-| `round`, `viewport`, `platform` |  | Default 1, 390 × 844, mobile |
-| `bar` |  | `{ good: "/abs/sheet.png" }`, the quality-bar sheet |
-| `images`, `supplements`, `preBuild` |  | The shared image library; `{ A: "/abs/supplement.md" }`; `[{ group, prompt }]`, an agent that group waits for |
-| `maxBuilders` |  | 1 to 3, default 3 |
-| `onVariantReady` |  | A host callback `async ({ id, name, stage, result, readyIds })`. Without it, one publisher agent per ready direction runs the assembler with `--draft --ready <readyIds>` |
-| `assemble`, `roundUrl`, `strips`, `roundCritique` |  | Overrides for the round page the critic shoots; `roundCritique: false` gives a critic per direction instead |
-| `done` |  | Resume hints, such as `{ tiles: ["01"], build: ["01"] }`. Agents check the files; a hint is never a pass |
-
-**`tiles`**: tile builders and the default probe share the queue of three. Then one `capture` agent
-([roles.md](../references/roles.md), Capture) captures the heroes, the probe and the tiles (into
-`shots/tiles/vNN.png` and `probe.png`) and builds the sheets with `--round`. One `distance` agent, the blind judge,
-fills `answers.json`. No critic, no publisher agent: while it runs, the lead assembles with `--draft` as each
-direction's files are complete, so the owner sees it. Then the lead runs `distance.mjs tally` (the returned `next`), cuts, and
-assembles the concepts page. Returns `{ stage, tiles: [{ id, name, slot, ok, summary, issues, shots }], probe,
-distance: { dir, sheets, answered, next } }`.
-
-**`complete`**: builders, at most three at a time, each published as a draft when it returns. One round critic
-returns `{ complete, screenshots, verdicts: [{ id, verdict, must_fix, notes? }] }` covering every id; `thorough`
-adds a direction critic each. Only nonempty `must_fix` triggers the one repair pass, and a direction under repair
-leaves the ready list until its repair returns. Returns one `{ id, name, ok, status, summary, issues, shots,
-repaired }` per direction; `ok: false` means unresolved `known_issues`. A missing result or screenshot throws.
-
-Agent runs for six directions from eight candidates, with four repairs: `foundations.js` at `both` makes 7
-(researchers 2, proposers 4, selector 1) and `build.js` at `tiles` 11 (tile builders 8, probe, capture, judge), 18
-to the concepts stop. `complete` makes 11 (builders 6, round critic, repairers 4), or 21 without `onVariantReady`
-(ten publishers): 29 or 39 in all. `thorough` adds six direction critics; its second distance check is the lead's.
-
-## Example: the concepts stage of a standalone round
+## Example: the first direction of a standalone round
 
 ```js
 Workflow({ scriptPath: "<SK>/workflows/build.js", args: {
-  stage: "tiles",
-  product: "A shared-expenses app for flatmates; the key number is who owes what this week",
+  stage: "concepts",
+  product: "a shared-expenses app for flatmates",
   task: "<P>", skill: "<SK>", shots: "<SCR>/shots",
   target: { kind: "standalone", out: "<OUT>", roundJson: "<P>/round-1/round.json" },
-  variants: [{ id: "01", name: "Kitchen ledger", slot: "standard" }, /* … eight in all */],
-  screens: [{ n: "2", name: "This week" }], bar: { good: "<SCR>/quality-bar.png" },
+  variants: [{ id: "03", name: "Kitchen ledger", slot: "near", recipe: "photograph",
+    level: "The receipt on the fridge, lit by the kitchen window, that a flatmate would photograph." }],
+  screens: [{ n: "2", name: "This week" }], bar: { admired: "<SCR>/bar-admired.png" },
 } })
 ```

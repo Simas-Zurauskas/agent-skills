@@ -10,7 +10,7 @@ import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { launch, sleep } from '../scripts/cdp.mjs';
 import { verifyPage } from '../scripts/verify-screens.mjs';
-import { requiredStrings, checkStrings } from '../scripts/check-strings.mjs';
+import { requiredStrings, screenSpec, checkStrings, stringProblems } from '../scripts/check-strings.mjs';
 const root = resolve(fileURLToPath(new URL('..', import.meta.url)));
 const temp = mkdtempSync(join(tmpdir(), 'browser-tests-'));
 const profiles = () => readdirSync(tmpdir()).filter(p => p.startsWith('claude-cdp-')).sort();
@@ -23,13 +23,20 @@ const run = (script, args, env = {}) => new Promise((resolve, reject) => {
 });
 let base, server, hits = {};
 const html = '<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><title>Control</title><style>body{margin:0;background:white;color:black;font:16px sans-serif}button{width:80px;height:48px}#bottom{margin-top:900px}</style><main>Required text<button>Go</button><div id="bottom">Ending</div></main>';
+// One screen with a string in each state the string check tells apart: on the screen, behind a <details>, behind a
+// label-driven panel, behind a popover, in the page but behind no control, and a control that leads to another page.
+const press = '<!doctype html><title>Press</title><style>.panel{display:none}#t:checked~.panel{display:block}#t{position:absolute;opacity:0}</style><main>Shown text'
+  + '<details><summary>More</summary><p>Behind details</p></details>'
+  + '<label for="t">Tab two</label><input id="t" type="checkbox"><div class="panel">Behind label</div>'
+  + '<button popovertarget="pop">Open sheet</button><div id="pop" popover>Behind popover</div>'
+  + '<span hidden>Never reachable</span><a href="/left/screen-2.html" role="button">Leave</a></main>';
 test.before(async () => {
   server = createServer((req, res) => {
     const path = new URL(req.url, 'http://localhost').pathname;
     hits[path] = (hits[path] || 0) + 1;
     if (path === '/redirect') { res.writeHead(302, { Location: '/screen-1.html' }); return res.end(); }
     res.writeHead(path.startsWith('/404') ? 404 : 200, { 'Content-Type': 'text/html' });
-    res.end(path.startsWith('/hidden') ? html.replace('Required text', '<span hidden>Required text</span>') : html);
+    res.end(path.startsWith('/press') ? press : path.startsWith('/hidden') ? html.replace('Required text', '<span hidden>Required text</span>') : html);
   });
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
   base = `http://127.0.0.1:${server.address().port}`;
@@ -52,22 +59,55 @@ test('real Chrome owns a fresh profile; valid navigation, protocol failures and 
   } finally { await b.close(); await b.close(); }
   assert.deepEqual(profiles(), before);
 });
-test('required spec absence and hidden-only presence fail; visible required text passes', async () => {
-  assert.throws(() => requiredStrings({}, base + '/screen-1.html'), /No valid required/);
-  assert.throws(() => requiredStrings({ 1: [] }, base + '/screen-1.html'), /No valid required/);
+test('a string spec is a plain list or show and rest lists; anything else is refused', () => {
+  const url = base + '/screen-1.html';
+  for (const bad of [{}, { 1: [] }, { 1: {} }, { 1: { show: [], rest: [] } }, { 1: { show: 'Required text' } }, { 1: { rest: [''] } }, { 1: 'Required text' }]) assert.throws(() => screenSpec(bad, url), /No valid required/);
+  assert.deepEqual(screenSpec({ 1: ['a', 'b'] }, url), { show: [], rest: ['a', 'b'] });
+  assert.deepEqual(screenSpec({ 1: { show: ['a'] } }, url), { show: ['a'], rest: [] });
+  assert.deepEqual(requiredStrings({ 1: { show: ['a'], rest: ['b'] } }, url), ['a', 'b']);
+  assert.throws(() => screenSpec({ 1: ['a'] }, base + '/home.html'), /No valid required/);
+});
+test('strings: shown passes, one press away passes and names the press, unreachable and missing fail', async () => {
+  const url = base + '/press/screen-1.html';
+  const b = await launch();
+  const check = async spec => { assert.equal(await b.goto(url, 0), null); return checkStrings(b, { 1: spec }, url); };
+  try {
+    const good = await check({ show: ['Shown text'], rest: ['Behind details', 'Behind label', 'Behind popover'] });
+    assert.equal(stringProblems(good), 0, JSON.stringify(good));
+    assert.deepEqual(good.behindPress, [{ string: 'Behind details', press: 'More' }, { string: 'Behind label', press: 'Tab two' }, { string: 'Behind popover', press: 'Open sheet' }]);
+    // the control that leads to another page was not pressed
+    assert.equal(await b.eval('location.pathname'), '/press/screen-1.html');
+    const bad = await check({ show: ['Shown text', 'Behind details'], rest: ['Never reachable', 'Absent string'] });
+    assert.deepEqual(bad.notShown, ['Behind details']);       // a "show" string may not wait behind a press
+    assert.deepEqual(bad.unreachable, ['Never reachable']);   // in the page, behind no control
+    assert.deepEqual(bad.missing, ['Absent string']);
+    assert.deepEqual(bad.behindPress, []);
+    assert.equal(stringProblems(bad), 3);
+    // the old form, a plain list: every string may be shown or one press away
+    const plain = await check(['Shown text', 'Behind details', 'Never reachable']);
+    assert.deepEqual(plain.notShown, []); assert.deepEqual(plain.missing, []);
+    assert.deepEqual(plain.behindPress, [{ string: 'Behind details', press: 'More' }]);
+    assert.deepEqual(plain.unreachable, ['Never reachable']);
+    // a press that only shows text after another press does not count: the panel's own button was not on the first view
+    assert.equal(await b.goto(url, 0), null);
+    await b.eval(`document.querySelector('.panel').innerHTML = '<details><summary>Deeper</summary>Two presses away</details>'`);
+    const deep = await checkStrings(b, { 1: ['Two presses away'] }, url);
+    assert.deepEqual(deep.unreachable, ['Two presses away']);
+  } finally { await b.close(); }
+});
+test('strings in form controls: a displayed value or placeholder counts, a hidden or secret one does not', async () => {
   const b = await launch();
   try {
     assert.equal(await b.goto(base + '/hidden/screen-1.html', 0), null);
     const hidden = await checkStrings(b, { 1: ['Required text'] }, base + '/hidden/screen-1.html');
-    assert.deepEqual(hidden.hiddenOnly, ['Required text']);
+    assert.deepEqual(hidden.unreachable, ['Required text']); assert.equal(stringProblems(hidden), 1);
     assert.equal(await b.goto(base + '/screen-1.html', 0), null);
     const visible = await checkStrings(b, { 1: ['Required text'] }, base + '/screen-1.html');
-    assert.deepEqual(visible.hiddenOnly, []); assert.deepEqual(visible.missing, []);
+    assert.equal(stringProblems(visible), 0); assert.deepEqual(visible.behindPress, []);
     await b.eval(`document.body.innerHTML = '<input value="09 Nov 16:00"><input placeholder="Find work"><input value="Chosen" placeholder="Unused placeholder"><textarea>Notes</textarea><select><option selected>Open</option></select><input style="display:none" value="Hidden control"><input type="hidden" value="Hidden type"><input type="password" value="Secret"><input type="checkbox" value="Checkbox value"><input type="button" placeholder="Not displayed">'`);
     const controls = await checkStrings(b, { 1: ['09 Nov 16:00', 'Find work', 'Chosen', 'Notes', 'Open', 'Hidden control', 'Hidden type', 'Secret', 'Checkbox value', 'Unused placeholder', 'Not displayed'] }, base + '/screen-1.html');
-    assert.deepEqual(controls.hiddenOnly, ['Hidden control']);
+    assert.deepEqual(controls.unreachable, ['Hidden control']);
     assert.deepEqual(controls.missing, ['Hidden type', 'Secret', 'Checkbox value', 'Unused placeholder', 'Not displayed']);
-
   } finally { await b.close(); }
 });
 test('page batch reuses one visit and rejects missing selector without a PNG; positional CLI still works', async () => {
@@ -126,13 +166,23 @@ test('screen batch captures and checks on one visit each; invalid spec and HTTP 
   assert.match(result.output, /"problems": \[\]/);
   const desktop = readFileSync(prefix('desktop-top.png'));
   assert.equal(desktop.readUInt32BE(16), 2560); assert.equal(desktop.readUInt32BE(20), 1800);
-  assert.match(result.output, /hiddenOnly/); assert.match(result.output, /HTTP 404/); assert.match(result.output, /No valid required string spec/);
+  assert.match(result.output, /"unreachable": \[\s*"Required text"/); assert.match(result.output, /HTTP 404/); assert.match(result.output, /No valid required string spec/);
   assert.equal(existsSync(prefix('404-top.png')), false); assert.equal(existsSync(prefix('nospec-top.png')), false);
   assert.equal(hits['/batch/screen-1.html'] - before, 1);
   const desktopResult = await run('scripts/screen-shot.mjs', [base + '/desktopcontrol/screen-1.html', prefix('desktopcli'), '--width', '1280', '--height', '900', '--desktop', '--dpr', '1', '--verify', '--strings', strings]);
   assert.equal(desktopResult.code, 0, desktopResult.output);
   const desktopCLI = readFileSync(prefix('desktopcli-top.png'));
   assert.equal(desktopCLI.readUInt32BE(16), 1280); assert.equal(desktopCLI.readUInt32BE(20), 900);
+  // show and rest through the capture: a string one press away passes, and a "show" string behind a press fails
+  const split = join(temp, 'split.json');
+  writeFileSync(split, JSON.stringify({ 1: { show: ['Shown text'], rest: ['Behind details'] } }));
+  const pressed = await run('scripts/screen-shot.mjs', [base + '/press/screen-1.html', prefix('press'), '--strings', split]);
+  assert.equal(pressed.code, 0, pressed.output); assert.match(pressed.output, /"press": "More"/); assert.ok(existsSync(prefix('press-top.png')));
+  writeFileSync(split, JSON.stringify({ 1: { show: ['Behind details'] } }));
+  const notShown = await run('scripts/screen-shot.mjs', [base + '/press/screen-1.html', prefix('notshown'), '--strings', split]);
+  assert.equal(notShown.code, 1, notShown.output); assert.match(notShown.output, /"notShown": \[\s*"Behind details"/);
+  const cli = await run('scripts/check-strings.mjs', [split, base + '/press/screen-1.html']);
+  assert.equal(cli.code, 1, cli.output); assert.match(cli.output, /"notShown":\["Behind details"\]/);
   const audit = await run('scripts/screen-shot.mjs', [base + '/batch/screen-1.html', prefix('audit'), '--audit']);
   assert.equal(audit.code, 2, audit.output); assert.match(audit.output, /check\.mjs/); assert.equal(existsSync(prefix('audit-top.png')), false);
 });
@@ -346,7 +396,7 @@ test('distance sheets --round names the probe by round.json, not by its file nam
   assert.equal(missing.code, 2, missing.output); assert.match(missing.output, /declares the probe/);
 });
 
-// The standalone round page over file://: phones load near the viewport, not all at once, and a cover link lands
+// The standalone round page over file://: phones load near the viewport, not all at once, and a link in the overview lands
 // on its section. Sections are shorter than a viewport-height guess, as real ones are.
 const pageOut = join(temp, 'page', 'out');
 const pageIds = Array.from({ length: 10 }, (_, i) => String(i + 1).padStart(2, '0'));
@@ -362,7 +412,6 @@ test.before(() => {
       writeFileSync(join(dir, `screen-${n}.html`), `<!doctype html><title>R1 V${v} · ${name}</title><body class="r1-v${v}" style="margin:0">${name}<script src="../../assets/phone.js"></script></body>`);
     }
   }
-  writeFileSync(join(pageOut, 'round-01', 'cover.html'), `<div class="mb-board mb-cover">${pageIds.map(v => `<a href="#r1-v${v}">V${v}</a>`).join(' ')}</div>`);
   const config = join(temp, 'page', 'round.json');
   writeFileSync(config, JSON.stringify({ out: pageOut, round: 1, variants: Object.fromEntries(pageIds.map(v => [v, `Direction ${v}`])), screens: pageScreens }));
   execFileSync('python3', [join(root, 'scripts/assemble-standalone.py'), config]);
@@ -372,7 +421,7 @@ const total = b => b.eval(`document.querySelectorAll('iframe').length`);
 const sectionLoaded = (b, i) => b.eval(`[...document.querySelectorAll('.mb-section')].at(${i}).querySelectorAll('iframe:not([src])').length === 0`);
 // the section whose box covers the line just under the sticky header
 const sectionInView = b => b.eval(`[...document.querySelectorAll('.mb-section')].find(s => { const r = s.getBoundingClientRect(); return r.top <= 140 && r.bottom > 140; })?.id ?? null`);
-test('30 screens over file:// load near the viewport, and a late cover link shows its own section', async () => {
+test('30 screens over file:// load near the viewport, and a late link in the overview shows its own section', async () => {
   const page = join(pageOut, 'round-01', 'index.html');
   const b = await launch({ width: 1440, height: 900 });
   try {
@@ -385,9 +434,9 @@ test('30 screens over file:// load near the viewport, and a late cover link show
     await sleep(800);
     assert.equal(await sectionLoaded(b, -1), true, 'the last section loads after scrolling to it');
     for (const v of ['08', '05']) {
-      // a fresh load each time: nothing below the cover has been laid out yet, as when the owner opens the page
+      // a fresh load each time: nothing below the overview has been laid out yet, as when the owner opens the page
       assert.equal(await b.goto('file://' + page, 500), null);
-      await b.eval(`document.querySelector('.mb-cover a[href="#r1-v${v}"]').click()`);
+      await b.eval(`document.querySelector('.rd-over h3 a[href="#r1-v${v}"]').click()`);
       await sleep(2500);
       assert.equal(await sectionInView(b), `r1-v${v}`, `the V${v} link shows V${v}`);
       assert.equal(await b.eval(`document.querySelectorAll('#r1-v${v} iframe:not([src])').length`), 0, 'the jumped-to section loads');

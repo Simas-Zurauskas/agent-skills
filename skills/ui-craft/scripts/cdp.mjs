@@ -1,6 +1,7 @@
 // Minimal headless-Chrome driver over the DevTools protocol (Node 22: global WebSocket, fetch).
 // import { launch } from './cdp.mjs'; const b = await launch({ width, height }); await b.goto(url); await b.eval('js');
 // await b.wheel(x, y, dy); await b.click(x, y); await b.shot(path); await b.close();
+// graphics: Chrome's graphics flags; the default is no GPU, so checks render the same on every machine. scripts/studio passes others.
 // b.goto() returns null, or Chrome's error text (e.g. net::ERR_FILE_NOT_FOUND) when the page did not load.
 import { spawn } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
@@ -22,7 +23,7 @@ function headlessShell() {
   } catch {}
   return null;
 }
-const CHROME = process.env.CHROME_PATH || headlessShell() || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
+export const CHROME = process.env.CHROME_PATH || headlessShell() || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 if (CHROME.includes('/Google Chrome.app/')) console.error('cdp.mjs: chrome-headless-shell not found, using Google Chrome.app, which stops the real Chrome from opening. Install it: npx @puppeteer/browsers install chrome-headless-shell@stable --path ~/.cache/puppeteer');
 // A separate process group and fresh profile identify exactly the browser we own.
 const live = new Map();
@@ -83,11 +84,11 @@ if (isMain(import.meta.url)) {
   console.log('cdp.mjs is a library. Chrome: CHROME_PATH, cached chrome-headless-shell, then macOS Chrome.');
   process.exitCode = 2;
 }
-export async function launch({ width = 1440, height = 1000, timeout = 10000, requestTimeout = 15000, port = 0 } = {}) {
+export async function launch({ width = 1440, height = 1000, timeout = 10000, requestTimeout = 15000, port = 0, graphics = ['--disable-gpu'] } = {}) {
   if (port !== 0) throw new Error('cdp.mjs: only owned ephemeral ports are supported (omit port)');
   if (![width, height, timeout, requestTimeout].every(n => Number.isFinite(n) && n > 0)) throw new Error('Invalid browser dimensions or timeout');
   const profile = mkdtempSync(join(tmpdir(), 'claude-cdp-'));
-  const proc = spawn(CHROME, ['--headless=new', '--disable-gpu', '--hide-scrollbars', '--remote-debugging-port=0', `--user-data-dir=${profile}`, '--no-first-run', `--window-size=${width},${height}`, '--force-device-scale-factor=1', 'about:blank'], { stdio: 'ignore', detached: true });
+  const proc = spawn(CHROME, ['--headless=new', ...graphics, '--hide-scrollbars', '--remote-debugging-port=0', `--user-data-dir=${profile}`, '--no-first-run', `--window-size=${width},${height}`, '--force-device-scale-factor=1', 'about:blank'], { stdio: 'ignore', detached: true });
   let spawnError, ws, closed = false, cleaned = false, closing;
   proc.on('error', e => { spawnError = e; });
   const pending = new Map(), listeners = new Set();

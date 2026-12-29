@@ -1,16 +1,16 @@
 # ui-craft
 
 Design judgement for any visual work an agent does: building or changing UI, setting a visual direction, reviewing
-how something looks. The aim is output that belongs to the product and looks finished, not the generic average
-models produce by default.
+how something looks. The aim is output that belongs to the product and looks finished, not the average models
+produce by default.
 
 The agent entrypoint is [SKILL.md](SKILL.md). It sizes the task and reads only the references it needs.
 
 | Request | What happens |
 | --- | --- |
-| any UI task (automatic) | Sized to the task: a small change gets the system's tokens, the floor and one rendered look; a new screen gets the full loop |
-| `ui-craft direct` | New visual direction: the brief, the subject's world, one direction (or several when someone asks for options), a written contract in `DESIGN.md`, then the build |
-| `ui-craft review [target]` | Critique of rendered UI: findings with evidence and the smallest fix; no changes unless asked |
+| any UI task (automatic) | Sized to the task: a small change gets the system's tokens, the floor and one rendered look; a new screen gets the full loop, with a picture where its job gives it one |
+| `ui-craft direct` | New visual direction: the brief, the subject's world, the carrier, one direction (or several when someone asks for options), a written contract in `DESIGN.md`, then the build |
+| `ui-craft review [target]` | Critique of rendered UI: a verdict against the bar, what would lift it, then defects with evidence and the smallest fix; no changes unless asked |
 | `ui-craft check <url-or-file>` | Runs `scripts/check.mjs`: screenshots at phone and desktop width, floor failures, tells, style inventory, width sweep, forced colours, reduced motion and dark mode |
 
 | Script | What it does |
@@ -21,21 +21,30 @@ The agent entrypoint is [SKILL.md](SKILL.md). It sizes the task and reads only t
 | `scripts/fonts.mjs` | Checks a candidate face: popularity rank, weights, and whether it has the language's letters |
 | `scripts/scan.mjs` | Reports a project's design context and whether its look is an untouched library default |
 | `scripts/email.mjs` | Static checks of an HTML email |
-| `scripts/deal.mjs` | Deals starting constraints when someone asked for directions to choose between |
+| `scripts/deal.mjs` | Deals starting constraints, only when someone asks for a dealt hand |
+| `scripts/studio/` | Makes and measures pictures: rendered stills and films, licensed photographs, a palette from a picture, text contrast over one. Commands are in `references/visual.md` and the recipes |
 
 ## Why it is built this way
 
-- **Layout from the category, character from the product.** People judge a page within a moment and mark down the
-  unfamiliar, so the structure stays conventional and the character replaces every default.
-- **Each screen is set low, mid or high**, which fixes how much character shows. Pricing, checkout and sign-up are mid.
-- **Character is decided in writing before code**, because anything left open falls back to the model's defaults.
-- **Scripts measure what can be measured** (contrast, overflow, overlap, missing letters), because models find overflow
-  and overlap close to chance. Eyes judge the rest.
-- **A new direction is compared with a build made without the skill**, to check that it is better than the generic
-  version.
+The research is in [references/research/](references/research/): notes from 2026-11 and 2026-12, and a 2026-12 study
+of kept and rejected designs. The evidence for each rule, with its strength, is in
+[references/evidence/](references/evidence/). In short:
 
-The evidence for each rule, with its strength, is in [references/evidence/](references/evidence/), and the research is in
-[references/research/](references/research/).
+- Each screen has controls and a subject. Controls follow the category and stay plain, because people mark down the
+  unfamiliar within a moment. The richness goes into the subject, and how much picture a screen gets depends on its
+  job: none on a table, about a third of a home screen, up to all of an arrival screen.
+- A new direction starts from a carrier, one real thing the first screen is made of, chosen before any style. Kept
+  and rejected designs used the same fonts, shadows and textures; the kept ones had one such thing, and took colour
+  and light from it.
+- The picture is made first and the screen is built around it. The render is raised against the six rows of
+  `references/bar.md`, then repaired one target a round, then finished. No fix removes the picture, the light or the
+  depth.
+- The list of generated-design habits is a check after the first render, never the brief: rounds briefed with bans
+  came back bare.
+- On a new direction, a fresh agent builds the same brief without the skill, so "would the generic version look
+  better?" gets a real answer.
+- What a script can measure (contrast, overflow, overlap, layout shift, missing letters) is measured, because models
+  find overflow and overlap close to chance. Eyes judge the job, the feeling and the bar.
 
 ## Making sure it triggers
 
@@ -55,7 +64,7 @@ npx @puppeteer/browsers install chrome-headless-shell@stable --path ~/.cache/pup
 ```
 
 To use another browser, set `CHROME_PATH`. With the headless shell installed, the scripts never start your own Chrome.
-`scan.mjs` and `deal.mjs` need no browser.
+`scan.mjs` and `deal.mjs` need no browser. Each studio script names what it needs.
 
 ## Changing this skill
 

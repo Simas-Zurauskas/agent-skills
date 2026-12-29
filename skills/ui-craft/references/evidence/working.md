@@ -4,6 +4,7 @@ One row per sourced claim, in the order the claims appear in `references/working
 relative to the research archive. Notes are keyed as in the research notes: 04 by `D-nn`, 06 by letter and
 number, 07 by short capitals, 01 by file name. Pages with no publication date in the saved copy say "live,
 fetched 2026-12-12".
+Rows keyed V01 to V07 point to notes in `references/research/2026-12-visual/`.
 
 ## What a working surface is for
 
@@ -13,6 +14,21 @@ fetched 2026-12-12".
 | Familiar controls list; radio buttons instead of a select for 2 or 3 choices | converged | Carried from v4 | See "Carried from v4" | v4 02-model-labs (O2, O5); v4 01-vercel | v4 research notes |
 | Density organised by alignment and grouping; distinctiveness from type, colour roles, spacing, states and wording, not re-invented controls | converged | Carried from v4 | See "Carried from v4" | v4 02-model-labs (O2, O5); v4 report-2026-11 row 11 | v4 research notes |
 | Finish on a working surface is mostly invisible: "If most people don't immediately notice what changed, that's probably a good sign." A second team's coworker: "I can't tell what's different, but boy it feels good" (in the evidence only; the reference quotes Linear) | practice | Two product teams describing their own 2026 refreshes; no measurement | Linear, "A calmer interface for a product in motion", 2026-03-12, https://linear.app/now/behind-the-latest-design-refresh; AI Primer summary of the Claude designers' thread, 2026-10-30, https://www.ai-primer.com/creative/stories/claude-interface-design-system-overhaul | 04 D-10, D-76 | `sources/D/linear-calmer-interface.md`; `sources/D/anthropic-aiprimer-design-system.md` |
+
+## The picture budget
+
+| Claim (with its exact figure) | Mark | Scope | Source: title, date, URL | Note and key | Saved copy |
+| --- | --- | --- | --- | --- | --- |
+| On the home screens of six strong consumer apps a picture or colour field took 21 to 49% of the screen; the controls below stayed plain | practice | Store images, about ±3 points: Flighty 42, Opal 39, Harvee 33, Mercury Weather 32, Gentler Streak 31 and 49 (Health view), Day One 21 | Store images and a demo, 2026-12-28 | V05 f1 | `../research/2026-12-visual/05-apps.md` |
+| The shares by job | practice | From those images, nine demo screens and judgement. No evidence was found that a pictorial home screen improves retention or speed | Store images and a demo, 2026-12-28 | V05 "The picture budget" | `../research/2026-12-visual/05-apps.md` |
+| The picture changes with content or state | practice | Seen in Flighty, Tide Guide, Mercury Weather, Apple Sports; the test itself is judgement | Store images and a demo, 2026-12-28 | V05 f2 | `../research/2026-12-visual/05-apps.md` |
+| 4.5:1 against the brightest pixels behind the text | practice | The demo used the brightest 1%; the ratio is WCAG's (`floor.md`) | Store images and a demo, 2026-12-28 | V05 values | `../research/2026-12-visual/05-apps.md` |
+| A still picture can be met daily, a long animation cannot | practice | Judgement, from Family and NN/g on frequency | Store images and a demo, 2026-12-28 | V05 f7 | `../research/2026-12-visual/05-apps.md` |
+| Dense tools take their richness from the object | practice | Final Cut, Pixelmator and Linear, from images and Linear's home page | Store images and a demo, 2026-12-28 | V05 f3 | `../research/2026-12-visual/05-apps.md` |
+| One scene with states | practice | One demo | Store images and a demo, 2026-12-28 | V05 f10 | `../research/2026-12-visual/05-apps.md` |
+| A review of 58 studies: irrelevant details lowered learners' scores | measured | More than 7,500 students; read as a search extract only. A later paper reports that the review found no overall effect from pictures alone | WSU, "Seductive details inhibit learning", 2020-03-19, https://news.wsu.edu/2020/03/19/seductive-details-inhibit-learning/; Frontiers in Psychology, 2024, https://www.frontiersin.org/articles/10.3389/fpsyg.2024.1393113/full | V05 WSU, FRONT | `../research/2026-12-visual/05-apps.md` |
+| A meta-analysis of 33 samples: pleasant colour and faces on the learning objects helped | measured | Retention d = .39, comprehension d = .32; search extract only | Brom et al., author's copy, https://artemis.ms.mff.cuni.cz/main/papers/emodesign_manuscript_1rev_180928_FINAL_norev.pdf | V05 BROM | `../research/2026-12-visual/05-apps.md` |
+| Key elements found up to four times faster in expressive layouts; scattered album art scored worse; removing labels hurt | measured | 46 studies, more than 18,000 people; Google measuring its own design system | Google Design, Expressive Material research, https://design.google/library/expressive-material-design-google-research | V05 GOOG | `../research/2026-12-visual/05-apps.md` |
 
 ## Two layers
 
@@ -33,6 +49,8 @@ fetched 2026-12-12".
 | Delight potential "increases as the frequency of feature usage decreases"; unpolished rare features are "like going to a fancy restaurant but finding it has a dirty bathroom" | practice | One designer's account of Family | Benji Taylor, "Family Values", 2024-07-08, https://benji.org/family-values | 04 D-50 | `sources/D/family-family-values.md` |
 | The rank-by-frequency rule, as a whole | converged | Two employers (The Browser Company, Family) | As the two rows above | 04 D-57, D-50 | As above |
 | Arc: 5.52% of DAUs use more than one Space regularly, 4.17% use Live Folders, 0.4% Calendar Preview on Hover; Dia's chat with tabs and personalization used by 40% and 37% of DAUs; "novelty tax" | measured | The company's own usage data, reported by the company, 2025 | Josh Miller, "Letter to Arc members 2025", 2025-05-26, https://browsercompany.substack.com/p/letter-to-arc-members-2025 | 04 D-56 | `sources/D/browsercompany-letter-to-arc-members-2025.md` |
+| One habit app gives its checkbox 3D, sound and haptics; other controls "fairly off-the-shelf" | practice | The maker, in an Apple interview | Apple Developer, "Habits", https://developer.apple.com/news/?id=9ab1g4r3 | V05 APL-HAB | `../research/2026-12-visual/05-apps.md` |
+| "delight turns into distraction on the tenth, twentieth, or hundredth time" | practice | NN/g on animated controls | NN/g, "Liquid Glass", 2025-10-10, https://www.nngroup.com/articles/liquid-glass/ | V05 NNG | `../research/2026-12-visual/05-apps.md` |
 
 ## Density
 

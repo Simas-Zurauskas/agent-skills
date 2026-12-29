@@ -1,0 +1,86 @@
+/* ============================================================
+   LAB CHROME — sheet: what tells a live screen from a picture. A
+   desktop screen stands in a browser window; the name of every
+   screen says whether it scrolls, and one that does has a scrollbar
+   (frames.js). Colors: core/tokens.css only.
+   ============================================================ */
+
+/* ---- a desktop screen stands in a browser window, so it reads as a page and not as one more picture ---- */
+.lab-sheet .lab-screen[data-lab-device^="desktop"] {
+  --lab-window: 36px;
+}
+.lab-sheet .lab-screen[data-lab-device^="desktop"] > .phone-frame {
+  padding-top: var(--lab-window);
+  border-color: var(--lab-line-strong);
+  background:
+    radial-gradient(circle at 20px 18px, var(--lab-line-strong) 5.5px, transparent 6px),
+    radial-gradient(circle at 40px 18px, var(--lab-line-strong) 5.5px, transparent 6px),
+    radial-gradient(circle at 60px 18px, var(--lab-line-strong) 5.5px, transparent 6px), var(--lab-surface);
+}
+
+/* ---- which screens scroll (frames.js): said beside the name, shown as a scrollbar that stays ---- */
+.lab-extent {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 4px;
+  color: var(--lab-faint);
+  font-size: 12px;
+}
+.lab-extent svg {
+  width: 11px;
+  height: 11px;
+}
+.lab-screen[data-lab-extent="scrolls"] > figcaption > .lab-extent {
+  color: var(--lab-muted);
+}
+.lab-sheet .phone-frame {
+  position: relative;
+}
+.lab-rail {
+  position: absolute;
+  top: calc(var(--lab-window, 0px) + var(--lab-bezel-r) * 0.7);
+  right: calc(3px / var(--k));
+  bottom: calc(var(--lab-bezel-r) * 0.7);
+  width: calc(7px / var(--k));
+  border-radius: 999px;
+  background-color: color-mix(in srgb, var(--lab-faint) 18%, transparent);
+  cursor: pointer;
+  touch-action: none;
+}
+.lab-rail > i {
+  position: absolute;
+  inset-inline: 0;
+  border: calc(1px / var(--k)) solid var(--lab-surface);
+  border-radius: inherit;
+  background-color: var(--lab-faint);
+}
+.lab-inside-hint {
+  position: absolute;
+  bottom: calc(12px / var(--k));
+  left: 50%;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background-color: var(--lab-chip);
+  color: var(--lab-on-chip);
+  font-family: var(--lab-font);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 16px;
+  white-space: nowrap;
+  pointer-events: none;
+  transform: translateX(-50%) scale(calc(1 / var(--k)));
+  transform-origin: 50% 100%;
+  transition: opacity 0.2s;
+}
+.lab-screen:not([data-lab-extent="scrolls"]) :is(.lab-rail, .lab-inside-hint) {
+  display: none;
+}
+/* scrolled once, it is understood: the hint only comes back while the wheel is inside */
+.lab-screen[data-lab-scrolled]:not([data-lab-inside]) .lab-inside-hint,
+.lab-sheet-grid .lab-screen:not(:hover, [data-lab-inside]) .lab-inside-hint {
+  opacity: 0;
+}
+.lab-screen[data-lab-inside] > .phone-frame {
+  outline: calc(1px / var(--k)) solid var(--lab-faint);
+}

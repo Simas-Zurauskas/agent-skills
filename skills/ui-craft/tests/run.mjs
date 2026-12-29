@@ -45,6 +45,11 @@ const groups = {
     has(p, 'tells', ['lucide-default', 'shadcn-stock', 'stock-scale', 'uniform-radius'], e);
   },
   'clean.html: clear in every mode and at every sweep width': async (e) => { const p = await run('clean.html'); if (p.error) return e.push(p.error); clear(p, e); },
+  'fixtures/details.html: a closed <details> is not on the screen': async (e) => {
+    const [p, q] = await Promise.all([run('fixtures/details.html', NOSWEEP), run('fixtures/details.html?open', NOSWEEP)]);
+    if (p.error || q.error) return e.push(p.error || q.error);
+    none(p, 'fail', ['text-overlap', 'target-size', 'control-overlap'], e); has(q, 'fail', ['text-overlap'], e);
+  },
   'fixtures/overlap.html: text-overlap, control-overlap, heading-widow': async (e) => {
     const p = await run('fixtures/overlap.html', NOSWEEP); if (p.error) return e.push(p.error);
     has(p, 'fail', ['text-overlap', 'control-overlap'], e); has(p, 'warn', ['heading-widow'], e);

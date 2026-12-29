@@ -1,32 +1,33 @@
-# Images: stock, generation, credits
+# Images: finding, checking, credits
+
+Making a direction's main picture is ui-craft's: `<UC>/references/visual.md` chooses the kind of picture and the
+recipe that renders, films, grades or draws it. This file covers the pictures a round takes from elsewhere
+(stock, the owner, a generator), the checks every picture passes, and the credits and licences.
 
 Only the images the cards list, checked and compressed, enter the target's shared `img/`; raw downloads stay in `SCR`.
 
-## Whether an image belongs
+## Where another picture may go
 
-Every direction has one outstanding visual ([directions.md](directions.md), The bar), and it is made before the
-screens are laid out, because the palette and the light come from it. It does not have to be a photograph or cost
-money: a rendered object, a product film in CSS, a lit interface and an openly licensed photograph all qualify.
-With no spend allowed, choose among those. A direction may be type-led only when its card says why, and then the
-type is the thing that has to be outstanding.
-
-The rules below are for every other picture.
-
-Which rung of imagery fits: `<UC>/references/imagery.md`, The ladder and What a generated image may stand for.
-Other photos have four places: avatars, only for people the content says have a photo (the rest get initials); at
-most one board mood image per direction, when its source is a place or a scene; one photo inside a screen, when
-the direction's visual or the content calls for it; and content photos the product really has (dishes, listings), the same
-files in every direction, varying only in crop, grade and frame.
+Besides its main picture a direction has four places for photographs: avatars, only for people the content says
+have a photo (the rest get initials); at most one mood image on the board, when its source is a place or a
+scene; one photo inside a screen, when the card or the content calls for it; and content photos the product
+really has (dishes, listings), the same files in every direction, varying only in crop, grade and frame. What a
+generated image may stand for: `<UC>/references/imagery.md`.
 
 ## Stock or generated
 
-- **Stock first** for real places, materials, crowds and anything documentary. **Generation** for a vernacular
-  stock lacks, a set in one grade and cast, avatars at a fixed crop, and cutouts. Never caption a stock or
-  generated face as a customer, reviewer or staff member. `[practice]`
-- Stock comes from Unsplash through the myapis skill. Its demo key allows 50 requests an hour, so search once:
+- **Stock first** for real places, materials, crowds and anything documentary. **Generation**, only when the
+  plan's image policy allows it, for a vernacular stock lacks, a set in one grade and cast, avatars at a fixed
+  crop, and cutouts. Never caption a stock or generated face as a customer, reviewer or staff member.
+  `[practice]`
+- Wikimedia Commons needs no key: `node <UC>/scripts/studio/commons.mjs "QUERY" --sheet <SCR>/commons` saves a
+  contact sheet to judge by eye and a `list.json` with each picture's author, licence and full-size URL. It
+  returns CC0 and CC BY pictures; `--sa` adds CC BY-SA, where a cropped or graded copy keeps that licence.
+  Download the ones used into `SCR` and keep author, licence and file page for the credit.
+- Unsplash comes through the myapis skill. Its demo key allows 50 requests an hour, so search once:
   `unsplash.sh search "QUERY" --num 15`. For each photo used, `unsplash.sh download PHOTO_ID --out <SCR>/stock`
   fires Unsplash's download tracking and prints the attribution line.
-- In the page, hotlink the URL the search returned. Unsplash's licence allows free commercial use; its API
+- An Unsplash photo is hotlinked: the page uses the URL the search returned. Its licence allows free commercial use; its API
   guidelines require the hotlinked `photo.urls`, a credit to the photographer and Unsplash, and a link to the
   photographer's profile ending `?utm_source=<app>&utm_medium=referral`, kept in the entry's `link`. `[spec]`
 
@@ -64,12 +65,13 @@ share one voice. `[measured]` Natural images, one study.
 
 ## Four checks
 
-On a contact sheet, stock included, at full and display size. A failure gets one rewrite, or another kind of visual.
+On a contact sheet, stock and rendered pictures included, at full and display size. A failure gets one rewrite,
+or another kind of picture.
 
 1. **Realism.** Hands, one light direction, skin with texture, no melting background, and no legible invented
    word: a readable word is the product's real content or comes out.
 2. **Genre and cast.** Would it pass as an ad? Then it fails. Is the cast mixed as asked, build and age included?
-3. **What it implies.** Read the picture as a story about the product against the frame's pins and never-rules:
+3. **What it implies.** Read the picture as a story about the product against the brief's "Fixed by the owner":
    a phone aimed at someone exercising reads as surveillance in a product built on trust. Check the prompt
    before spending, and the result after.
 4. **Working objects.** Compare any tool, machine or part the product's world depends on with a real reference
@@ -84,8 +86,10 @@ On a contact sheet, stock included, at full and display size. A failure gets one
  { "file": "https://images.unsplash.com/photo-…", "kind": "stock", "source": "Name", "query": "…", "date": "2026-12-12", "cost": 0, "licence": "Unsplash License", "attribution": "Name / Unsplash", "link": "https://unsplash.com/@name?utm_source=…&utm_medium=referral" }]
 ```
 
-`file` (required) is the name inside `img/` or the hotlinked URL; `kind` is `generated`, `stock` or `owner`. The
-credits list prints `kind`, `attribution` (else `source`), `licence` and `link`. Each board image gets a one-line
+`file` (required) is the name inside `img/` or the hotlinked URL; `kind` is `generated`, `stock`, `owner` or
+`rendered` (made in this round by a ui-craft recipe: `source` names the script and the scene, and any texture
+or model inside it has its own entry). The credits list prints `kind`, `attribution` (else `source`), `licence`
+and `link`. Each board image gets a one-line
 caption. Label every generated image (EU AI Act, Article 50): the file carries no provenance (no C2PA manifest in
 three WaveSpeed test outputs, one test `[measured]`).
 
@@ -98,21 +102,8 @@ sips -Z W in.jpg --out out.jpg                  # JPEG, longest side W
 sips -s format jpeg in.png --out out.jpg        # where a JPEG is needed
 ```
 
-## Grades and drawings
+## Grades
 
-One CSS grade per direction on the shared files, named on its board. CSS shifts tone, colour and print process;
-it cannot relight. A relight that is a direction's signature is an edit, named on the board as a cost.
-
-| Look | CSS on the `img` |
-| --- | --- |
-| Tungsten | `sepia(.3) saturate(1.1) contrast(1.08) brightness(.95)` |
-| One-ink print | `grayscale(1) contrast(1.22) brightness(1.06)`; `mix-blend-mode: multiply` over the paper |
-| Photocopy | `grayscale(.85) contrast(.85) brightness(1.15)` |
-| Black-and-white print | `grayscale(1) contrast(1.35)` |
-| Floodlit night | `grayscale(.55) contrast(1.25) brightness(.92)`; a blue `::before` in `mix-blend-mode: color` |
-| Fluorescent | `saturate(.82) hue-rotate(-12deg) brightness(1.06) contrast(.9)` |
-| On-camera flash | `contrast(1.45) brightness(1.2) saturate(.85)`; a dark radial `::before` |
-
-A mascot or illustration, a generated vector draft included, is specified as a build or cut: shape, parts, face
-rules, inks from the direction's tokens, stroke, size, where it may appear, and a kill rule ("cut it if a reviewer
-reads it as a children's game"), reviewed at 1× and 3×.
+One grade per direction on the shared photographs, named on its board: `<UC>/references/recipes/photograph.md`
+has the method. A grade shifts tone and colour; it cannot relight. A relight is an edit, named on the board as
+a cost.
